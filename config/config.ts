@@ -152,9 +152,6 @@ export default defineConfig({
   mock: {
     include: ['mock/**/*', 'src/pages/**/_mock.ts'],
   },
-  mfsu: {
-    strategy: 'normal',
-  },
   esbuildMinifyIIFE: true,
   requestRecord: {},
 });
