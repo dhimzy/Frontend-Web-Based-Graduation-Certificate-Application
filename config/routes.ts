@@ -20,7 +20,7 @@ export default [
   {
     path: '/persuratan',
     name: 'persuratan',
-    icon: 'CrownOutlined',
+    icon: 'DashboardOutlined',
     access: 'isAdmin',
     routes: [
       {
