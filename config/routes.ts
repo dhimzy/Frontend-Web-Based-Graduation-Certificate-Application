@@ -15,13 +15,14 @@ export default [
     path: '/dashboard',
     name: 'dashboard',
     icon: 'DashboardOutlined',
+    access: 'isPemohon',
     component: './dashboard/persuratan',
   },
   {
     path: '/persuratan',
     name: 'persuratan',
-    icon: 'DashboardOutlined',
-    access: 'isAdmin',
+    icon: 'FormOutlined',
+    access: 'isPemohon',
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
@@ -32,47 +33,29 @@ export default [
     ],
   },
   {
-    name: 'list.table-list',
-    icon: 'TableOutlined',
-    path: '/list',
-    component: './user/login',
-  },
-  // Add your role-based menus
-  {
-    path: '/academic',
-    name: 'academic',
+    path: '/disposisi',
+    name: 'Disposisi',
     icon: 'BookOutlined',
-    access: 'isAdmin',
+    access: 'canDisposisi',
     routes: [
       {
-        path: '/academic/students',
-        name: 'students',
-        component: './user/login',
-      },
-      {
-        path: '/academic/courses',
-        name: 'courses',
+        path: '/disposisi/daftar',
+        name: 'daftar',
         component: './user/login',
       },
     ],
   },
   {
-    path: '/management',
-    name: 'management',
+    path: '/surat',
+    name: 'surat',
     icon: 'ClusterOutlined',
-    access: 'isAdmin',
+    access: 'canApproval',
     routes: [
       {
-        path: '/management/approvals',
-        name: 'approvals',
+        path: '/surat/surat-masuk',
+        name: 'surat masuk',
         icon: 'CheckCircleOutlined',
-        component: './user/login',
-      },
-      {
-        path: '/management/reports',
-        name: 'reports',
-        icon: 'BarChartOutlined',
-        component: './user/login',
+        component: './persuratan/surat-masuk',
       },
     ],
   },
