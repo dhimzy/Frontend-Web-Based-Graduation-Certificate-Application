@@ -36,6 +36,13 @@ export default {
   'menu.result.success': 'Sukses',
   'menu.result.fail': 'Gagal',
   'menu.exception': 'Pengecualian',
+  'menu.academic': 'Akademik',
+  'menu.academic.students': 'Mahasiswa',
+  'menu.academic.courses': 'Mata Kuliah',
+  'menu.management': 'Manajemen',
+  'menu.management.approvals': 'Persetujuan',
+  'menu.management.reports': 'Laporan',
+
   'menu.exception.not-permission': '403',
   'menu.exception.not-find': '404',
   'menu.exception.server-error': '500',

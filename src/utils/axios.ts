@@ -6,10 +6,10 @@ export class AxiosService {
 
   constructor() {
     this.axiosInstance = axios.create({
-      baseURL: "http://localhost:3077",
+      baseURL: 'http://localhost:3077',
       timeout: 1000,
       headers: { 'Content-Type': 'application/json' },
-      withCredentials: true
+      withCredentials: true,
     });
 
     this.initializeInterceptors();
@@ -25,7 +25,7 @@ export class AxiosService {
       (error) => {
         // Handle request error
         return Promise.reject(error);
-      }
+      },
     );
 
     // Response interceptor
@@ -37,7 +37,7 @@ export class AxiosService {
       (error) => {
         // Handle response error
         return Promise.reject(error);
-      }
+      },
     );
   }
 
