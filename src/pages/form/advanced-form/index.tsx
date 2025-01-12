@@ -23,7 +23,7 @@ interface TableFormDateType {
   isNew?: boolean;
   editable?: boolean;
 }
-type InternalNamePath = (string | number)[];
+
 const fieldLabels = {
   name: '仓库名',
   url: '仓库域名',
