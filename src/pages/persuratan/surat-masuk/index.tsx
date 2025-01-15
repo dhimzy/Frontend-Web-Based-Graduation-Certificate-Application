@@ -4,6 +4,8 @@ import { PaginationParams } from "@/utils/data";
 import { Table, Tag } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
+import { Link } from '@umijs/max';
+import { useAccess } from "@umijs/max";
 
 const getStatusTag = (status: string) => {
   const statusConfig: Record<string, { color: string; text: string }> = {
@@ -21,11 +23,28 @@ const getStatusTag = (status: string) => {
 const SuratMasuk = () => {
   const [data, setData] = useState<SuratData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const access = useAccess();
   const [pagination, setPagination] = useState<PaginationParams>({
     page: 1,
     size: 5
   });
   const [total, setTotal] = useState(0);
+
+
+  const getLink = (id: string) => {
+    console.log(access)
+    if (access.canVerif) {
+      return <Link to={`/surat/surat-masuk/${id}`}>View</Link>;
+    } else if (access.canDisposisi) {
+      if (access.isSpvAka) {
+        return <Link to={`/surat-masuk/spv/${id}`}>View</Link>;
+      }
+      return <Link to={`/surat-masuk/disposisi/${id}`}>View</Link>;
+    } else {
+      return null; // or return a default link or message if needed
+    }
+  };
+
 
   const columns = [
     {
@@ -33,52 +52,53 @@ const SuratMasuk = () => {
       render: (_: any, __: any, index: number) => (pagination.page - 1) * pagination.size + index + 1,
     },
     {
-      title: 'Pemohon',
-      dataIndex: 'nim_mahasiswa',
-      key: 'pemohon',
-    },
-    {
       title: 'Surat',
-      dataIndex: 'surat',
+      dataIndex: 'id_surat',
       key: 'surat',
     },
     {
-      title: 'Tanggal Pengajuan',
-      dataIndex: 'tanggal_pengajuan',
+      title: 'Tanggal Disposisi',
+      dataIndex: 'createdAt',
       key: 'tanggal_pengajuan',
     },
-    {
-      title: 'Tanggal Pengajuan',
-      dataIndex: 'tanggal_pengajuan',
-      key: 'tanggal_pengajuan',
-      render: (date: string) => dayjs(date).format('DD MMMM YYYY'),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => getStatusTag(status),
-    },
+
     {
       title: 'Aksi',
       key: 'action',
-      render: (record: SuratData) => (
-        <a onClick={() => console.log('View details:', record.id)}>View</a>
-      ),
+      dataIndex: 'id',
+      render: (id: string) => getLink(id)
     },
   ];
+
 
   const fetchData = async (params: PaginationParams) => {
     try {
       setIsLoading(true);
 
       const axios = new AxiosService();
+
+      let role = 0;
+
+      if (access.isDekan) {
+        role = 5;
+      } else if (access.isPetugasAka) {
+        role = 9;
+      } else if (access.isSpvAka) {
+        role = 2
+      } else if (access.isWd1) {
+        role = 6
+      } else if (access.isPetugasTu) {
+        role = 4
+      } else if (access.isKtu) {
+        role = 8
+      }
+
       const response = await axios.post<any>(
         `/v1/pengajuan/role`,
         {
-          data: {
-            role: 9
-          },
+          role: role
+        },
+        {
           params: {
             page: params.page,
             size: params.size,
@@ -108,7 +128,6 @@ const SuratMasuk = () => {
 
   return (<Table
     dataSource={data}
-
     columns={columns}
     loading={isLoading}
     rowKey="id"
