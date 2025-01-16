@@ -142,12 +142,10 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     try {
       console.log(values)
       const data = {
-        "pemohon"   : "24060121120005",
         "tipe_suratId" : "ak15",
-        "information" : "{}"
+        "information" : JSON.stringify(values)
     }
       await axios.post('/v1/pengajuan',data)
-      // await fakeSubmitForm(values);
       message.success('Penambahan Surat berhasil');
     } catch (err: any) {
       console.log(err)

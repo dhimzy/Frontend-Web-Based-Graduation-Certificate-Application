@@ -1,19 +1,20 @@
 export default function access(initialState: { currentUser?: API.CurrentUser } | undefined) {
   const { currentUser } = initialState ?? {};
-
-  console.log(currentUser)
-
   const roles = currentUser?.access ?? [];
 
-  console.log(roles)
-
   return {
-    canAdmin: currentUser && roles.includes('admin'),
     isPemohon: roles.includes('pemohon'),
-    canDisposisi: roles.includes('dekan') || roles.includes('supervisor akademik') || roles.includes('wakil dekan 1')|| roles.includes('manajer tu'),
-    canSpvAkademik: currentUser && roles.includes('spv akademik'),
-    canMTU: currentUser && roles.includes('manajer tu'),
-    canDrafter: currentUser && roles.includes('drafter'),
-    canApproval: roles.includes('petugas akademik') || roles.includes('dekan') || roles.includes('supervisor akademik') || roles.includes('wakil dekan 1')|| roles.includes('manajer tu'),
+    isDekan:roles.includes('dekan'),
+    isPetugasAka:roles.includes('petugas akademik'),
+    isPetugasTu:roles.includes('petugas tu'),
+    isWd1:roles.includes('wakil dekan 1'),
+    isWd2:roles.includes('wakil dekan 2'),
+    isSpvAka:roles.includes('supervisor akademik'),
+    isKtu: roles.includes('manajer tu'),
+    isUPA: roles.includes('upa'),
+    isPetugas: roles.includes('dekan') || roles.includes('petugas akademik') || roles.includes('petugas tu') || roles.includes('wakil dekan 1') || roles.includes('wakil dekan 2') || roles.includes('supervisor akademik') || roles.includes('manajer tu') || roles.includes('upa'),
+    canProcess: roles.includes('petugas akademik'),
+    canVerif: roles.includes('petugas tu') || roles.includes('manajer tu'),
+    canDisposisi: roles.includes('dekan') || roles.includes('supervisor akademik') || roles.includes('wakil dekan 1')|| roles.includes('wakil dekan 2'),
   };
 }

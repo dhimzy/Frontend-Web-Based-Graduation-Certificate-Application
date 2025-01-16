@@ -6,6 +6,7 @@ import axios from 'axios';
 import { API } from '@/services/persuratan/api';
 import { AxiosService } from '@/utils/axios';
 import { PaginationParams } from '@/utils/data';
+import { Link } from '@umijs/max';
 
 interface DashboardPersuratanProps {
   loading?: boolean;
@@ -61,8 +62,9 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     {
       title: 'Aksi',
       key: 'action',
-      render: (record: SuratData) => (
-        <a onClick={() => console.log('View details:', record.id)}>View</a>
+      dataIndex: 'id',
+      render: (id: number) => (
+        <Link to={`/surat/detail-pengajuan/${id}`}>View</Link>
       ),
     },
   ];
@@ -81,7 +83,6 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
           },
         }
       );
-      console.log(response)
       setData(response.data.data);
       setTotal(response.data.totalItems);
     } catch (error) {
