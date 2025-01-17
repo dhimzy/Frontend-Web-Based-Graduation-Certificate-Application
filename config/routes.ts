@@ -30,6 +30,12 @@ export default [
         icon: 'TeamOutlined',
         component: './persuratan/akademik/pkl',
       },
+      {
+        path: '/persuratan/pengajuan-surat-keterangan-lulus',
+        name: 'Pengajuan Surat Keterangan Lulus',
+        icon: 'TeamOutlined',
+        component: './persuratan/akademik/skl',
+      },
     ],
   },
   {
