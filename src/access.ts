@@ -4,7 +4,7 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
 
   return {
     canAdmin: currentUser && currentUser.access === 'admin',
-    canPemohon: currentUser && currentUser.access === 'mahasiswa',
+    canPemohon: currentUser && currentUser.access === 'pemohon',
     canDekan: currentUser && currentUser.access === 'dekan',
     canSpvAkademik: currentUser && currentUser.access === 'spv akademik',
     canMTU: currentUser && currentUser.access === 'manajer tu',

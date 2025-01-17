@@ -18,16 +18,29 @@ export default [
     component: './dashboard/persuratan',
   },
   {
-    path: '/persuratan',
-    name: 'persuratan',
+    path: '/dashboard/progress-pengajuan-surat',
+    name: 'Monitoring Progres Pengajuan Surat',
     icon: 'DashboardOutlined',
-    access: 'isAdmin',
+    component: './dashboard/progress',
+  },
+  {
+    path: '/persuratan',
+    name: 'Persuratan',
+    icon: 'DashboardOutlined',
+    //access: 'isAdmin',
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
         name: 'Pengajuan PKL, Survey, Penelitian',
         icon: 'TeamOutlined',
         component: './persuratan/akademik/pkl',
+      },
+      {
+        name: 'Pengajuan Surat Keterangan Mahasiswa',
+        icon: 'smile',
+        path: '/persuratan/pengajuan-surat-keterangan-mahasiswa',
+        component: './persuratan/akademik/skm-form',
+       // access: 'canPemohon',
       },
     ],
   },
