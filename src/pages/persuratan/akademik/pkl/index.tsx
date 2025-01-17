@@ -1,43 +1,50 @@
-import { CloseCircleOutlined } from '@ant-design/icons';
-import type { ProColumnType } from '@ant-design/pro-components';
 import {
-  EditableProTable,
   FooterToolbar,
   PageContainer,
   ProForm,
-  ProFormDateRangePicker,
   ProFormSelect,
   ProFormText,
-  ProFormTimePicker,
 } from '@ant-design/pro-components';
-import { Card, Col, message, Popover, Row } from 'antd';
-import type { FC } from 'react';
-import { useState } from 'react';
-import { fakeSubmitForm } from '../../../form/advanced-form/service'
+import { Alert, Button, Card, Col, Descriptions, Divider, Popover, Result, Row, Statistic, message, Upload, UploadProps, UploadFile } from 'antd';
+import React, { useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
-interface TableFormDateType {
-  key: string;
-  workId?: string;
-  name?: string;
-  department?: string;
-  isNew?: boolean;
-  editable?: boolean;
-}
+import { CloseCircleOutlined, UploadOutlined } from '@ant-design/icons';
+import { AxiosService } from '@/utils/axios';
+
 type InternalNamePath = (string | number)[];
+
 const fieldLabels = {
-  name: '仓库名',
-  url: '仓库域名',
-  owner: '仓库管理员',
-  approver: '审批人',
-  dateRange: '生效日期',
-  type: '仓库类型',
-  name2: '任务名',
-  url2: '任务描述',
-  owner2: '执行人',
-  approver2: '责任人',
-  dateRange2: '生效日期',
-  type2: '任务类型',
+  name: 'Nama',
+  nim: 'NIM',
+  semester: 'Semester',
+  SKS: 'SKS',
+  IPK: 'IPK',
+  departemen: 'Departemen',
+  prodi: 'Prodi',
+  jenjang: 'Jenjang',
+  alamat: 'Alamat',
+  kontak: 'Kontak',
+  pengatar_untuk: 'Pengantar Untuk',
+  tujuan_surat: 'Tujuan Surat',
+  jabatan: 'Jabatan',
+  nama_instansi: 'Nama Instansi',
+  alamat_instansi: 'Alamat Instansi',
+  judul: 'Judul',
+  proposal: 'Proposal',
+  nama_dosen_pembimbing: 'Nama Dosen Pembimbing',
+  nip_dosen_pembimbing: 'NIP Dosen Pembimbing',
+  dosen_koordinator: 'Dosen Koordinator         ',
+  nama_dosen_koordinator: 'Nama Dosen Koordinator',
+  nip_dosen_koordinator: 'NIP Dosen Koordinator',
+  nama_kaprodi: 'Nama Kaprodi',
+  nip_kaprodi: 'NIP Kaprodi',
+  tanggal: 'Tanggal',
+  bulan: 'Bulan',
+  tahun: 'Tahun',
+  ktm: 'KTM',
 };
+
+
 const tableData = [
   {
     key: '1',
@@ -58,13 +65,18 @@ const tableData = [
     department: 'Sidney No. 1 Lake Park',
   },
 ];
+
 interface ErrorField {
   name: InternalNamePath;
   errors: string[];
 }
-const AdvancedForm: FC<Record<string, any>> = () => {
+
+const FormPKL: React.FC<Record<string, any>> = () => {
   const { styles } = useStyles();
   const [error, setError] = useState<ErrorField[]>([]);
+  const [fileList, setFileList] = useState<UploadFile[]>([])
+  const axios = new AxiosService();
+
   const getErrorInfo = (errors: ErrorField[]) => {
     const errorCount = errors.filter((item) => item.errors.length > 0).length;
     if (!errors || errorCount === 0) {
@@ -109,56 +121,42 @@ const AdvancedForm: FC<Record<string, any>> = () => {
       </span>
     );
   };
+
+  const props: UploadProps = {
+    onRemove: (file) => {
+      const index = fileList.indexOf(file);
+      const newFileList = fileList.slice();
+      newFileList.splice(index, 1);
+      setFileList(newFileList);
+    },
+    beforeUpload: (file) => {
+      setFileList([...fileList, file]);
+
+      return false;
+    },
+    fileList,
+  };
+
   const onFinish = async (values: Record<string, any>) => {
     setError([]);
     try {
-      await fakeSubmitForm(values);
-      message.success('提交成功');
-    } catch {
-      // console.log
+      console.log(values)
+      const data = {
+        "tipe_suratId" : "ak15",
+        "information" : JSON.stringify(values)
+    }
+      await axios.post('/v1/pengajuan',data)
+      message.success('Penambahan Surat berhasil');
+    } catch (err: any) {
+      console.log(err)
     }
   };
   const onFinishFailed = (errorInfo: any) => {
     setError(errorInfo.errorFields);
   };
-  const columns: ProColumnType<TableFormDateType>[] = [
-    {
-      title: '成员姓名',
-      dataIndex: 'name',
-      key: 'name',
-      width: '20%',
-    },
-    {
-      title: '工号',
-      dataIndex: 'workId',
-      key: 'workId',
-      width: '20%',
-    },
-    {
-      title: '所属部门',
-      dataIndex: 'department',
-      key: 'department',
-      width: '40%',
-    },
-    {
-      title: '操作',
-      key: 'action',
-      valueType: 'option',
-      render: (_, record: TableFormDateType, index, action) => {
-        return [
-          <a
-            key="eidit"
-            onClick={() => {
-              action?.startEditable(record.key);
-            }}
-          >
-            编辑
-          </a>,
-        ];
-      },
-    },
-  ];
+
   return (
+
     <ProForm
       layout="vertical"
       hideRequiredMark
@@ -178,20 +176,32 @@ const AdvancedForm: FC<Record<string, any>> = () => {
       onFinish={onFinish}
       onFinishFailed={onFinishFailed}
     >
-      <PageContainer content="高级表单常见于一次性输入和提交大批量数据的场景。">
-        <Card title="仓库管理" className={styles.card} bordered={false}>
+      <PageContainer>
+        <p>
+          Yth. Mahasiswa<br />
+          Fakultas Sains dan Matematika Undip<br />
+          Sehubungan dengan layanan permohonan surat pengantar magang/ PKL/ KP/ TA/ Ethical Clearance di Lingkungan Fakultas Sains dan Matematika Universitas Diponegoro, Bersama ini diinformasikan kepada mahasiswa sebagai berikut :<br />
+          1. Mahasiswa (Pemohon) mengisi lengkap formulir ini. Siapkan lampiran File Scan KTM dan File Proposal.<br />
+          2. Setelah mengisi formulir dan submit, Silahkan anda cetak hasil input di form ini.<br />
+          4. Silahkan proses Dokumen AK.015 dengan tandatangan lengkap<br />
+          5. Berkas AK.015 lengkap (ttd) beserta lampirannya dikumpulkan ke Halaman selanjutnya (tetap akan tersimpan)<br />
+          6. Cek berkala halaman dasbor anda, apabila telah selesai dapat di-download<br />
+          7. Selesai<br />
+          Demikian, semoga bermanfaat.<br />
+        </p>
+        <Card title="Data Akademik" className={styles.card} bordered={false}>
           <Row gutter={16}>
             <Col lg={6} md={12} sm={24}>
               <ProFormText
                 label={fieldLabels.name}
-                name="name"
+                name="nama"
                 rules={[
                   {
                     required: true,
-                    message: '请输入仓库名称',
+                    message: 'Mohon diisi',
                   },
                 ]}
-                placeholder="请输入仓库名称"
+                placeholder=""
               />
             </Col>
             <Col
@@ -208,22 +218,15 @@ const AdvancedForm: FC<Record<string, any>> = () => {
               sm={24}
             >
               <ProFormText
-                label={fieldLabels.url}
-                name="url"
+                label={fieldLabels.nim}
+                name="nim"
                 rules={[
                   {
                     required: true,
-                    message: '请选择',
+                    message: 'Mohon diisi',
                   },
                 ]}
-                fieldProps={{
-                  style: {
-                    width: '100%',
-                  },
-                  addonBefore: 'http://',
-                  addonAfter: '.com',
-                }}
-                placeholder="请输入"
+                placeholder=""
               />
             </Col>
             <Col
@@ -239,51 +242,33 @@ const AdvancedForm: FC<Record<string, any>> = () => {
               }}
               sm={24}
             >
-              <ProFormSelect
-                label={fieldLabels.owner}
-                name="owner"
+              <ProFormText
+                label={fieldLabels.semester}
+                name="semester"
+                tooltip="Anda saat ini semester berapa ?"
                 rules={[
                   {
                     required: true,
-                    message: '请选择管理员',
+                    message: 'Mohon diisi',
                   },
                 ]}
-                options={[
-                  {
-                    label: '付晓晓',
-                    value: 'xiao',
-                  },
-                  {
-                    label: '周毛毛',
-                    value: 'mao',
-                  },
-                ]}
-                placeholder="请选择管理员"
+                placeholder=""
               />
             </Col>
           </Row>
           <Row gutter={16}>
             <Col lg={6} md={12} sm={24}>
-              <ProFormSelect
-                label={fieldLabels.approver}
-                name="approver"
+              <ProFormText
+                label={fieldLabels.IPK}
+                name="ipk"
+                tooltip="Tuliskan IPK anda sesuai yang tertera di Transkrip Terbaik pada akun SIAP"
                 rules={[
                   {
                     required: true,
-                    message: '请选择审批员',
+                    message: 'Mohon diisi',
                   },
                 ]}
-                options={[
-                  {
-                    label: '付晓晓',
-                    value: 'xiao',
-                  },
-                  {
-                    label: '周毛毛',
-                    value: 'mao',
-                  },
-                ]}
-                placeholder="请选择审批员"
+                placeholder=""
               />
             </Col>
             <Col
@@ -299,20 +284,17 @@ const AdvancedForm: FC<Record<string, any>> = () => {
               }}
               sm={24}
             >
-              <ProFormDateRangePicker
-                label={fieldLabels.dateRange}
-                name="dateRange"
-                fieldProps={{
-                  style: {
-                    width: '100%',
-                  },
-                }}
+              <ProFormText
+                label={fieldLabels.SKS}
+                name="sks"
+                tooltip="Tuliskan jumlah SKS yang sudah anda tempuh hingga saat ini (cek di Transkrip Terbaik pada akun SIAP)"
                 rules={[
                   {
                     required: true,
-                    message: '请选择生效日期',
+                    message: 'Mohon diisi',
                   },
                 ]}
+                placeholder=""
               />
             </Col>
             <Col
@@ -329,124 +311,236 @@ const AdvancedForm: FC<Record<string, any>> = () => {
               sm={24}
             >
               <ProFormSelect
-                label={fieldLabels.type}
-                name="type"
+                label={fieldLabels.departemen}
+                name="Departemen"
                 rules={[
                   {
                     required: true,
-                    message: '请选择仓库类型',
+                    message: 'Mohon dipilih',
                   },
                 ]}
                 options={[
                   {
-                    label: '私密',
-                    value: 'private',
+                    label: 'Biologi',
+                    value: 'Biologi',
                   },
                   {
-                    label: '公开',
-                    value: 'public',
+                    label: 'Fisika',
+                    value: 'Fisika',
+                  },
+                  {
+                    label: 'Informatika',
+                    value: 'Informatika',
+                  },
+                  {
+                    label: 'Kimia',
+                    value: 'Kimia',
+                  },
+                  {
+                    label: 'Matematika',
+                    value: 'Matematika',
+                  },
+                  {
+                    label: 'Statistika',
+                    value: 'Statistika',
                   },
                 ]}
-                placeholder="请选择仓库类型"
+                placeholder=""
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col lg={6} md={12} sm={24}>
+              <ProFormSelect
+                label={fieldLabels.prodi}
+                name="Prodi"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon dipilih',
+                  },
+                ]}
+                options={[
+                  {
+                    label: 'Matematika',
+                    value: 'Matematika',
+                  },
+                  {
+                    label: 'Biologi',
+                    value: 'Biologi',
+                  },
+                  {
+                    label: 'Kimia',
+                    value: 'Kimia',
+                  },
+                  {
+                    label: 'Fisika',
+                    value: 'Fisika',
+                  },
+                  {
+                    label: 'Statistika',
+                    value: 'Statistika',
+                  },
+                  {
+                    label: 'Informatika',
+                    value: 'Informatika',
+                  },
+                  {
+                    label: 'Bioteknologi',
+                    value: 'Bioteknologi',
+                  },
+                  {
+                    label: 'Magister Matematika',
+                    value: 'Magister Matematika',
+                  },
+                  {
+                    label: 'Magister Biologi',
+                    value: 'Magister Biologi',
+                  },
+                  {
+                    label: 'Magister Kimia',
+                    value: 'Magister Kimia',
+                  },
+                  {
+                    label: 'Magister Fisika',
+                    value: 'Magister Fisika',
+                  },
+                  {
+                    label: 'Doktor Sains dan Matematika',
+                    value: 'Doktor Sains dan Matematika',
+                  },
+                  {
+                    label: 'Profesi Fisikawan Medik',
+                    value: 'Profesi Fisikawan Medik',
+                  },
+                ]}
+                placeholder="Pilih Program Studi"
+              />
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
+              }}
+              lg={{
+                span: 10,
+              }}
+              md={{
+                span: 24,
+              }}
+              sm={24}
+            >
+              <ProFormSelect
+                label={fieldLabels.jenjang}
+                name="jenjang"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon dipilih',
+                  },
+                ]}
+                options={[
+                  {
+                    label: 'S1',
+                    value: 'S1',
+                  },
+                  {
+                    label: 'S2',
+                    value: 'S2',
+                  },
+                  {
+                    label: 'S3',
+                    value: 'S3',
+                  },
+                  {
+                    label: 'Profesi',
+                    value: 'Profesi',
+                  },
+                ]}
+                placeholder="Pilih Jenjang"
               />
             </Col>
           </Row>
         </Card>
-        <Card title="任务管理" className={styles.card} bordered={false}>
+        <Card title="Keperluan" className={styles.card} bordered={false}>
           <Row gutter={16}>
-            <Col lg={6} md={12} sm={24}>
+            <Col lg={24} md={24} sm={24}>
               <ProFormText
-                label={fieldLabels.name2}
-                name="name2"
+                label={fieldLabels.alamat}
+                name="Alamat"
+                tooltip="Tuliskan Alamat anda (Sesuai KTP)"
                 rules={[
                   {
                     required: true,
-                    message: '请输入',
+                    message: 'Mohon diisi',
                   },
                 ]}
-              />
-            </Col>
-            <Col
-              xl={{
-                span: 6,
-                offset: 2,
-              }}
-              lg={{
-                span: 8,
-              }}
-              md={{
-                span: 12,
-              }}
-              sm={24}
-            >
-              <ProFormText
-                label={fieldLabels.url2}
-                name="url2"
-                rules={[
-                  {
-                    required: true,
-                    message: '请选择',
-                  },
-                ]}
-              />
-            </Col>
-            <Col
-              xl={{
-                span: 8,
-                offset: 2,
-              }}
-              lg={{
-                span: 10,
-              }}
-              md={{
-                span: 24,
-              }}
-              sm={24}
-            >
-              <ProFormSelect
-                label={fieldLabels.owner2}
-                name="owner2"
-                rules={[
-                  {
-                    required: true,
-                    message: '请选择管理员',
-                  },
-                ]}
-                options={[
-                  {
-                    label: '付晓晓',
-                    value: 'xiao',
-                  },
-                  {
-                    label: '周毛毛',
-                    value: 'mao',
-                  },
-                ]}
+                placeholder=""
               />
             </Col>
           </Row>
           <Row gutter={16}>
             <Col lg={6} md={12} sm={24}>
-              <ProFormSelect
-                label={fieldLabels.approver2}
-                name="approver2"
+              <ProFormText
+                label={fieldLabels.kontak}
+                name="kontak"
+                tooltip="Tuliskan nomor kontak aktif (Telp/Hp/ Whatsapp) yang dapat dihubungi petugas"
                 rules={[
                   {
                     required: true,
-                    message: '请选择审批员',
+                    message: 'Mohon diisi',
+                  },
+                ]}
+              />
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
+              }}
+              lg={{
+                span: 10,
+              }}
+              md={{
+                span: 24,
+              }}
+              sm={24}
+            >
+              <ProFormSelect
+                label={fieldLabels.pengatar_untuk}
+                name="pengatar_untuk"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Silahkan dipilih',
                   },
                 ]}
                 options={[
                   {
-                    label: '付晓晓',
-                    value: 'xiao',
+                    label: 'Survei',
+                    value: 'Survei',
                   },
                   {
-                    label: '周毛毛',
-                    value: 'mao',
+                    label: 'Praktek Kerja Lapangan (PKL)',
+                    value: 'PKL',
+                  },
+                  {
+                    label: 'Kerja Praktik (KP)',
+                    value: 'KP',
+                  },
+                  {
+                    label: 'Penelitian Tugas Akhir',
+                    value: 'penelitian tugas akhir',
+                  },
+                  {
+                    label: 'Magang',
+                    value: 'Magang',
+                  },
+                  {
+                    label: 'Ethical Clearance',
+                    value: 'Ethical Clearance',
                   },
                 ]}
-                placeholder="请选择审批员"
               />
             </Col>
             <Col
@@ -462,77 +556,322 @@ const AdvancedForm: FC<Record<string, any>> = () => {
               }}
               sm={24}
             >
-              <ProFormTimePicker
-                label={fieldLabels.dateRange2}
-                name="dateRange2"
+              <ProFormText
+                label={fieldLabels.tujuan_surat}
+                tooltip="Tuliskan pihak yang dituju, bisa sebut Nama atau Kepala/ Pimpinan Instansi"
+                name="tujuan_surat"
                 rules={[
                   {
                     required: true,
-                    message: '请输入',
+                    message: 'Mohon diisi',
                   },
                 ]}
-                placeholder="提醒时间"
-                fieldProps={{
-                  style: {
-                    width: '100%',
+                placeholder=""
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col lg={6} md={12} sm={24}>
+              <ProFormText
+                label={fieldLabels.jabatan}
+                tooltip="Tuliskan jabatan pihak yang dituju. Pihak yang akan dikirimi surat tersebut jabatan sebagai apa ?"
+                name="jabatan"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
                   },
-                }}
+                ]}
+                placeholder=""
               />
             </Col>
             <Col
               xl={{
-                span: 8,
+                span: 6,
                 offset: 2,
               }}
               lg={{
-                span: 10,
+                span: 8,
               }}
               md={{
-                span: 24,
+                span: 12,
               }}
               sm={24}
             >
-              <ProFormSelect
-                label={fieldLabels.type2}
-                name="type2"
+              <ProFormText
+                label={fieldLabels.nama_instansi}
+                tooltip="Tuliskan nama Instansi lengkap, minimalisir singkatan."
+                name="instansi"
                 rules={[
                   {
                     required: true,
-                    message: '请选择仓库类型',
+                    message: 'Mohon diisi',
                   },
                 ]}
-                options={[
+                placeholder=""
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col lg={24} md={24} sm={24}>
+              <ProFormText
+                label={fieldLabels.alamat_instansi}
+                name="alamat_instansi"
+                tooltip="Tuliskan alamat instansi yang dituju secara lengkap. Upayakan standar alamat POS."
+                rules={[
                   {
-                    label: '私密',
-                    value: 'private',
-                  },
-                  {
-                    label: '公开',
-                    value: 'public',
+                    required: true,
+                    message: 'Mohon diisi',
                   },
                 ]}
-                placeholder="请选择仓库类型"
+                placeholder=""
               />
             </Col>
           </Row>
         </Card>
-        <Card title="成员管理" bordered={false}>
-          <ProForm.Item name="members">
-            <EditableProTable<TableFormDateType>
-              recordCreatorProps={{
-                record: () => {
-                  return {
-                    key: `0${Date.now()}`,
-                  };
-                },
+        <Card title="Data Lanjutan" className={styles.card} bordered={false}>
+          <Row gutter={16}>
+            <Col lg={24} md={24} sm={24}>
+              <ProFormText
+                label={fieldLabels.judul}
+                name="judul"
+                tooltip="Tuliskan Judul / Tema Penelitian/ KP/ PKL/ Survey/ Magang"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col
+              xl={6}
+              lg={8}
+              md={12}
+              sm={24}
+            >
+              <ProFormText
+                label={fieldLabels.nama_dosen_pembimbing}
+                tooltip="Nama dan Gelar Lengkap"
+                name="Dosen Pembimbing"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
               }}
-              columns={columns}
-              rowKey="key"
-            />
-          </ProForm.Item>
+              lg={{
+                span: 8,
+              }}
+              md={{
+                span: 12,
+              }}
+              sm={24}
+            >
+              <ProFormText
+                label={fieldLabels.nip_dosen_pembimbing}
+                tooltip="Silahkan lihat website Prodi anda"
+                name="NIP Dosen Pembimbing"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col
+              xl={6}
+              lg={8}
+              md={24}
+              sm={24}
+            >
+              <ProFormSelect
+                label={fieldLabels.dosen_koordinator}
+                name="dosen_koordinator"
+                tooltip="Disesuaikan dengan ketentuan di Prodi. Koordinator KP/PKL/TA yang ditunjuk khusus oleh Prodi atau Kepala Laboratorium terkait tema/ judul anda."
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon dipilih',
+                  },
+                ]}
+                options={[
+                  {
+                    label: 'Kepala Laboratorium',
+                    value: 'Kepala Laboratorium',
+                  },
+                  {
+                    label: 'Koordinator KP',
+                    value: 'Koordinator KP',
+                  },
+                  {
+                    label: 'Koordinator PKL',
+                    value: 'Koordinator PKL',
+                  },
+                  {
+                    label: 'Koordinator Tugas Akhir',
+                    value: 'Koordinator Tugas Akhir',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
+              }}
+              lg={{
+                span: 8,
+              }}
+              md={{
+                span: 12,
+              }}
+              sm={24}
+            >
+              <ProFormText
+                label={fieldLabels.nama_dosen_koordinator}
+                tooltip="Tuliskan nama lengkap dengan gelar"
+                name="nama_dosen_koordinator"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
+              }}
+              lg={{
+                span: 8,
+              }}
+              md={{
+                span: 12,
+              }}
+              sm={24}
+            >
+              <ProFormText
+                label={fieldLabels.nip_dosen_koordinator}
+                name="nip_dosen_koordinator"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+
+          </Row>
+          <Row gutter={16}>
+            <Col
+              xl={6}
+              lg={8}
+              md={24}
+              sm={24}
+            >
+              <ProFormText
+                label={fieldLabels.nama_kaprodi}
+                tooltip="Tuliskan nama lengkap dengan Gelar Ketua Program Studi anda saat ini"
+                name="nama_kaprodi"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
+              }}
+              lg={{
+                span: 8,
+              }}
+              md={{
+                span: 12,
+              }}
+              sm={24}
+            >
+              <ProFormText
+                label={fieldLabels.nip_kaprodi}
+                tooltip="Tuliskan nama Instansi lengkap, minimalisir singkatan."
+                name="nip_dosen_koordinator"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Mohon diisi',
+                  },
+                ]}
+                placeholder=""
+              />
+            </Col>
+          </Row>
+        </Card>
+        <Card title="Upload Berkas" className={styles.card} bordered={false}>
+          <Row gutter={16}>
+            <Col
+              xl={6}
+              lg={8}
+              sm={24}
+            >
+              <p>
+                File Proposal<br />
+                Format PDF maksimum size file 100 MB
+              </p>
+              <Upload {...props} className={styles.upload}>
+                <Button icon={<UploadOutlined />}>Pilih Proposal</Button>
+              </Upload>
+            </Col>
+            <Col
+              xl={{
+                span: 6,
+                offset: 2,
+              }}
+              lg={{
+                span: 8,
+              }}
+              md={{
+                span: 12,
+              }}
+              sm={24}
+            >
+              <p>
+                File KTM<br />
+                Scan / foto / PDF Kartu Tanda Mahasiswa (KTM) yang masih aktif
+              </p>
+              <Upload {...props} className={styles.upload}>
+                <Button icon={<UploadOutlined />}>Pilih KTM</Button>
+              </Upload>
+            </Col>
+          </Row>
         </Card>
       </PageContainer>
     </ProForm>
   );
 };
-export default AdvancedForm;
+export default FormPKL;

@@ -56,9 +56,12 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         return <AvatarDropdown>{avatarChildren}</AvatarDropdown>;
       },
     },
+<<<<<<< HEAD
   //  waterMarkProps: {
     //  content: initialState?.currentUser?.name,
     //},
+=======
+>>>>>>> main
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;

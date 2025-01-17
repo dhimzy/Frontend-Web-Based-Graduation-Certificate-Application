@@ -10,6 +10,10 @@ const useStyles = createStyles(() => {
       margin: '0 auto',
       padding: '24px 0 8px',
     },
+    upload: {
+      marginTop: '-1px',
+      backgroundColor: 'red'
+    }
   };
 });
 export default useStyles;

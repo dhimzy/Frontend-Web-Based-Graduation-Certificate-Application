@@ -1,4 +1,6 @@
-﻿// config/routes.ts
+﻿import component from "@/locales/bn-BD/component";
+
+// config/routes.ts
 export default [
   {
     path: '/user',
@@ -15,9 +17,11 @@ export default [
     path: '/dashboard',
     name: 'dashboard',
     icon: 'DashboardOutlined',
+    access: 'isPemohon',
     component: './dashboard/persuratan',
   },
   {
+<<<<<<< HEAD
     path: '/dashboard/progress-pengajuan-surat',
     name: 'Monitoring Progres Pengajuan Surat',
     icon: 'DashboardOutlined',
@@ -28,6 +32,12 @@ export default [
     name: 'Persuratan',
     icon: 'DashboardOutlined',
     //access: 'isAdmin',
+=======
+    path: '/persuratan',
+    name: 'persuratan',
+    icon: 'FormOutlined',
+    access: 'isPemohon',
+>>>>>>> main
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
@@ -36,62 +46,102 @@ export default [
         component: './persuratan/akademik/pkl',
       },
       {
+<<<<<<< HEAD
         name: 'Pengajuan Surat Keterangan Mahasiswa',
         icon: 'smile',
         path: '/persuratan/pengajuan-surat-keterangan-mahasiswa',
         component: './persuratan/akademik/skm-form',
        // access: 'canPemohon',
+=======
+        path: '/persuratan/pengajuan-surat-keterangan-lulus',
+        name: 'Pengajuan Surat Keterangan Lulus',
+        icon: 'TeamOutlined',
+        component: './persuratan/akademik/skl',
+>>>>>>> main
       },
     ],
   },
   {
-    name: 'list.table-list',
-    icon: 'TableOutlined',
-    path: '/list',
-    component: './user/login',
-  },
-  // Add your role-based menus
-  {
-    path: '/academic',
-    name: 'academic',
+    path: '/disposisi',
+    name: 'Disposisi',
     icon: 'BookOutlined',
-    access: 'isAdmin',
+    access: 'canProcess',
     routes: [
       {
-        path: '/academic/students',
-        name: 'students',
-        component: './user/login',
-      },
-      {
-        path: '/academic/courses',
-        name: 'courses',
-        component: './user/login',
+        path: '/disposisi/daftar',
+        name: 'daftar',
+        component: './persuratan/disposisi',
       },
     ],
   },
   {
-    path: '/management',
-    name: 'management',
+    path: '/disposisi/disposisi-detail/:id',
+    component: './persuratan/disposisi/detail',
+    access: 'canProcess',
+  },
+  {
+    path: '/surat',
+    name: 'surat',
     icon: 'ClusterOutlined',
-    access: 'isAdmin',
+    access: 'isPetugas',
     routes: [
       {
-        path: '/management/approvals',
-        name: 'approvals',
+        path: '/surat/surat-masuk',
+        name: 'surat masuk',
         icon: 'CheckCircleOutlined',
-        component: './user/login',
+        component: './persuratan/surat-masuk',
       },
       {
-        path: '/management/reports',
-        name: 'reports',
-        icon: 'BarChartOutlined',
-        component: './user/login',
+        path: '/surat/surat-keluar',
+        name: 'surat keluar',
+        icon: 'CheckCircleOutlined',
+        component: './persuratan/surat-keluar',
       },
     ],
   },
   {
     path: '/',
     redirect: '/dashboard',
+  },
+  {
+    path: '/surat/detail-pengajuan/:id',
+    component: './dashboard/persuratan/progres-pengajuan',
+    access: 'isPemohon',
+  },
+  {
+    path: '/surat/surat-masuk/:id',
+    component: './persuratan/surat-masuk/detail',
+    access: 'canVerif',
+  },
+  {
+    path: '/surat-masuk/disposisi/:id',
+    component: './persuratan/surat-masuk/disposisi-detail',
+    access: 'canDisposisi',
+  },
+  {
+    path: '/surat-masuk/spv/:id',
+    component: './persuratan/surat-masuk/spv-detail',
+    access: 'canDisposisi',
+  },
+  {
+    path: '/surat-keluar/petugas/:id',
+    component: './persuratan/surat-keluar/petugas-aka',
+    access: 'canProcess',
+  },
+  {
+    path: '/surat-keluar/dekan/:id',
+    component: './persuratan/surat-keluar/dekan',
+    access: 'canDisposisi',
+  },
+  {
+    path: '/surat-keluar/mtu/:id',
+    component: './persuratan/surat-keluar/mtu',
+    access: 'canVerif',
+  },
+  {
+    path: '/surat-keluar/upa/:id',
+    component: './persuratan/surat-keluar/upa',
+    access: 'isPetugas',
   },
   {
     path: '*',
