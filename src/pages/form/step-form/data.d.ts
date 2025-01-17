@@ -7,3 +7,6 @@ export interface StepDataType {
 }
 
 export type CurrentTypes = 'base' | 'confirm' | 'result';
+
+
+

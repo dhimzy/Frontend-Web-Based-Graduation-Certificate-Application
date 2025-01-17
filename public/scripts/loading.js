@@ -191,10 +191,10 @@
           </div>
         </div>
         <div class="loading-title">
-          正在加载资源
+          Membuat sumber daya
         </div>
         <div class="loading-sub-title">
-          初次加载资源可能需要较多时间 请耐心等待
+          Pemuatan awal sumber daya mungkin memerlukan waktu lama, harap bersabar
         </div>
       </div>
     `;

@@ -22,43 +22,16 @@ import {
   PrinterOutlined,
   HistoryOutlined,
   FileDoneOutlined,
-  FileSearchOutlined
+  FileSearchOutlined,
+  UserOutlined,
+  CalendarOutlined
 } from '@ant-design/icons';
 import { AxiosService } from '@/utils/axios';
-import { SuratKeluar } from '@/utils/data';
+import { SuratKeluar, SuratMasuk } from '@/utils/data';
 
 const { Title, Text, Paragraph } = Typography;
 const { Step } = Steps;
 
-interface SuratMasuk {
-  id: number;
-  no_surat: string;
-  tanggal_surat: string;
-  perihal: string;
-  asal_surat: string;
-  lampiran: string;
-  isi_surat: string;
-  status: string;
-  mahasiswa: {
-    nama: string;
-    nim: string;
-    prodi: string;
-  };
-  tracking: TrackingItem[];
-  surat_keluar?: {
-    id: number;
-    no_surat: string;
-    status: string;
-    tracking: TrackingItem[];
-  };
-}
-
-interface TrackingItem {
-  status: string;
-  timestamp: string;
-  actor: string;
-  notes?: string;
-}
 
 const DetailSuratMasukMahasiswa: React.FC = () => {
   const { id } = useParams();
@@ -125,6 +98,17 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
   const showModal = () => setIsModalVisible(true);
   const handleCancel = () => setIsModalVisible(false);
 
+  const [showAllComments, setShowAllComments] = useState(false);
+  const [showAllProgress, setShowAllProgress] = useState(false);
+
+  const toggleShowAllComments = () => {
+    setShowAllComments(!showAllComments);
+  };
+
+  const toggleShowAllProgress = () => {
+    setShowAllProgress(!showAllProgress);
+  };
+
   return (
     <div className="p-6">
       <Row justify="space-between" align="middle" className="mb-4">
@@ -184,31 +168,40 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           <Descriptions.Item label="NIM">
             {suratMasuk?.mahasiswa.nim}
           </Descriptions.Item>
-          <Descriptions.Item label="Nama" span={2}>
-            {suratMasuk?.mahasiswa.nama}
+          <Descriptions.Item label="Nama">
+            {suratMasuk?.mahasiswa.nim}
           </Descriptions.Item>
-          <Descriptions.Item label="Program Studi" span={3}>
-            {suratMasuk?.mahasiswa.prodi}
+          <Descriptions.Item label="Program Studi">
+            {detailData?.Prodi}
           </Descriptions.Item>
           <Descriptions.Item label="Nomor Surat">
-            {suratMasuk?.no_surat}
+            {suratMasuk?.id}
           </Descriptions.Item>
           <Descriptions.Item label="Tanggal Surat">
-            {suratMasuk?.tanggal_surat}
+            {suratMasuk?.tanggal_pengajuan}
           </Descriptions.Item>
           <Descriptions.Item label="Asal Surat">
-            {suratMasuk?.asal_surat}
+            {"Mahasiswa"}
           </Descriptions.Item>
           <Descriptions.Item label="Perihal" span={3}>
-            {suratMasuk?.perihal}
+            {suratMasuk?.tipe_surat.nama_surat}
           </Descriptions.Item>
           <Descriptions.Item label="Lampiran">
-            {suratMasuk?.lampiran}
+            {suratMasuk?.lampirans?.map((lampiran) => {
+              const fileName = lampiran.link_lampiran.split('/').pop(); // Extract file name from URL
+              return (
+                <div key={lampiran.id} style={{ marginBottom: '8px' }}>
+                  <a href={lampiran.link_lampiran} target='_blank' rel="noreferrer">
+                    {fileName ? fileName : `Lampiran ${lampiran.id}`}
+                  </a>
+                </div>
+              );
+            })}
           </Descriptions.Item>
         </Descriptions>
       </Card>
-      <Row>
-        <Col lg={12}>
+      <Row gutter={16}>
+        <Col lg={12} md={24}>
           <Card title="Isi Agenda" className="mb-6">
             <div className="border p-4 min-h-[200px] mb-4">
               <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
@@ -263,20 +256,13 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
                       <Descriptions.Item label="NIP Kaprodi">{detailData.nip_dosen_koordinator}</Descriptions.Item>
                     </Descriptions>
                   </Card>
-
-                  <Card title="Status Berkas">
-                    <Space>
-                      <Tag color="blue">Proposal: {detailData.proposal ? 'Terunggah' : 'Belum Diunggah'}</Tag>
-                      <Tag color="blue">KTM: {detailData.ktm ? 'Terunggah' : 'Belum Diunggah'}</Tag>
-                    </Space>
-                  </Card>
                 </Space>
               )}
             </Modal>
           </Card>
         </Col>
         <Col lg={12}>
-          <Card title="Isi Surat" className="mb-6">
+          {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status == "TERBIT" && <Card title="Preview Surat Pengantar" className="mb-6">
             <div className="border p-4 min-h-[200px] mb-4">
               <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
             </div>
@@ -288,10 +274,11 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               Lihat Detail
             </Button>
           </Card>
+          }
         </Col>
       </Row>
 
-      {suratMasuk?.surat_keluar && (
+      {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status === "TERBIT" && (
         <Card title="Surat Pengantar PKL" extra={
           <Button
             icon={<HistoryOutlined />}
@@ -318,6 +305,59 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           )}
         </Card>
       )}
+
+      {/* History */}
+      <Row gutter={16}>
+        <Col lg={12} md={24} sm={24}>
+          <Card
+            title="Komentar"
+            className="mb-6"
+            extra={<Button onClick={toggleShowAllComments}>{showAllComments ? 'Show Less' : 'Show All'}</Button>}
+          >
+            <Timeline>
+              {(showAllComments ? suratMasuk?.komentars : suratMasuk?.komentars.slice(0, 1))?.map(comment => (
+                <Timeline.Item color="blue" key={comment.id}>
+                  <>
+                    <p>
+                      <UserOutlined /> {comment.komentator}
+                      <br />
+                      <small>
+                        <CalendarOutlined /> {comment.tanggal}
+                      </small>
+                    </p>
+                    <p>{comment.komentar}</p>
+                  </>
+                </Timeline.Item>
+              ))}
+            </Timeline>
+          </Card>
+        </Col>
+        <Col lg={12} sm={24}>
+          <Card
+            title="Riwayat Surat"
+            className="mb-6"
+            extra={<Button onClick={toggleShowAllProgress}>{showAllProgress ? 'Show Less' : 'Show All'}</Button>}
+          >
+            <Timeline>
+              {(showAllProgress ? suratMasuk?.progresses : suratMasuk?.progresses.slice(0, 1))?.map((progress) => (
+                <Timeline.Item color={progress.status === 'DITOLAK' ? 'red' : 'blue'} key={progress.id}>
+                  <>
+                    <p>
+                      <UserOutlined /> {progress.role.nama}
+                      <br />
+                      <small>
+                        <CalendarOutlined /> {progress.tanggal}
+                      </small>
+                    </p>
+                    <p>Status: <Tag color={progress.status === 'DITOLAK' ? 'error' : 'processing'}>{progress.status}</Tag></p>
+                    <p>Catatan: {""}</p>
+                  </>
+                </Timeline.Item>
+              ))}
+            </Timeline>
+          </Card>
+        </Col>
+      </Row>
 
       <Modal
         title="Preview Surat"
@@ -360,14 +400,14 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         </Timeline>
       </Modal>
 
-      <Modal
+      {/* <Modal
         title="Riwayat Surat Pengantar PKL"
         visible={suratKeluarHistoryVisible}
         onCancel={() => setSuratKeluarHistoryVisible(false)}
         footer={null}
       >
         <Timeline>
-          {suratMasuk?.surat_keluar?.tracking?.map((item, index) => (
+          {suratMasuk?.SuratKeluar?.map((item, index) => (
             <Timeline.Item key={index}>
               <Text strong>{item.status}</Text>
               <br />
@@ -380,7 +420,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
             </Timeline.Item>
           ))}
         </Timeline>
-      </Modal>
+      </Modal> */}
     </div>
   );
 };
