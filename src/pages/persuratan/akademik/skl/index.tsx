@@ -1,3 +1,5 @@
+import { AxiosService } from '@/utils/axios';
+import { CloseCircleOutlined, UploadOutlined } from '@ant-design/icons';
 import {
   FooterToolbar,
   PageContainer,
@@ -6,11 +8,9 @@ import {
   ProFormSelect,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Alert, Button, Card, Col, Descriptions, Divider, Popover, Result, Row, Statistic, message, Upload, UploadProps, UploadFile } from 'antd';
-import React, { useRef, useState } from 'react';
+import { Button, Card, Col, message, Popover, Row, Upload, UploadFile, UploadProps } from 'antd';
+import React, { useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
-import { CloseCircleOutlined, UploadOutlined } from '@ant-design/icons';
-import { AxiosService } from '@/utils/axios';
 
 type InternalNamePath = (string | number)[];
 
@@ -25,16 +25,15 @@ const fieldLabels = {
   departemen: 'Departemen/Program Studi',
   tanggal_lulus: 'Tanggal Lulus',
   IPK: 'IPK',
-  
+
   prodi: 'Prodi',
   jenjang: 'Jenjang',
-     
+
   tanggal: 'Tanggal',
   bulan: 'Bulan',
   tahun: 'Tahun',
   ktm: 'KTM',
 };
-
 
 const tableData = [
   {
@@ -65,7 +64,7 @@ interface ErrorField {
 const FormSKL: React.FC<Record<string, any>> = () => {
   const { styles } = useStyles();
   const [error, setError] = useState<ErrorField[]>([]);
-  const [fileList, setFileList] = useState<UploadFile[]>([])
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const axios = new AxiosService();
 
   const getErrorInfo = (errors: ErrorField[]) => {
@@ -131,17 +130,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   const onFinish = async (values: Record<string, any>) => {
     setError([]);
     try {
-      console.log(values)
+      console.log(values);
       const data = {
-        "pemohon"   : "24060121140151",
-        "tipe_suratId" : "ak008",
-        "information" : "{}"
-    }
-      await axios.post('/v1/pengajuan',data)
+        pemohon: '24060121140151',
+        tipe_suratId: 'ak008',
+        information: '{}',
+      };
+      await axios.post('/v1/pengajuan', data);
       // await fakeSubmitForm(values);
       message.success('Penambahan Surat berhasil');
     } catch (err: any) {
-      console.log(err)
+      console.log(err);
     }
   };
   const onFinishFailed = (errorInfo: any) => {
@@ -149,7 +148,6 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   };
 
   return (
-
     <ProForm
       layout="vertical"
       hideRequiredMark
@@ -171,16 +169,30 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     >
       <PageContainer>
         <p>
-          Yth. Mahasiswa<br />
-          Fakultas Sains dan Matematika Undip<br />
-          Sehubungan dengan layanan permohonan surat keterangan lulus di Lingkungan Fakultas Sains dan Matematika Universitas Diponegoro, bersama ini diinformasikan kepada mahasiswa sebagai berikut :<br />
-          1. Mahasiswa (Pemohon) mengisi lengkap formulir ini. Siapkan lampiran File Scan KTM, Berita Acara Kelulusan, Berita Acara Ujian Sarjana, Daftar Prestasi Akademik yang ditandatangani Dekan.<br />
-          2. Setelah mengisi formulir dan submit, Silahkan anda cetak hasil input di form ini.<br />
-          4. Silahkan proses Dokumen AK.008 dengan tandatangan lengkap<br />
-          5. Berkas AK.008 lengkap (ttd) beserta lampirannya dikumpulkan ke Halaman selanjutnya (tetap akan tersimpan)<br />
-          6. Cek berkala halaman dasbor anda, apabila telah selesai dapat di-download<br />
-          7. Selesai<br />
-          Demikian, semoga bermanfaat.<br />
+          Yth. Mahasiswa
+          <br />
+          Fakultas Sains dan Matematika Undip
+          <br />
+          Sehubungan dengan layanan permohonan surat keterangan lulus di Lingkungan Fakultas Sains
+          dan Matematika Universitas Diponegoro, bersama ini diinformasikan kepada mahasiswa sebagai
+          berikut :<br />
+          1. Mahasiswa (Pemohon) mengisi lengkap formulir ini. Siapkan lampiran File Scan KTM,
+          Berita Acara Kelulusan, Berita Acara Ujian Sarjana, Daftar Prestasi Akademik yang
+          ditandatangani Dekan.
+          <br />
+          2. Setelah mengisi formulir dan submit, Silahkan anda cetak hasil input di form ini.
+          <br />
+          4. Silahkan proses Dokumen AK.008 dengan tandatangan lengkap
+          <br />
+          5. Berkas AK.008 lengkap (ttd) beserta lampirannya dikumpulkan ke Halaman selanjutnya
+          (tetap akan tersimpan)
+          <br />
+          6. Cek berkala halaman dasbor anda, apabila telah selesai dapat di-download
+          <br />
+          7. Selesai
+          <br />
+          Demikian, semoga bermanfaat.
+          <br />
         </p>
         <Card title="Data Mahasiswa" className={styles.card} bordered={false}>
           <Row gutter={16}>
@@ -357,7 +369,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                   },
                 ]}
                 placeholder=""
-              />  
+              />
             </Col>
             <Col lg={6} md={12} sm={24}>
               <ProFormDatePicker
@@ -385,19 +397,16 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                   },
                 ]}
                 placeholder=""
-              /> 
+              />
             </Col>
           </Row>
-        </Card>    
+        </Card>
         <Card title="Upload Berkas" className={styles.card} bordered={false}>
           <Row gutter={16}>
-            <Col
-              xl={6}
-              lg={12}
-              sm={24}
-            >
+            <Col xl={6} lg={12} sm={24}>
               <p>
-              <strong>File KTM</strong><br />
+                <strong>File KTM</strong>
+                <br />
                 (Scan / foto / PDF Kartu Tanda Mahasiswa (KTM) yang masih aktif)
               </p>
               <Upload {...props} className={styles.upload}>
@@ -418,7 +427,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               sm={24}
             >
               <p>
-              <strong>File Berita Acara Kelulusan</strong><br />
+                <strong>File Berita Acara Kelulusan</strong>
+                <br />
                 (Scan / foto / PDF berita acara kelulusan)
               </p>
               <Upload {...props} className={styles.upload}>
@@ -427,13 +437,10 @@ const FormSKL: React.FC<Record<string, any>> = () => {
             </Col>
           </Row>
           <Row gutter={16} style={{ marginTop: '24px' }}>
-            <Col
-              xl={6}
-              lg={12}
-              sm={24}
-            >
+            <Col xl={6} lg={12} sm={24}>
               <p>
-                <strong>File Berita Acara Ujian Sarjana</strong><br />
+                <strong>File Berita Acara Ujian Sarjana</strong>
+                <br />
                 (Scan / foto / PDF berita acara ujian sarjana)
               </p>
               <Upload {...props} className={styles.upload}>
@@ -454,7 +461,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               sm={24}
             >
               <p>
-              <strong>File Daftar Prestasi Akademik</strong><br />
+                <strong>File Daftar Prestasi Akademik</strong>
+                <br />
                 (Scan / foto / PDF daftar prestasi akademik yang ditandatangani dekan)
               </p>
               <Upload {...props} className={styles.upload}>

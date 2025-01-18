@@ -1,19 +1,17 @@
-import { SuratData } from "@/services/persuratan/api";
-import { AxiosService } from "@/utils/axios";
-import { PaginationParams } from "@/utils/data";
-import { Table, Tag } from "antd";
-import dayjs from "dayjs";
-import { useEffect, useState } from "react";
-import { Link, useModel } from '@umijs/max';
-import { useAccess } from "@umijs/max";
+import { SuratData } from '@/services/persuratan/api';
+import { AxiosService } from '@/utils/axios';
+import { PaginationParams } from '@/utils/data';
+import { Link, useAccess, useModel } from '@umijs/max';
+import { Table, Tag } from 'antd';
+import { useEffect, useState } from 'react';
 
 const getStatusTag = (status: string) => {
   const statusConfig: Record<string, { color: string; text: string }> = {
-    'DIAJUKAN': { color: 'blue', text: 'Diajukan' },
-    'DIPROSES': { color: 'orange', text: 'Diproses' },
-    'SELESAI': { color: 'green', text: 'Selesai' },
-    'DITOLAK': { color: 'red', text: 'Ditolak' },
-    'REVISI': { color: 'gold', text: 'Revisi' }
+    DIAJUKAN: { color: 'blue', text: 'Diajukan' },
+    DIPROSES: { color: 'orange', text: 'Diproses' },
+    SELESAI: { color: 'green', text: 'Selesai' },
+    DITOLAK: { color: 'red', text: 'Ditolak' },
+    REVISI: { color: 'gold', text: 'Revisi' },
   };
 
   const config = statusConfig[status] || { color: 'default', text: status };
@@ -27,14 +25,15 @@ const SuratMasuk = () => {
   const access = useAccess();
   const [pagination, setPagination] = useState<PaginationParams>({
     page: 1,
-    size: 5
+    size: 5,
   });
   const [total, setTotal] = useState(0);
 
   const columns = [
     {
       title: 'No',
-      render: (_: any, __: any, index: number) => (pagination.page - 1) * pagination.size + index + 1,
+      render: (_: any, __: any, index: number) =>
+        (pagination.page - 1) * pagination.size + index + 1,
     },
     {
       title: 'Surat',
@@ -53,10 +52,9 @@ const SuratMasuk = () => {
       dataIndex: 'id',
       render: (id: string) => {
         return <Link to={`/disposisi/disposisi-detail/${id}`}>View</Link>;
-      }
+      },
     },
   ];
-
 
   const fetchData = async (params: PaginationParams) => {
     try {
@@ -67,16 +65,12 @@ const SuratMasuk = () => {
       const currentUser = initialState?.currentUser;
 
       // instead nip this is uuid
-      const response = await axios.get<any>(
-        `/v1/pengajuan/disposisi/nip/${currentUser?.userid}`,
-        {
-          params: {
-            page: params.page,
-            size: params.size,
-
-          },
-        }
-      );
+      const response = await axios.get<any>(`/v1/pengajuan/disposisi/nip/${currentUser?.userid}`, {
+        params: {
+          page: params.page,
+          size: params.size,
+        },
+      });
       setData(response.data.data);
       setTotal(response.data.totalItems);
     } catch (error) {
@@ -97,21 +91,22 @@ const SuratMasuk = () => {
     });
   };
 
-  return (<Table
-    dataSource={data}
-
-    columns={columns}
-    loading={isLoading}
-    rowKey="id"
-    pagination={{
-      total: total,
-      pageSize: pagination.size,
-      current: pagination.page,
-      showSizeChanger: true,
-      showTotal: (total) => `Total ${total} items`,
-    }}
-    onChange={handleTableChange}
-  />)
-}
+  return (
+    <Table
+      dataSource={data}
+      columns={columns}
+      loading={isLoading}
+      rowKey="id"
+      pagination={{
+        total: total,
+        pageSize: pagination.size,
+        current: pagination.page,
+        showSizeChanger: true,
+        showTotal: (total) => `Total ${total} items`,
+      }}
+      onChange={handleTableChange}
+    />
+  );
+};
 
 export default SuratMasuk;

@@ -1,31 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'umi';
+import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import { AxiosService } from '@/utils/axios';
+import { SuratMasuk } from '@/utils/data';
+import { EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
+import { useAccess } from '@umijs/max';
 import {
-  Card,
-  Typography,
-  Descriptions,
   Button,
-  Timeline,
+  Card,
+  Col,
+  Descriptions,
+  Divider,
   Form,
   Input,
+  message,
+  Modal,
+  Row,
   Select,
   Space,
+  Spin,
   Tag,
-  Divider,
-  message,
-  Row,
-  Col,
-  Modal
+  Typography,
 } from 'antd';
-import {
-  SendOutlined,
-  CalendarOutlined,
-  UserOutlined,
-  EyeOutlined,
-  TeamOutlined
-} from '@ant-design/icons';
-import { AxiosService } from '@/utils/axios';
-import { useAccess } from '@umijs/max';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'umi';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -39,7 +35,7 @@ interface Employee {
 const SuratDetailSupervisor: React.FC = () => {
   const [form] = Form.useForm();
   const access = useAccess();
-  const [data, setData] = useState<any>({});
+  const [data, setData] = useState<SuratMasuk | null>();
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [detailData, setDetailData] = useState<any>(null);
@@ -54,17 +50,15 @@ const SuratDetailSupervisor: React.FC = () => {
       setData(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-
       const responseDaftarPetugas = await axios.get<any>(`/v1/pengajuan/petugas/9`);
       const mapping = responseDaftarPetugas.data.data.map((item: any) => {
         return {
           uuid: item.uuid,
           name: item.name,
-          position: item.HakAkses[0]?.roleRef.nama || 'Unknown'
+          position: item.HakAkses[0]?.roleRef.nama || 'Unknown',
         };
       });
       setEmployees(mapping);
-
     } catch (error) {
       console.error('Error fetching data:', error);
       message.error('Gagal mengambil data surat');
@@ -79,18 +73,15 @@ const SuratDetailSupervisor: React.FC = () => {
 
   const handleDisposition = async (values: any) => {
     try {
-      console.log(values)
+      console.log(values);
       const axios = new AxiosService();
-      const result = await axios.post<any>(
-        `/v1/pengajuan/${id}/disposisi`,
-        {
-          uuids: values.employees,
-          keterangan: values.note,
-        }
-      );
+      const result = await axios.post<any>(`/v1/pengajuan/${id}/disposisi`, {
+        uuids: values.employees,
+        keterangan: values.note,
+      });
 
       if (result) {
-        message.success("Surat berhasil didisposisikan ke pegawai");
+        message.success('Surat berhasil didisposisikan ke pegawai');
         form.resetFields();
       }
     } catch (error) {
@@ -101,14 +92,9 @@ const SuratDetailSupervisor: React.FC = () => {
 
   const tagRender = (props: any) => {
     const { label, value, closable, onClose } = props;
-    const employee = employees.find(emp => emp.uuid === value);
+    const employee = employees.find((emp) => emp.uuid === value);
     return (
-      <Tag
-        color="blue"
-        closable={closable}
-        onClose={onClose}
-        style={{ marginRight: 3 }}
-      >
+      <Tag color="blue" closable={closable} onClose={onClose} style={{ marginRight: 3 }}>
         <Space>
           <UserOutlined />
           {label}
@@ -121,6 +107,10 @@ const SuratDetailSupervisor: React.FC = () => {
   const showModal = () => setIsModalVisible(true);
   const handleCancel = () => setIsModalVisible(false);
 
+  if (!data) {
+    return <Spin size="large" className="flex justify-center items-center min-h-screen" />;
+  }
+
   return (
     <div className="p-6">
       <Title level={3}>Detail Surat - Supervisor Akademik</Title>
@@ -128,19 +118,23 @@ const SuratDetailSupervisor: React.FC = () => {
 
       <Card title="Informasi Surat" className="mb-6">
         <Descriptions bordered column={2}>
-          <Descriptions.Item label="Nomor Surat">
-            {data.keterangan_surat}
-          </Descriptions.Item>
-          <Descriptions.Item label="Tanggal">
-            {data.tanggal_pengajuan}
-          </Descriptions.Item>
-          <Descriptions.Item label="Perihal">
-            {data.tipe_suratId}
-          </Descriptions.Item>
+          <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
+          <Descriptions.Item label="Tanggal">{data.tanggal_pengajuan}</Descriptions.Item>
+          <Descriptions.Item label="Perihal">{data.tipe_suratId}</Descriptions.Item>
           <Descriptions.Item label="Status">
-            <Tag color={data.status === 'DITOLAK' ? 'error' : 'processing'}>
-              {data.status}
-            </Tag>
+            <Tag color={data.status === 'DITOLAK' ? 'error' : 'processing'}>{data.status}</Tag>
+          </Descriptions.Item>
+          <Descriptions.Item label="Lampiran" span={2}>
+            {data?.lampirans?.map((lampiran) => {
+              const fileName = lampiran.link_lampiran.split('/').pop(); // Extract file name from URL
+              return (
+                <div key={lampiran.id} style={{ marginBottom: '8px' }}>
+                  <a href={lampiran.link_lampiran} target="_blank" rel="noreferrer">
+                    {fileName ? fileName : `Lampiran ${lampiran.id}`}
+                  </a>
+                </div>
+              );
+            })}
           </Descriptions.Item>
         </Descriptions>
       </Card>
@@ -177,30 +171,52 @@ const SuratDetailSupervisor: React.FC = () => {
                 <Descriptions column={2}>
                   <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
                   <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                  <Descriptions.Item label="Pengantar Untuk">{detailData.pengatar_untuk}</Descriptions.Item>
-                  <Descriptions.Item label="Tujuan Surat">{detailData.tujuan_surat}</Descriptions.Item>
+                  <Descriptions.Item label="Pengantar Untuk">
+                    {detailData.pengatar_untuk}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Tujuan Surat">
+                    {detailData.tujuan_surat}
+                  </Descriptions.Item>
                   <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
                   <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
-                  <Descriptions.Item label="Alamat Instansi">{detailData.alamat_instansi}</Descriptions.Item>
+                  <Descriptions.Item label="Alamat Instansi">
+                    {detailData.alamat_instansi}
+                  </Descriptions.Item>
                 </Descriptions>
               </Card>
 
               <Card title="Data Lanjutan">
                 <Descriptions column={2}>
                   <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                  <Descriptions.Item label="Dosen Pembimbing">{detailData['Dosen Pembimbing']}</Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Pembimbing">{detailData['NIP Dosen Pembimbing']}</Descriptions.Item>
-                  <Descriptions.Item label="Dosen Koordinator">{detailData.dosen_koordinator}</Descriptions.Item>
-                  <Descriptions.Item label="Nama Dosen Koordinator">{detailData.nama_dosen_koordinator}</Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Koordinator">{detailData.nip_dosen_koordinator}</Descriptions.Item>
-                  <Descriptions.Item label="Nama Kaprodi">{detailData.nama_kaprodi}</Descriptions.Item>
-                  <Descriptions.Item label="NIP Kaprodi">{detailData.nip_dosen_koordinator}</Descriptions.Item>
+                  <Descriptions.Item label="Dosen Pembimbing">
+                    {detailData['Dosen Pembimbing']}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="NIP Dosen Pembimbing">
+                    {detailData['NIP Dosen Pembimbing']}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Dosen Koordinator">
+                    {detailData.dosen_koordinator}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Nama Dosen Koordinator">
+                    {detailData.nama_dosen_koordinator}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="NIP Dosen Koordinator">
+                    {detailData.nip_dosen_koordinator}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Nama Kaprodi">
+                    {detailData.nama_kaprodi}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="NIP Kaprodi">
+                    {detailData.nip_dosen_koordinator}
+                  </Descriptions.Item>
                 </Descriptions>
               </Card>
 
               <Card title="Status Berkas">
                 <Space>
-                  <Tag color="blue">Proposal: {detailData.proposal ? 'Terunggah' : 'Belum Diunggah'}</Tag>
+                  <Tag color="blue">
+                    Proposal: {detailData.proposal ? 'Terunggah' : 'Belum Diunggah'}
+                  </Tag>
                   <Tag color="blue">KTM: {detailData.ktm ? 'Terunggah' : 'Belum Diunggah'}</Tag>
                 </Space>
               </Card>
@@ -210,11 +226,7 @@ const SuratDetailSupervisor: React.FC = () => {
       </Card>
 
       <Card title="Form Disposisi Pegawai" className="mb-6">
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleDisposition}
-        >
+        <Form form={form} layout="vertical" onFinish={handleDisposition}>
           <Form.Item
             name="employees"
             label="Pilih Pegawai"
@@ -225,9 +237,9 @@ const SuratDetailSupervisor: React.FC = () => {
               placeholder="Pilih pegawai untuk disposisi"
               tagRender={tagRender}
               style={{ width: '100%' }}
-              options={employees.map(emp => ({
+              options={employees.map((emp) => ({
                 label: emp.name,
-                value: emp.uuid
+                value: emp.uuid,
               }))}
             />
           </Form.Item>
@@ -237,20 +249,12 @@ const SuratDetailSupervisor: React.FC = () => {
             label="Catatan Disposisi"
             rules={[{ required: true, message: 'Masukkan catatan disposisi' }]}
           >
-            <TextArea
-              rows={4}
-              placeholder="Masukkan catatan atau instruksi untuk pegawai"
-            />
+            <TextArea rows={4} placeholder="Masukkan catatan atau instruksi untuk pegawai" />
           </Form.Item>
 
           <Form.Item>
             <Space>
-              <Button
-                type="primary"
-                htmlType="submit"
-                icon={<SendOutlined />}
-                loading={isLoading}
-              >
+              <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={isLoading}>
                 Disposisi ke Pegawai
               </Button>
               <Button onClick={() => form.resetFields()}>Reset</Button>
@@ -258,6 +262,20 @@ const SuratDetailSupervisor: React.FC = () => {
           </Form.Item>
         </Form>
       </Card>
+
+      {/* Komentar dan Progress */}
+      {data && <Row gutter={16}>
+        <Col lg={12} md={24} sm={24}>
+          <CommentsSection
+            comments={data?.komentars}
+            id={data?.id}
+            komentator={"petugas"}
+          />
+        </Col>
+        <Col lg={12} sm={24}>
+          <ProgressSection progresses={data?.progresses} />
+        </Col>
+      </Row>}
     </div>
   );
 };

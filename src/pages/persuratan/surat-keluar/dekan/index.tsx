@@ -1,31 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, history } from 'umi';
-import {
-  Card,
-  Typography,
-  Descriptions,
-  Button,
-  Form,
-  Input,
-  Space,
-  message,
-  Modal,
-  Divider,
-  Row,
-  Col,
-  Timeline,
-  Badge
-} from 'antd';
+import { AxiosService } from '@/utils/axios';
+import { SuratKeluar } from '@/utils/data';
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   EyeOutlined,
   HistoryOutlined,
-  PrinterOutlined
+  PrinterOutlined,
 } from '@ant-design/icons';
-import { AxiosService } from '@/utils/axios';
 import { useAccess } from '@umijs/max';
-import { SuratKeluar } from '@/utils/data';
+import {
+  Badge,
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Divider,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Space,
+  Timeline,
+  Typography,
+} from 'antd';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'umi';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -62,7 +62,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
       // catatan belum dikirm
       // change status surat keluar aja
       let role = 0;
-      console.log(values)
+      console.log(values);
 
       // masih bisa berubah
       if (access.isDekan) {
@@ -70,23 +70,25 @@ const DetailSuratKeluarDekan: React.FC = () => {
       } else if (access.isPetugasAka) {
         role = 9;
       } else if (access.isSpvAka) {
-        role = 2
+        role = 2;
       } else if (access.isWd1) {
-        role = 6
+        role = 6;
       } else if (access.isPetugasTu) {
-        role = 4
+        role = 4;
       } else if (access.isKtu) {
-        role = 8
+        role = 8;
       }
 
       const axios = new AxiosService();
       await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
-        "status": action,
-        "role": role,
-        "roleTujuan": 10
+        status: action,
+        role: role,
+        roleTujuan: 10,
       });
 
-      message.success(`Surat keluar berhasil ${action === 'DISETUJUI' ? 'diterbitkan' : 'ditolak'}`);
+      message.success(
+        `Surat keluar berhasil ${action === 'DISETUJUI' ? 'diterbitkan' : 'ditolak'}`,
+      );
       // history.push('/surat-keluar/dekan');
     } catch (error) {
       message.error(`Gagal ${action === 'DITOLAK' ? 'menerbitkan' : 'menolak'} surat keluar`);
@@ -118,16 +120,10 @@ const DetailSuratKeluarDekan: React.FC = () => {
         </Col>
         <Col>
           <Space>
-            <Button
-              icon={<HistoryOutlined />}
-              onClick={() => setHistoryVisible(true)}
-            >
+            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
               Riwayat
             </Button>
-            <Button
-              icon={<PrinterOutlined />}
-              onClick={() => window.print()}
-            >
+            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
               Cetak
             </Button>
           </Space>
@@ -138,24 +134,16 @@ const DetailSuratKeluarDekan: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
-          title={
-            <Space>
-              Status Surat {getStatusBadge(suratKeluar?.status || '')}
-            </Space>
-          }
+          title={<Space>Status Surat {getStatusBadge(suratKeluar?.status || '')}</Space>}
         >
           <Descriptions.Item label="Nomor Surat" span={2}>
             {suratKeluar?.no_surat}
           </Descriptions.Item>
-          <Descriptions.Item label="Tanggal Surat">
-            {suratKeluar?.tanggal_surat}
-          </Descriptions.Item>
+          <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
           <Descriptions.Item label="Perihal" span={3}>
             {suratKeluar?.hal}
           </Descriptions.Item>
-          <Descriptions.Item label="Lampiran">
-            {suratKeluar?.lampiran}
-          </Descriptions.Item>
+          <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
           <Descriptions.Item label="Tujuan Surat" span={2}>
             {suratKeluar?.tujuan_surat?.join(', ')}
           </Descriptions.Item>
@@ -172,11 +160,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
         <div className="border p-4 min-h-[200px] mb-4">
           <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
         </div>
-        <Button
-          type="primary"
-          icon={<EyeOutlined />}
-          onClick={() => setPreviewVisible(true)}
-        >
+        <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewVisible(true)}>
           Preview Full
         </Button>
       </Card>
@@ -187,10 +171,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
           layout="vertical"
           onFinish={(values) => handleAction('DISETUJUI', values)}
         >
-          <Form.Item
-            name="catatan"
-            label="Catatan (opsional)"
-          >
+          <Form.Item name="catatan" label="Catatan (opsional)">
             <TextArea rows={4} placeholder="Tambahkan catatan jika diperlukan" />
           </Form.Item>
 
@@ -211,7 +192,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
                   Modal.confirm({
                     title: 'Konfirmasi Penolakan',
                     content: 'Apakah Anda yakin ingin menolak surat ini?',
-                    onOk: () => handleAction('DITOLAK', form.getFieldsValue())
+                    onOk: () => handleAction('DITOLAK', form.getFieldsValue()),
                   });
                 }}
                 loading={loading}
@@ -234,7 +215,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
           </Button>,
           <Button key="close" onClick={() => setPreviewVisible(false)}>
             Tutup
-          </Button>
+          </Button>,
         ]}
       >
         <div className="p-4">
@@ -256,9 +237,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
               <Text type="secondary">
                 {item.timestamp} - {item.actor}
               </Text>
-              {item.notes && (
-                <p className="mt-2">Catatan: {item.notes}</p>
-              )}
+              {item.notes && <p className="mt-2">Catatan: {item.notes}</p>}
             </Timeline.Item>
           ))}
         </Timeline>

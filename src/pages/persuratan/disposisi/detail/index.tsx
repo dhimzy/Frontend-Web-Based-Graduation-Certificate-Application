@@ -1,43 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, history } from 'umi'
+import { AxiosService } from '@/utils/axios';
+import { SignerOption } from '@/utils/data';
+import { FileOutlined, SaveOutlined } from '@ant-design/icons';
 import {
-  Card,
-  Typography,
-  Descriptions,
   Button,
+  Card,
+  Col,
+  DatePicker,
+  Descriptions,
+  Divider,
   Form,
   Input,
+  message,
+  Row,
   Select,
   Space,
   Tag,
-  Divider,
-  message,
-  DatePicker,
-  Row,
-  Col
+  Typography,
 } from 'antd';
-import {
-  SendOutlined,
-  SaveOutlined,
-  FileOutlined,
-  UserOutlined
-} from '@ant-design/icons';
+import React, { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { AxiosService } from '@/utils/axios';
-import { SignerOption } from '@/utils/data';
+import { useParams } from 'umi';
 
 const { Title } = Typography;
 const { TextArea } = Input;
 
-
-
-
 interface DispositionDetail {
-  id: number,
-  nip: string,
-  id_surat: number,
-  keterangan: string,
+  id: number;
+  nip: string;
+  id_surat: number;
+  keterangan: string;
   status: string;
   createdAt: string;
 }
@@ -50,8 +42,6 @@ const SuratKeluarCreate: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [signers, setSigners] = useState<SignerOption[]>([]);
 
-
-
   const fetchDispositionDetail = async () => {
     try {
       setLoading(true);
@@ -60,7 +50,7 @@ const SuratKeluarCreate: React.FC = () => {
       if (response.status === 200) {
         const pengajuanResponse = await axios.get(`/v1/pengajuan/${response.data.data.id_surat}`);
         if (pengajuanResponse) {
-          setSuratMasukDetail(pengajuanResponse.data.data)
+          setSuratMasukDetail(pengajuanResponse.data.data);
         }
       }
       setDispositionDetail(response.data.data);
@@ -75,7 +65,7 @@ const SuratKeluarCreate: React.FC = () => {
     try {
       const axios = new AxiosService();
       // masih bisa berubah
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { "roles": [5, 6, 7] })
+      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7] });
       setSigners(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil data penanda tangan');
@@ -124,15 +114,11 @@ const SuratKeluarCreate: React.FC = () => {
       {/* Disposition Info */}
       <Card title="Detail Disposisi" className="mb-6">
         <Descriptions bordered>
-          <Descriptions.Item label="Nomor Surat Masuk">
-            {suratMasukDetail?.id}
-          </Descriptions.Item>
+          <Descriptions.Item label="Nomor Surat Masuk">{suratMasukDetail?.id}</Descriptions.Item>
           <Descriptions.Item label="Mahasiswa">
             {suratMasukDetail?.nim_mahasiswa} ({suratMasukDetail?.nim_mahasiswa})
           </Descriptions.Item>
-          <Descriptions.Item label="Perihal">
-            {suratMasukDetail?.tipe_suratId}
-          </Descriptions.Item>
+          <Descriptions.Item label="Perihal">{suratMasukDetail?.tipe_suratId}</Descriptions.Item>
           <Descriptions.Item label="Catatan Disposisi">
             {dispositionDetail?.keterangan}
           </Descriptions.Item>
@@ -141,11 +127,7 @@ const SuratKeluarCreate: React.FC = () => {
 
       {/* Outgoing Letter Form */}
       <Card title="Form Surat Keluar">
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-        >
+        <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -169,10 +151,7 @@ const SuratKeluarCreate: React.FC = () => {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item
-                name="lampiran"
-                label="Lampiran"
-              >
+              <Form.Item name="lampiran" label="Lampiran">
                 <Input placeholder="Masukkan jumlah lampiran" />
               </Form.Item>
             </Col>
@@ -205,16 +184,10 @@ const SuratKeluarCreate: React.FC = () => {
             label="Isi Surat"
             rules={[{ required: true, message: 'Masukkan isi surat' }]}
           >
-            <ReactQuill
-              theme="snow"
-              style={{ height: '200px', marginBottom: '50px' }}
-            />
+            <ReactQuill theme="snow" style={{ height: '200px', marginBottom: '50px' }} />
           </Form.Item>
 
-          <Form.Item
-            name="tembusan"
-            label="Tembusan"
-          >
+          <Form.Item name="tembusan" label="Tembusan">
             <Select
               mode="tags"
               placeholder="Masukkan tembusan surat"
@@ -229,7 +202,7 @@ const SuratKeluarCreate: React.FC = () => {
             rules={[{ required: true, message: 'Pilih pemberi tanda tangan' }]}
           >
             <Select placeholder="Pilih pemberi tanda tangan">
-              {signers.map(signer => (
+              {signers.map((signer) => (
                 <Select.Option key={signer.uuid} value={signer.uuid}>
                   {signer.name} - {signer.Pegawai.jabatan} ({signer.Pegawai.nip})
                 </Select.Option>
@@ -239,18 +212,10 @@ const SuratKeluarCreate: React.FC = () => {
 
           <Form.Item>
             <Space>
-              <Button
-                type="primary"
-                icon={<SaveOutlined />}
-                htmlType="submit"
-                loading={loading}
-              >
+              <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
                 Simpan
               </Button>
-              <Button
-                icon={<FileOutlined />}
-                onClick={() => form.resetFields()}
-              >
+              <Button icon={<FileOutlined />} onClick={() => form.resetFields()}>
                 Reset
               </Button>
             </Space>

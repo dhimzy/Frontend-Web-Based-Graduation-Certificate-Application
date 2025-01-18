@@ -63,3 +63,127 @@ export interface TrackingItem {
   actor: string;
   notes?: string;
 }
+
+export interface Mahasiswa {
+  nim: string;
+  uuid: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface TipeSurat {
+  id: string;
+  nama_surat: string;
+  schema: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface Lampiran {
+  id: number;
+  id_surat: number;
+  id_surat_keluar: number | null;
+  link_lampiran: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface Role {
+  id: number;
+  nama: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface Progress {
+  id: number;
+  id_surat: number;
+  id_surat_keluar: number | null;
+  roleId: number;
+  status: string;
+  keterangan: string;
+  tanggal: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  role: Role;
+}
+
+export interface SuratMasuk {
+  id: number;
+  nim_mahasiswa: string;
+  tanggal_pengajuan: string;
+  tipe_suratId: string;
+  status: string;
+  keterangan_surat: string;
+  information: string;
+  surat_generateId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  mahasiswa: Mahasiswa;
+  tipe_surat: TipeSurat;
+  SuratKeluar: SuratKeluar[];
+  lampirans: Lampiran[];
+  progresses: Progress[];
+  komentars: any[];
+}
+
+import { Effect, Reducer } from 'umi';
+
+export interface CommentState {
+  comments: any[];
+  loading: boolean;
+}
+
+export interface CommentModelType {
+  namespace: 'comment';
+  state: CommentState;
+  effects: {
+    submitComment: Effect;
+  };
+  reducers: {
+    setComments: Reducer<CommentState>;
+    setLoading: Reducer<CommentState>;
+  };
+}
+
+export const CommentModel: CommentModelType = {
+  namespace: 'comment',
+  state: {
+    comments: [],
+    loading: false,
+  },
+  effects: {
+    *submitComment({ payload }, { call, put }) {
+      try {
+        const { id, data } = payload;
+        const response = yield call(request, `/v1/pengajuan/${id}/komentar`, {
+          method: 'POST',
+          data,
+        });
+        return response;
+      } catch (error) {
+        throw error;
+      }
+    },
+  },
+  reducers: {
+    setComments(state, { payload }) {
+      return {
+        ...state,
+        comments: payload,
+      };
+    },
+    setLoading(state, { payload }) {
+      return {
+        ...state,
+        loading: payload,
+      };
+    },
+  },
+};
