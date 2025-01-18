@@ -12,8 +12,8 @@ const useStyles = createStyles(() => {
     },
     upload: {
       marginTop: '-1px',
-      backgroundColor: 'red'
-    }
+      backgroundColor: 'red',
+    },
   };
 });
 export default useStyles;

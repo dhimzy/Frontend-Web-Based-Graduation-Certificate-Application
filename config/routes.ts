@@ -1,6 +1,4 @@
-﻿import component from "@/locales/bn-BD/component";
-
-// config/routes.ts
+﻿// config/routes.ts
 export default [
   {
     path: '/user',

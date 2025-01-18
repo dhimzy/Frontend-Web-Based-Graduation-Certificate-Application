@@ -1,37 +1,37 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'umi';
-import {
-  Card,
-  Typography,
-  Descriptions,
-  Button,
-  Space,
-  message,
-  Modal,
-  Divider,
-  Row,
-  Col,
-  Badge,
-  Steps,
-  Timeline,
-  Alert,
-  Tag
-} from 'antd';
-import {
-  EyeOutlined,
-  PrinterOutlined,
-  HistoryOutlined,
-  FileDoneOutlined,
-  FileSearchOutlined,
-  UserOutlined,
-  CalendarOutlined
-} from '@ant-design/icons';
+import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import SendComment from '@/pages/components/SendComment';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
+import {
+  CalendarOutlined,
+  EyeOutlined,
+  FileDoneOutlined,
+  HistoryOutlined,
+  PrinterOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Divider,
+  message,
+  Modal,
+  Row,
+  Space,
+  Steps,
+  Tag,
+  Timeline,
+  Typography,
+} from 'antd';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'umi';
 
 const { Title, Text, Paragraph } = Typography;
 const { Step } = Steps;
-
 
 const DetailSuratMasukMahasiswa: React.FC = () => {
   const { id } = useParams();
@@ -52,9 +52,10 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       setSuratMasuk(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      const responseSuratKeluar = await axios.get(`/v1/pengajuan/surat-keluar/${suratMasuk?.surat_keluar?.id}`);
+      const responseSuratKeluar = await axios.get(
+        `/v1/pengajuan/surat-keluar/${suratMasuk?.surat_keluar?.id}`,
+      );
       setSuratKeluar(responseSuratKeluar.data.data);
-
     } catch (error) {
       message.error('Gagal mengambil detail surat masuk');
     } finally {
@@ -115,22 +116,16 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         <Col>
           <Title level={3}>Detail Pengajuan Surat Pengantar PKL</Title>
         </Col>
-        <Col>
+        {/* <Col>
           <Space>
-            <Button
-              icon={<HistoryOutlined />}
-              onClick={() => setHistoryVisible(true)}
-            >
+            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
               Riwayat Surat Masuk
             </Button>
-            <Button
-              icon={<PrinterOutlined />}
-              onClick={() => window.print()}
-            >
+            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
               Cetak
             </Button>
           </Space>
-        </Col>
+        </Col> */}
       </Row>
       <Divider />
 
@@ -159,30 +154,16 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
-          title={
-            <Space>
-              Detail Surat Masuk {getStatusBadge(suratMasuk?.status || '')}
-            </Space>
-          }
+          title={<Space>Detail Surat Masuk {getStatusBadge(suratMasuk?.status || '')}</Space>}
         >
-          <Descriptions.Item label="NIM">
-            {suratMasuk?.mahasiswa.nim}
-          </Descriptions.Item>
-          <Descriptions.Item label="Nama">
-            {suratMasuk?.mahasiswa.nim}
-          </Descriptions.Item>
-          <Descriptions.Item label="Program Studi">
-            {detailData?.Prodi}
-          </Descriptions.Item>
-          <Descriptions.Item label="Nomor Surat">
-            {suratMasuk?.id}
-          </Descriptions.Item>
+          <Descriptions.Item label="NIM">{suratMasuk?.mahasiswa.nim}</Descriptions.Item>
+          <Descriptions.Item label="Nama">{suratMasuk?.mahasiswa.nim}</Descriptions.Item>
+          <Descriptions.Item label="Program Studi">{detailData?.Prodi}</Descriptions.Item>
+          <Descriptions.Item label="Nomor Surat">{suratMasuk?.id}</Descriptions.Item>
           <Descriptions.Item label="Tanggal Surat">
             {suratMasuk?.tanggal_pengajuan}
           </Descriptions.Item>
-          <Descriptions.Item label="Asal Surat">
-            {"Mahasiswa"}
-          </Descriptions.Item>
+          <Descriptions.Item label="Asal Surat">{'Mahasiswa'}</Descriptions.Item>
           <Descriptions.Item label="Perihal" span={3}>
             {suratMasuk?.tipe_surat.nama_surat}
           </Descriptions.Item>
@@ -191,13 +172,14 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               const fileName = lampiran.link_lampiran.split('/').pop(); // Extract file name from URL
               return (
                 <div key={lampiran.id} style={{ marginBottom: '8px' }}>
-                  <a href={lampiran.link_lampiran} target='_blank' rel="noreferrer">
+                  <a href={lampiran.link_lampiran} target="_blank" rel="noreferrer">
                     {fileName ? fileName : `Lampiran ${lampiran.id}`}
                   </a>
                 </div>
               );
             })}
           </Descriptions.Item>
+
         </Descriptions>
       </Card>
       <Row gutter={16}>
@@ -226,8 +208,12 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
                       <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
                       <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
                       <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                      <Descriptions.Item label="Departemen">{detailData.Departemen}</Descriptions.Item>
-                      <Descriptions.Item label="Program Studi">{detailData.Prodi}</Descriptions.Item>
+                      <Descriptions.Item label="Departemen">
+                        {detailData.Departemen}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Program Studi">
+                        {detailData.Prodi}
+                      </Descriptions.Item>
                       <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
                     </Descriptions>
                   </Card>
@@ -236,24 +222,46 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
                     <Descriptions column={2}>
                       <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
                       <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                      <Descriptions.Item label="Pengantar Untuk">{detailData.pengatar_untuk}</Descriptions.Item>
-                      <Descriptions.Item label="Tujuan Surat">{detailData.tujuan_surat}</Descriptions.Item>
+                      <Descriptions.Item label="Pengantar Untuk">
+                        {detailData.pengatar_untuk}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Tujuan Surat">
+                        {detailData.tujuan_surat}
+                      </Descriptions.Item>
                       <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                      <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
-                      <Descriptions.Item label="Alamat Instansi">{detailData.alamat_instansi}</Descriptions.Item>
+                      <Descriptions.Item label="Nama Instansi">
+                        {detailData.instansi}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Alamat Instansi">
+                        {detailData.alamat_instansi}
+                      </Descriptions.Item>
                     </Descriptions>
                   </Card>
 
                   <Card title="Data Lanjutan">
                     <Descriptions column={2}>
                       <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                      <Descriptions.Item label="Dosen Pembimbing">{detailData['Dosen Pembimbing']}</Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Pembimbing">{detailData['NIP Dosen Pembimbing']}</Descriptions.Item>
-                      <Descriptions.Item label="Dosen Koordinator">{detailData.dosen_koordinator}</Descriptions.Item>
-                      <Descriptions.Item label="Nama Dosen Koordinator">{detailData.nama_dosen_koordinator}</Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Koordinator">{detailData.nip_dosen_koordinator}</Descriptions.Item>
-                      <Descriptions.Item label="Nama Kaprodi">{detailData.nama_kaprodi}</Descriptions.Item>
-                      <Descriptions.Item label="NIP Kaprodi">{detailData.nip_dosen_koordinator}</Descriptions.Item>
+                      <Descriptions.Item label="Dosen Pembimbing">
+                        {detailData['Dosen Pembimbing']}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="NIP Dosen Pembimbing">
+                        {detailData['NIP Dosen Pembimbing']}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Dosen Koordinator">
+                        {detailData.dosen_koordinator}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Nama Dosen Koordinator">
+                        {detailData.nama_dosen_koordinator}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="NIP Dosen Koordinator">
+                        {detailData.nip_dosen_koordinator}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Nama Kaprodi">
+                        {detailData.nama_kaprodi}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="NIP Kaprodi">
+                        {detailData.nip_dosen_koordinator}
+                      </Descriptions.Item>
                     </Descriptions>
                   </Card>
                 </Space>
@@ -262,31 +270,28 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           </Card>
         </Col>
         <Col lg={12}>
-          {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status == "TERBIT" && <Card title="Preview Surat Pengantar" className="mb-6">
-            <div className="border p-4 min-h-[200px] mb-4">
-              <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
-            </div>
-            <Button
-              type="primary"
-              icon={<EyeOutlined />}
-              onClick={() => setPreviewVisible(true)}
-            >
-              Lihat Detail
-            </Button>
-          </Card>
-          }
+          {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status == 'TERBIT' && (
+            <Card title="Preview Surat Pengantar" className="mb-6">
+              <div className="border p-4 min-h-[200px] mb-4">
+                <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
+              </div>
+              <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewVisible(true)}>
+                Lihat Detail
+              </Button>
+            </Card>
+          )}
         </Col>
       </Row>
 
-      {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status === "TERBIT" && (
-        <Card title="Surat Pengantar PKL" extra={
-          <Button
-            icon={<HistoryOutlined />}
-            onClick={() => setSuratKeluarHistoryVisible(true)}
-          >
-            Riwayat Surat Pengantar
-          </Button>
-        }>
+      {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status === 'TERBIT' && (
+        <Card
+          title="Surat Pengantar PKL"
+          extra={
+            <Button icon={<HistoryOutlined />} onClick={() => setSuratKeluarHistoryVisible(true)}>
+              Riwayat Surat Pengantar
+            </Button>
+          }
+        >
           <Descriptions bordered>
             <Descriptions.Item label="Status">
               {getStatusBadge(suratMasuk.surat_keluar.status)}
@@ -309,57 +314,18 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       {/* History */}
       <Row gutter={16}>
         <Col lg={12} md={24} sm={24}>
-          <Card
-            title="Komentar"
-            className="mb-6"
-            extra={<Button onClick={toggleShowAllComments}>{showAllComments ? 'Show Less' : 'Show All'}</Button>}
-          >
-            <Timeline>
-              {(showAllComments ? suratMasuk?.komentars : suratMasuk?.komentars.slice(0, 1))?.map(comment => (
-                <Timeline.Item color="blue" key={comment.id}>
-                  <>
-                    <p>
-                      <UserOutlined /> {comment.komentator}
-                      <br />
-                      <small>
-                        <CalendarOutlined /> {comment.tanggal}
-                      </small>
-                    </p>
-                    <p>{comment.komentar}</p>
-                  </>
-                </Timeline.Item>
-              ))}
-            </Timeline>
-          </Card>
+          <CommentsSection
+            comments={suratMasuk?.komentars}
+            id={suratMasuk?.id}
+            komentator={suratMasuk?.mahasiswa.nim}
+          />
         </Col>
         <Col lg={12} sm={24}>
-          <Card
-            title="Riwayat Surat"
-            className="mb-6"
-            extra={<Button onClick={toggleShowAllProgress}>{showAllProgress ? 'Show Less' : 'Show All'}</Button>}
-          >
-            <Timeline>
-              {(showAllProgress ? suratMasuk?.progresses : suratMasuk?.progresses.slice(0, 1))?.map((progress) => (
-                <Timeline.Item color={progress.status === 'DITOLAK' ? 'red' : 'blue'} key={progress.id}>
-                  <>
-                    <p>
-                      <UserOutlined /> {progress.role.nama}
-                      <br />
-                      <small>
-                        <CalendarOutlined /> {progress.tanggal}
-                      </small>
-                    </p>
-                    <p>Status: <Tag color={progress.status === 'DITOLAK' ? 'error' : 'processing'}>{progress.status}</Tag></p>
-                    <p>Catatan: {""}</p>
-                  </>
-                </Timeline.Item>
-              ))}
-            </Timeline>
-          </Card>
+          <ProgressSection progresses={suratMasuk?.progresses} />
         </Col>
       </Row>
 
-      <Modal
+      {/* <Modal
         title="Preview Surat"
         visible={previewVisible}
         onCancel={() => setPreviewVisible(false)}
@@ -370,15 +336,15 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           </Button>,
           <Button key="close" onClick={() => setPreviewVisible(false)}>
             Tutup
-          </Button>
+          </Button>,
         ]}
       >
         <div className="p-4">
           <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
         </div>
-      </Modal>
+      </Modal> */}
 
-      <Modal
+      {/* <Modal
         title="Riwayat Surat Masuk"
         visible={historyVisible}
         onCancel={() => setHistoryVisible(false)}
@@ -392,13 +358,11 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               <Text type="secondary">
                 {item.timestamp} - {item.actor}
               </Text>
-              {item.notes && (
-                <p className="mt-2">Catatan: {item.notes}</p>
-              )}
+              {item.notes && <p className="mt-2">Catatan: {item.notes}</p>}
             </Timeline.Item>
           ))}
         </Timeline>
-      </Modal>
+      </Modal> */}
 
       {/* <Modal
         title="Riwayat Surat Pengantar PKL"
