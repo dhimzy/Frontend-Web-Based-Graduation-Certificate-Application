@@ -4,7 +4,7 @@ import { UserOutlined, CalendarOutlined } from '@ant-design/icons';
 import SendComment from './SendComment'; // Your existing SendComment component
 
 // Comments Component
-export const CommentsSection = ({ comments = [], id, komentator }) => {
+export const CommentsSection = ({ comments = [], id, komentator, type }) => {
   const [showAllComments, setShowAllComments] = useState(false);
 
   const toggleShowAllComments = () => {
@@ -25,7 +25,7 @@ export const CommentsSection = ({ comments = [], id, komentator }) => {
         )
       }
     >
-      <SendComment id={id} komentator={komentator} />
+      <SendComment id={id} komentator={komentator} type={type}/>
       <Divider />
       <Timeline>
         {displayedComments.map((comment) => (

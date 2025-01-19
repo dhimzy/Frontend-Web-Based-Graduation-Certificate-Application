@@ -30,12 +30,12 @@ const SuratKeluar = () => {
   const [total, setTotal] = useState(0);
 
   const getLink = (id: string) => {
-    if (access.canDisposisi) {
-      return <Link to={`/surat-keluar/dekan/${id}`}>View</Link>;
-    } else if (access.canVerif) {
+    if (access.canVerifSuratKeluar) {
       return <Link to={`/surat-keluar/mtu/${id}`}>View</Link>;
     } else if (access.canProcess) {
       return <Link to={`/surat-keluar/petugas/${id}`}>View</Link>;
+    } else if (access.canDisposisi) {
+      return <Link to={`/surat-keluar/dekan/${id}`}>View</Link>;
     } else if (access.isPetugas) {
       return <Link to={`/surat-keluar/upa/${id}`}>View</Link>;
     } else {

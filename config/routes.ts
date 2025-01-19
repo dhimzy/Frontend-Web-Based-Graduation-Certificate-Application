@@ -117,7 +117,7 @@ export default [
   {
     path: '/surat-keluar/mtu/:id',
     component: './persuratan/surat-keluar/mtu',
-    access: 'canVerif',
+    access: 'canVerifSuratKeluar',
   },
   {
     path: '/surat-keluar/upa/:id',
