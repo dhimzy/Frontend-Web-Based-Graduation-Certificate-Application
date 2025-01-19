@@ -1,6 +1,7 @@
 import PDFStatusViewer from '@/components/PDF/viewer';
 import { StepDataType } from '@/pages/form/step-form/data';
 import { AxiosService } from '@/utils/axios';
+import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
 import { EyeOutlined, FilePdfOutlined, SendOutlined, UploadOutlined } from '@ant-design/icons';
 import { PageContainer, ProFormSelect, ProFormText, StepsForm } from '@ant-design/pro-components';
 import {
@@ -26,6 +27,7 @@ import useStyles from '../../../form/advanced-form/style.style';
 import { generatePDF } from '@/helper/helper';
 import { Viewer } from '@pdfme/ui';
 import { SuratMasuk } from '@/utils/data';
+import AK15 from './pdf';
 
 type InternalNamePath = (string | number)[];
 
@@ -105,6 +107,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isModalPDFloadVisible, setIsModalPDFVisible2] = useState(false);
   const [detailData, setDetailData] = useState<DetailData>(null);
+  const [pdfData, setPdfData] = useState(null);
 
   const [stepData, setStepData] = useState<StepDataType>({
     payAccount: 'ant-design@alipay.com',
@@ -165,30 +168,49 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     }
   };
 
+  const handleGeneratePDF = async () => {
+    try {
+      setLoading(true);
+      // Create a blob URL for the PDF
+      const blob = new Blob([await response.blob()], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+
+      // Open PDF in new tab
+      window.open(url, '_blank');
+
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
   const checkExistingApplication = async () => {
     try {
       const axios = new AxiosService();
       // Replace '12345' with actual NIM from user context/session
       const response = await axios.get('/v1/pengajuan/pemohon/24060121120005');
 
-      const existingApplication = response.data.data.find(
-        (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU','MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1','MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK','PERLU_DIREVISI_UPA'].includes(app.status),
+      const result = response.data.data.find(
+        (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
       );
 
 
 
-      setExistingApplication(existingApplication);
-      if (existingApplication) {
 
-        const existMappedSurat = existingApplication as SuratMasuk;
+      setExistingApplication(result);
+      if (result) {
 
-        if (existMappedSurat.status == 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
+        const existMappedSurat = result as SuratMasuk;
+
+        if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
           setCurrent(1)
-        } else{
+        } else {
           setCurrent(2)
         }
 
-        const mappedFormData = mapExistingApplicationToForm(existingApplication);
+        const mappedFormData = mapExistingApplicationToForm(result);
         if (mappedFormData) {
           setDetailData(mappedFormData);
           console.log(mappedFormData);
@@ -196,8 +218,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           formRef.current?.setFieldsValue(mappedFormData);
 
           // If there are existing attachments, set them
-          if (existingApplication.listLampiran) {
-            const attachments = existingApplication.listLampiran.split(',');
+          if (result.listLampiran) {
+            const attachments = result.listLampiran.split(',');
             setListLampiran(attachments);
 
             // Map existing attachments to file lists if needed
@@ -433,7 +455,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         <Button type="primary" onClick={() => {
           handleNext()
           form?.submit()
-          }}>
+        }}>
           Selanjutnya
         </Button>
       );
@@ -1223,8 +1245,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               footer={null}
             >
               {detailData && (
-                <PDFStatusViewer data={existingApplication} documentData={detailData} viewer={viewer}
-                  setViewer={setViewer} />
+                <PDFViewer width="100%" height="1000px">
+                  <AK15 formData={detailData} />
+                </PDFViewer>
               )}
             </Modal>
 
@@ -1313,9 +1336,14 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                     type="primary"
                     icon={<FilePdfOutlined />}
                     size="large"
-                    onClick={() => generatePDF(viewer)}
                   >
-                    Download Form
+                    <PDFDownloadLink
+                      document={<AK15 formData={detailData} />}
+                      fileName="surat-pengantar.pdf"
+                      className="text-blue-600 hover:text-blue-800 underline"
+                    >
+                      Download Form
+                    </PDFDownloadLink>
                   </Button>
                   <span className="text-gray-500">Step 1: Download the form</span>
                   <span className="text-gray-500">Step 2: Print and sign</span>

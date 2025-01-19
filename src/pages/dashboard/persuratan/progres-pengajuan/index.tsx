@@ -52,10 +52,12 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       setSuratMasuk(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      const responseSuratKeluar = await axios.get(
-        `/v1/pengajuan/surat-keluar/${suratMasuk?.surat_keluar?.id}`,
-      );
-      setSuratKeluar(responseSuratKeluar.data.data);
+      if (response.data.data) {
+        const responseSuratKeluar = await axios.get(
+          `/v1/pengajuan/surat-keluar/${response.data.data?.surat_keluar?.id}`,
+        );
+        setSuratKeluar(responseSuratKeluar.data.data);
+      }
     } catch (error) {
       message.error('Gagal mengambil detail surat masuk');
     } finally {

@@ -57,6 +57,10 @@ export default [
     access: 'canProcess',
   },
   {
+    path: '/persuratan/pengajuan-pkl-survey-penelitian/pdf',
+    component: './persuratan/akademik/pkl/pdf',
+  },
+  {
     path: '/surat',
     name: 'surat',
     icon: 'ClusterOutlined',
