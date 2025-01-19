@@ -1,6 +1,6 @@
 import { AxiosService } from '@/utils/axios';
-import { SignerOption } from '@/utils/data';
-import { FileOutlined, SaveOutlined } from '@ant-design/icons';
+import { SignerOption, SuratMasuk } from '@/utils/data';
+import { EyeOutlined, FileOutlined, SaveOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -11,12 +11,14 @@ import {
   Form,
   Input,
   message,
+  Modal,
   Row,
   Select,
   Space,
   Tag,
   Typography,
 } from 'antd';
+import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -38,9 +40,11 @@ const SuratKeluarCreate: React.FC = () => {
   const [form] = Form.useForm();
   const { id } = useParams();
   const [dispositionDetail, setDispositionDetail] = useState<DispositionDetail | null>(null);
-  const [suratMasukDetail, setSuratMasukDetail] = useState<any>(null);
+  const [suratMasukDetail, setSuratMasukDetail] = useState<SuratMasuk>();
+  const [detailData, setDetailData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [signers, setSigners] = useState<SignerOption[]>([]);
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const fetchDispositionDetail = async () => {
     try {
@@ -51,6 +55,7 @@ const SuratKeluarCreate: React.FC = () => {
         const pengajuanResponse = await axios.get(`/v1/pengajuan/${response.data.data.id_surat}`);
         if (pengajuanResponse) {
           setSuratMasukDetail(pengajuanResponse.data.data);
+          setDetailData(JSON.parse(pengajuanResponse.data.data.information))
         }
       }
       setDispositionDetail(response.data.data);
@@ -60,6 +65,8 @@ const SuratKeluarCreate: React.FC = () => {
       setLoading(false);
     }
   };
+
+
 
   const fetchSigners = async () => {
     try {
@@ -84,6 +91,7 @@ const SuratKeluarCreate: React.FC = () => {
 
       await axios.post('/v1/pengajuan/surat-keluar', {
         ...values,
+        id_disposisi: dispositionDetail?.id,
         id_surat_masuk: suratMasukDetail?.id,
         tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
       });
@@ -97,6 +105,24 @@ const SuratKeluarCreate: React.FC = () => {
     }
   };
 
+
+  const isiSuratDefault = (tujuan_surat: string, jenjang: string, prodi: string, departemen: string, nama: string, nim: string, judul: string,) => {
+
+    return `<p>Sehubungan dengan kegiatan ${tujuan_surat} mahasiswa Program Studi ${jenjang} ${prodi} Departemen ${departemen} Fakultas Sains dan Matematika Universitas Diponegoro tersebut di bawah ini:</p>
+
+  <p>
+  Nama: ${nama}<br/>
+  NIM: ${nim}<br/>
+  Judul: ${judul}
+  </p>
+
+  <p>dengan ini mohon diizinkan bagi mahasiswa tersebut untuk melaksanakan ${tujuan_surat} di Instansi Saudara.</p>
+
+  <p>Segala persyaratan dan konsekuensi yang ada menjadi tanggung jawab mahasiswa yang bersangkutan.</p>
+
+  <p>Atas perhatian Saudara kami ucapkan terimakasih.</p>`;
+  }
+
   const tagRender = (props: any) => {
     const { label, closable, onClose } = props;
     return (
@@ -106,6 +132,42 @@ const SuratKeluarCreate: React.FC = () => {
     );
   };
 
+  const showModal = () => {
+    setIsModalVisible(true);
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
+  };
+
+  const modules = {
+    toolbar: [
+      [{ 'font': [] }, { 'size': [] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'color': [] }, { 'background': [] }],
+      [{ 'script': 'sub' }, { 'script': 'super' }],
+      ['blockquote', 'code-block'],
+      [{ 'header': '1' }, { 'header': '2' }, { 'list': 'ordered' }, { 'list': 'bullet' }],
+      [{ 'indent': '-1' }, { 'indent': '+1' }, { 'align': [] }],
+      [{ 'direction': 'rtl' }],
+      ['link', 'image', 'video'],
+      ['clean'],
+    ],
+  };
+
+  const formats = [
+    'font', 'size',
+    'bold', 'italic', 'underline', 'strike',
+    'color', 'background',
+    'script', 'sub', 'super',
+    'blockquote', 'code-block',
+    'header', 'list', 'bullet',
+    'indent', 'align',
+    'direction',
+    'link', 'image', 'video',
+  ];
+
+
   return (
     <div className="p-6">
       <Title level={3}>Buat Surat Keluar - PKL</Title>
@@ -113,26 +175,122 @@ const SuratKeluarCreate: React.FC = () => {
 
       {/* Disposition Info */}
       <Card title="Detail Disposisi" className="mb-6">
-        <Descriptions bordered>
+        <Descriptions column={2} bordered>
           <Descriptions.Item label="Nomor Surat Masuk">{suratMasukDetail?.id}</Descriptions.Item>
           <Descriptions.Item label="Mahasiswa">
             {suratMasukDetail?.nim_mahasiswa} ({suratMasukDetail?.nim_mahasiswa})
           </Descriptions.Item>
-          <Descriptions.Item label="Perihal">{suratMasukDetail?.tipe_suratId}</Descriptions.Item>
-          <Descriptions.Item label="Catatan Disposisi">
+          <Descriptions.Item span={2} label="Perihal">{suratMasukDetail?.tipe_suratId}</Descriptions.Item>
+          <Descriptions.Item span={2} label="Catatan Disposisi">
             {dispositionDetail?.keterangan}
+          </Descriptions.Item>
+          <Descriptions.Item label="Lampiran" span={2}>
+            {suratMasukDetail?.lampirans?.map((lampiran) => {
+              const fileName = lampiran.link_lampiran.split('/').pop(); // Extract file name from URL
+              return (
+                <div key={lampiran.id} style={{ marginBottom: '8px' }}>
+                  <a href={lampiran.link_lampiran} target="_blank" rel="noreferrer">
+                    {fileName ? fileName : `Lampiran ${lampiran.id}`}
+                  </a>
+                </div>
+              );
+            })}
           </Descriptions.Item>
         </Descriptions>
       </Card>
+      <Card title="preview surat">
+        <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
+          Preview Data
+        </Button>
+
+        <Modal
+          title="Detail Surat"
+          open={isModalVisible}
+          onCancel={handleCancel}
+          width={1000}
+          footer={null}
+        >
+          {detailData && (
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Card title="Data Akademik">
+                <Descriptions column={2}>
+                  <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
+                  <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
+                  <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
+                  <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
+                  <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
+                  <Descriptions.Item label="Departemen">{detailData.Departemen}</Descriptions.Item>
+                  <Descriptions.Item label="Program Studi">{detailData.Prodi}</Descriptions.Item>
+                  <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
+                </Descriptions>
+              </Card>
+
+              <Card title="Keperluan">
+                <Descriptions column={2}>
+                  <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
+                  <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
+                  <Descriptions.Item label="Pengantar Untuk">
+                    {detailData.pengatar_untuk}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Tujuan Surat">
+                    {detailData.tujuan_surat}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
+                  <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
+                  <Descriptions.Item label="Alamat Instansi">
+                    {detailData.alamat_instansi}
+                  </Descriptions.Item>
+                </Descriptions>
+              </Card>
+
+              <Card title="Data Lanjutan">
+                <Descriptions column={2}>
+                  <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
+                  <Descriptions.Item label="Dosen Pembimbing">
+                    {detailData['Dosen Pembimbing']}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="NIP Dosen Pembimbing">
+                    {detailData['NIP Dosen Pembimbing']}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Dosen Koordinator">
+                    {detailData.dosen_koordinator}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Nama Dosen Koordinator">
+                    {detailData.nama_dosen_koordinator}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="NIP Dosen Koordinator">
+                    {detailData.nip_dosen_koordinator}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Nama Kaprodi">
+                    {detailData.nama_kaprodi}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="NIP Kaprodi">
+                    {detailData.nip_dosen_koordinator}
+                  </Descriptions.Item>
+                </Descriptions>
+              </Card>
+            </Space>
+          )}
+        </Modal>
+      </Card>
 
       {/* Outgoing Letter Form */}
-      <Card title="Form Surat Keluar">
-        <Form form={form} layout="vertical" onFinish={handleSubmit}>
+      {detailData && <Card title="Form Surat Keluar">
+        <Form form={form} layout="vertical" onFinish={handleSubmit}
+          initialValues={{
+            hal: "Permohonan Izin " + detailData.pengatar_untuk,
+            tujuan_surat: `Yth. ${detailData.jabatan}<b/>${detailData.instansi}<b/>${detailData.alamat_instansi}`,
+            lampiran: `-`,
+            tanggal_surat: detailData ? moment(new Date()) : null,
+            isi_surat: isiSuratDefault(detailData.tujuan_surat, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
+          }}
+        >
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
                 name="no_surat"
                 label="Nomor Surat"
+                tooltip="XXXX/UN7.F8/AK/I/2025"
                 rules={[{ required: true, message: 'Masukkan nomor surat' }]}
               >
                 <Input placeholder="Masukkan nomor surat" />
@@ -171,12 +329,8 @@ const SuratKeluarCreate: React.FC = () => {
             label="Tujuan Surat"
             rules={[{ required: true, message: 'Masukkan minimal satu tujuan' }]}
           >
-            <Select
-              mode="tags"
-              placeholder="Masukkan tujuan surat"
-              tagRender={tagRender}
-              tokenSeparators={[',']}
-            />
+            <ReactQuill modules={modules}
+              formats={formats} theme="snow" style={{ height: '200px', marginBottom: '50px' }} />
           </Form.Item>
 
           <Form.Item
@@ -184,7 +338,8 @@ const SuratKeluarCreate: React.FC = () => {
             label="Isi Surat"
             rules={[{ required: true, message: 'Masukkan isi surat' }]}
           >
-            <ReactQuill theme="snow" style={{ height: '200px', marginBottom: '50px' }} />
+            <ReactQuill modules={modules}
+              formats={formats} theme="snow" style={{ height: '200px', marginBottom: '50px' }} />
           </Form.Item>
 
           <Form.Item name="tembusan" label="Tembusan">
@@ -222,6 +377,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Form.Item>
         </Form>
       </Card>
+      }
     </div>
   );
 };

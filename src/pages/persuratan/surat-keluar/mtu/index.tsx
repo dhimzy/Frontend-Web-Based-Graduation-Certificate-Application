@@ -1,15 +1,19 @@
+import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import { AxiosService } from '@/utils/axios';
-import { SignerOption } from '@/utils/data';
+import { SignerOption, SuratKeluar } from '@/utils/data';
 import { CheckOutlined, CloseOutlined, EyeOutlined } from '@ant-design/icons';
 import { useAccess } from '@umijs/max';
 import {
   Button,
   Card,
+  Col,
   Descriptions,
   Divider,
   Form,
+  Input,
   message,
   Modal,
+  Row,
   Select,
   Space,
   Typography,
@@ -18,19 +22,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 
 const { Title } = Typography;
-
-interface SuratKeluar {
-  id: number;
-  no_surat: string;
-  tanggal_surat: string;
-  hal: string;
-  lampiran: string;
-  tujuan_surat: string[];
-  isi_surat: string;
-  tembusan: string[];
-  status: string;
-  pemberi_tanda_tangan: string;
-}
 
 const SuratKeluarVerification: React.FC = () => {
   const [form] = Form.useForm();
@@ -57,7 +48,7 @@ const SuratKeluarVerification: React.FC = () => {
   const fetchRoles = async () => {
     try {
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7] });
+      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7, 8] });
       setRoles(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil daftar peran');
@@ -73,7 +64,6 @@ const SuratKeluarVerification: React.FC = () => {
     // catatan belum dikirm
     // change status surat keluar aja
     let role = 0;
-    console.log(values);
 
     // masih bisa berubah
     if (access.isDekan) {
@@ -94,10 +84,12 @@ const SuratKeluarVerification: React.FC = () => {
       setLoading(true);
 
       const axios = new AxiosService();
+      console.log(values.forward_to[0])
       await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
         status: status,
         role: role,
         roleTujuan: values.forward_to[0],
+        keterangan: values.keterangan
       });
 
       message.success(`Surat keluar berhasil ${status === 'DISETUJUI' ? 'disetujui' : 'ditolak'}`);
@@ -119,15 +111,15 @@ const SuratKeluarVerification: React.FC = () => {
       <Divider />
 
       <Card title="Detail Surat Keluar" className="mb-6">
-        <Descriptions bordered>
+        <Descriptions column={2} bordered>
           <Descriptions.Item label="Nomor Surat">{suratKeluar?.no_surat}</Descriptions.Item>
           <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
           <Descriptions.Item label="Perihal">{suratKeluar?.hal}</Descriptions.Item>
           <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
           <Descriptions.Item label="Tujuan Surat" span={2}>
-            {suratKeluar?.tujuan_surat.join(', ')}
+            <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
           </Descriptions.Item>
-          <Descriptions.Item label="Tembusan" span={3}>
+          <Descriptions.Item label="Tembusan" span={2}>
             {suratKeluar?.tembusan.join(', ')}
           </Descriptions.Item>
           <Descriptions.Item label="Status">{suratKeluar?.status}</Descriptions.Item>
@@ -146,20 +138,18 @@ const SuratKeluarVerification: React.FC = () => {
             rules={[{ required: true, message: 'Pilih penerima surat' }]}
           >
             <Select placeholder="Pilih peran penerima" mode="multiple" optionFilterProp="children">
-              {roles.map((role) => (
-                <Select.Option key={role.uuid} value={role.HakAkses[0].roleRef.id}>
-                  {role.name} - {role.Pegawai.jabatan}
-                </Select.Option>
-              ))}
+              {roles &&
+                roles.map((role) => (
+                  <Select.Option key={role.uuid} value={role.HakAkses[0].roleRef.id}>
+                    {role.name} - {role.Pegawai.jabatan}
+                  </Select.Option>
+                ))
+              }
             </Select>
           </Form.Item>
 
-          <Form.Item name="notes" label="Catatan">
-            <Select
-              mode="tags"
-              placeholder="Tambahkan catatan (opsional)"
-              tokenSeparators={[',']}
-            />
+          <Form.Item name="keterangan" label="Keterangan">
+            <Input placeholder="Tambahkan keterangan (opsional)" />
           </Form.Item>
 
           <Form.Item>
@@ -196,6 +186,20 @@ const SuratKeluarVerification: React.FC = () => {
       >
         <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
       </Modal>
+      {/* Komentar dan Progress */}
+      {suratKeluar && <Row gutter={16}>
+        <Col lg={12} md={24} sm={24}>
+          <CommentsSection
+            comments={suratKeluar?.Komentar}
+            id={suratKeluar?.id}
+            komentator={"petugas"}
+            type={"surat-keluar"}
+          />
+        </Col>
+        <Col lg={12} sm={24}>
+          <ProgressSection progresses={suratKeluar?.Progress} />
+        </Col>
+      </Row>}
     </div>
   );
 };
