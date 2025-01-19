@@ -33,9 +33,9 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const access = useAccess();
   const [data, setData] = useState<SuratMasuk | null>(null);
+  const [detailData, setDetailData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [detailData, setDetailData] = useState<any>(null);
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
 

@@ -23,6 +23,7 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('upa'),
     canProcess: roles.includes('petugas akademik'),
     canVerif: roles.includes('petugas tu') || roles.includes('manajer tu'),
+    canVerifSuratKeluar: roles.includes('supervisor akademik') || roles.includes('manajer tu'),
     canDisposisi:
       roles.includes('dekan') ||
       roles.includes('supervisor akademik') ||

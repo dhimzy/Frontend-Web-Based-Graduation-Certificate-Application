@@ -16,7 +16,7 @@ import { AxiosService } from '@/utils/axios';
 
 const { TextArea } = Input;
 
-const SendComment = ({ id, komentator }) => {
+const SendComment = ({ id, komentator, type = 'surat-masuk' }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
@@ -25,11 +25,11 @@ const SendComment = ({ id, komentator }) => {
     try {
       setLoading(true);
       const axios = new AxiosService()
-      const response = await axios.post(`/v1/pengajuan/${id}/komentar`, {
+      let response =  await axios.post(`/v1/pengajuan/${id}/komentar`, {
         komentator: komentator,
-        komentar: values.komentar
+        komentar: values.komentar,
+        type: type
       });
-
       if (response.status === 201) {
         message.success({
           content: 'Komentar berhasil ditambahkan! Refresh halaman untuk melihat pembaruan.',

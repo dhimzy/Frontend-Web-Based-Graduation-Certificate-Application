@@ -52,11 +52,14 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       setSuratMasuk(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      const responseSuratKeluar = await axios.get(
-        `/v1/pengajuan/surat-keluar/${suratMasuk?.surat_keluar?.id}`,
-      );
-      setSuratKeluar(responseSuratKeluar.data.data);
+      if (response.data.data && !response.data.data.surat_keluar) {
+        const responseSuratKeluar = await axios.get(
+          `/v1/pengajuan/surat-keluar/${response.data.data.surat_keluar?.id}`,
+        );
+        setSuratKeluar(responseSuratKeluar.data.data);
+      }
     } catch (error) {
+      console.log(error)
       message.error('Gagal mengambil detail surat masuk');
     } finally {
       setLoading(false);
@@ -183,7 +186,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         </Descriptions>
       </Card>
       <Row gutter={16}>
-        <Col lg={12} md={24}>
+        <Col lg={24} md={24}>
           <Card title="Isi Agenda" className="mb-6">
             <div className="border p-4 min-h-[200px] mb-4">
               <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
@@ -269,7 +272,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
             </Modal>
           </Card>
         </Col>
-        <Col lg={12}>
+        <Col lg={24}>
           {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status == 'TERBIT' && (
             <Card title="Preview Surat Pengantar" className="mb-6">
               <div className="border p-4 min-h-[200px] mb-4">
@@ -283,7 +286,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         </Col>
       </Row>
 
-      {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status === 'TERBIT' && (
+      {suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].status === 'DISETUJUI' && (
         <Card
           title="Surat Pengantar PKL"
           extra={
@@ -292,22 +295,23 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
             </Button>
           }
         >
-          <Descriptions bordered>
+          <Descriptions bordered column={1}>
             <Descriptions.Item label="Status">
-              {getStatusBadge(suratMasuk.surat_keluar.status)}
+              {getStatusBadge(suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].status)}
             </Descriptions.Item>
-            <Descriptions.Item label="Nomor Surat" span={2}>
-              {suratMasuk.surat_keluar.no_surat || 'Belum diberi nomor'}
+            <Descriptions.Item label="Nomor Surat">
+              {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].nomor_surat || 'Belum diberi nomor'}
             </Descriptions.Item>
-          </Descriptions>
-
-          {suratMasuk.surat_keluar.status.toLowerCase() === 'published' && (
-            <div className="mt-4">
+            <Descriptions.Item label="Surat Pengantar">
+              <Button type="primary" icon={<FileDoneOutlined />}>
+                Preview
+              </Button>
+              <Divider></Divider>
               <Button type="primary" icon={<FileDoneOutlined />}>
                 Unduh Surat Pengantar
               </Button>
-            </div>
-          )}
+            </Descriptions.Item>
+          </Descriptions>
         </Card>
       )}
 

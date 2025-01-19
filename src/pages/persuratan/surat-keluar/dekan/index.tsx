@@ -76,7 +76,6 @@ const DetailSuratKeluarDekan: React.FC = () => {
       // catatan belum dikirm
       // change status surat keluar aja
       let role = 0;
-      console.log(values);
 
       // masih bisa berubah
       if (access.isDekan) {
@@ -97,7 +96,8 @@ const DetailSuratKeluarDekan: React.FC = () => {
       await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
         status: action,
         role: role,
-        roleTujuan: 10,
+        roleTujuan: 10, //upa
+        keterangan: values.keterangan
       });
 
       message.success(
@@ -269,8 +269,8 @@ const DetailSuratKeluarDekan: React.FC = () => {
           layout="vertical"
           onFinish={(values) => handleAction('DISETUJUI', values)}
         >
-          <Form.Item name="catatan" label="Catatan (opsional)">
-            <TextArea rows={4} placeholder="Tambahkan catatan jika diperlukan" />
+          <Form.Item name="keterangan" label="Keterangan (opsional)">
+            <TextArea rows={4} placeholder="Keterangan catatan jika diperlukan" />
           </Form.Item>
 
           <Form.Item>

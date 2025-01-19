@@ -52,15 +52,15 @@ const DetailSuratKeluarUPA: React.FC = () => {
     }
   };
 
-  const fetchLatestNumber = async () => {
-    try {
-      const axios = new AxiosService();
-      const response = await axios.get('/v1/pengajuan/latest-number');
-      setLatestNumber(response.data.latest_number);
-    } catch (error) {
-      message.error('Gagal mengambil nomor surat terakhir');
-    }
-  };
+  // const fetchLatestNumber = async () => {
+  //   try {
+  //     const axios = new AxiosService();
+  //     const response = await axios.get('/v1/pengajuan/latest-number');
+  //     setLatestNumber(response.data.latest_number);
+  //   } catch (error) {
+  //     message.error('Gagal mengambil nomor surat terakhir');
+  //   }
+  // };
 
   useEffect(() => {
     fetchSuratKeluar();
@@ -73,6 +73,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
       const axios = new AxiosService();
       await axios.patch(`/v1/pengajuan/surat-keluar/${id}/giveNoSurat`, {
         nomorSurat: values.nomor_surat,
+        keterangan: values.keterangan
       });
 
       message.success('Nomor surat berhasil ditetapkan');
@@ -126,6 +127,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
+          column={2}
           title={<Space>Status Surat {getStatusBadge(suratKeluar?.status || '')}</Space>}
         >
           <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
@@ -134,13 +136,13 @@ const DetailSuratKeluarUPA: React.FC = () => {
           </Descriptions.Item>
           <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
           <Descriptions.Item label="Tujuan Surat" span={2}>
-            {suratKeluar?.tujuan_surat?.join(', ')}
+            <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
           </Descriptions.Item>
-          <Descriptions.Item label="Tembusan" span={3}>
+          <Descriptions.Item label="Tembusan" span={2}>
             {suratKeluar?.tembusan?.join(', ')}
           </Descriptions.Item>
-          <Descriptions.Item label="Penandatangan">
-            {suratKeluar?.pemberi_tanda_tangan}
+          <Descriptions.Item label="Penandatangan" span={2}>
+            {suratKeluar?.pemberi_ttd.jabatan}
           </Descriptions.Item>
         </Descriptions>
       </Card>
@@ -159,29 +161,22 @@ const DetailSuratKeluarUPA: React.FC = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                name="nomor_agenda"
-                label="Nomor Agenda"
-                rules={[{ required: true, message: 'Masukkan nomor agenda' }]}
-              >
-                <Input prefix={<FileTextOutlined />} placeholder="Contoh: 001/UN35.4.3/AK/2025" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
                 name="nomor_surat"
                 label="Nomor Surat"
+                tooltip="XXXX/UN7.F8/AK/I/2025"
                 rules={[{ required: true, message: 'Masukkan nomor surat' }]}
               >
-                <Input prefix={<FileTextOutlined />} placeholder="Contoh: 001/UN35.4/TU/2025" />
+                <Input prefix={<FileTextOutlined />} placeholder="Contoh: XXXX/UN7.F8/AK/I/2025" />
               </Form.Item>
             </Col>
           </Row>
 
-          <Form.Item name="catatan" label="Catatan (opsional)">
-            <TextArea rows={4} placeholder="Tambahkan catatan jika diperlukan" />
+          <Form.Item name="keterangan" label="Keterangan (opsional)">
+            <TextArea rows={4} placeholder="Tambahkan keterangan jika diperlukan" />
           </Form.Item>
 
-          <Form.Item>
+          <Form.Item
+            >
             <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
               Simpan Nomor Surat
             </Button>
