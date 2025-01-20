@@ -21,7 +21,6 @@ export default [
     component: './dashboard/persuratan',
   },
   {
-<<<<<<< HEAD
     path: '/dashboard/progress-pengajuan-surat',
     name: 'Monitoring Progres Pengajuan Surat',
     icon: 'DashboardOutlined',
@@ -30,14 +29,8 @@ export default [
   {
     path: '/persuratan',
     name: 'Persuratan',
-    icon: 'DashboardOutlined',
-    //access: 'isAdmin',
-=======
-    path: '/persuratan',
-    name: 'persuratan',
     icon: 'FormOutlined',
     access: 'isPemohon',
->>>>>>> main
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
@@ -46,18 +39,22 @@ export default [
         component: './persuratan/akademik/pkl',
       },
       {
-<<<<<<< HEAD
-        name: 'Pengajuan Surat Keterangan Mahasiswa',
+        name: 'Pengajuan Surat Keterangan Beasiswa',
         icon: 'smile',
-        path: '/persuratan/pengajuan-surat-keterangan-mahasiswa',
-        component: './persuratan/akademik/skm-form',
-       // access: 'canPemohon',
-=======
+        path: '/persuratan/pengajuan-surat-keterangan-beasiswa',
+        component: './persuratan/akademik/surat-keterangan-beasiswa',
+       },
+       {
+        name: 'Pengajuan Surat Rekomendasi Beasiswa',
+        icon: 'smile',
+        path: '/persuratan/pengajuan-surat-rekomendasi-beasiswa',
+        component: './persuratan/akademik/surat-rekomendasi-beasiswa',
+       },
+       {
         path: '/persuratan/pengajuan-surat-keterangan-lulus',
         name: 'Pengajuan Surat Keterangan Lulus',
         icon: 'TeamOutlined',
         component: './persuratan/akademik/skl',
->>>>>>> main
       },
     ],
   },

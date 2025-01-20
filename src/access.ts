@@ -3,14 +3,6 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
   const roles = currentUser?.access ?? [];
 
   return {
-<<<<<<< HEAD
-    canAdmin: currentUser && currentUser.access === 'admin',
-    canPemohon: currentUser && currentUser.access === 'pemohon',
-    canDekan: currentUser && currentUser.access === 'dekan',
-    canSpvAkademik: currentUser && currentUser.access === 'spv akademik',
-    canMTU: currentUser && currentUser.access === 'manajer tu',
-    canDrafter: currentUser && currentUser.access === 'drafter',
-=======
     isPemohon: roles.includes('pemohon'),
     isDekan:roles.includes('dekan'),
     isPetugasAka:roles.includes('petugas akademik'),
@@ -24,6 +16,5 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
     canProcess: roles.includes('petugas akademik'),
     canVerif: roles.includes('petugas tu') || roles.includes('manajer tu'),
     canDisposisi: roles.includes('dekan') || roles.includes('supervisor akademik') || roles.includes('wakil dekan 1')|| roles.includes('wakil dekan 2'),
->>>>>>> main
   };
 }
