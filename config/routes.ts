@@ -1,4 +1,6 @@
-﻿// config/routes.ts
+﻿import component from "@/locales/bn-BD/component";
+
+// config/routes.ts
 export default [
   {
     path: '/user',
@@ -10,6 +12,11 @@ export default [
         component: './user/login',
       },
     ],
+  },
+  {
+    path: '/tracking',
+    layout: false,
+    component: './tracking',
   },
   {
     path: '/dashboard',

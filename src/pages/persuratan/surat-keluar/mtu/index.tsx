@@ -2,6 +2,7 @@ import { CommentsSection, ProgressSection } from '@/pages/components/CommentandP
 import { AxiosService } from '@/utils/axios';
 import { SignerOption, SuratKeluar } from '@/utils/data';
 import { CheckOutlined, CloseOutlined, EyeOutlined } from '@ant-design/icons';
+import { PDFViewer } from '@react-pdf/renderer';
 import { useAccess } from '@umijs/max';
 import {
   Button,
@@ -20,6 +21,7 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
+import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 
 const { Title } = Typography;
 
@@ -30,6 +32,7 @@ const SuratKeluarVerification: React.FC = () => {
   const [suratKeluar, setSuratKeluar] = useState<SuratKeluar | null>(null);
   const [loading, setLoading] = useState(false);
   const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewPdf, setPreviewPDF] = useState(false);
   const [roles, setRoles] = useState<SignerOption[]>([]);
 
   const fetchSuratKeluar = async () => {
@@ -105,6 +108,10 @@ const SuratKeluarVerification: React.FC = () => {
     setPreviewVisible(true);
   };
 
+  const handlePreviewPDF = () => {
+    setPreviewPDF(true);
+  };
+
   return (
     <div className="p-6">
       <Title level={3}>Verifikasi Surat Keluar</Title>
@@ -166,7 +173,10 @@ const SuratKeluarVerification: React.FC = () => {
                 Tolak
               </Button>
               <Button icon={<EyeOutlined />} onClick={handlePreview}>
-                Preview
+                Preview Data Surat Pengantar
+              </Button>
+              <Button icon={<EyeOutlined />} onClick={handlePreviewPDF}>
+                Preview Surat Pengantar
               </Button>
             </Space>
           </Form.Item>
@@ -185,6 +195,24 @@ const SuratKeluarVerification: React.FC = () => {
         ]}
       >
         <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
+      </Modal>
+
+      <Modal
+        title="Preview PDF Surat Pengantar"
+        visible={previewPdf}
+        onCancel={() => setPreviewPDF(false)}
+        width={800}
+        footer={[
+          <Button key="close" onClick={() => setPreviewPDF(false)}>
+            Tutup
+          </Button>,
+        ]}
+      >
+        {suratKeluar && (
+          <PDFViewer width="100%" height="1000px">
+            <SuratPengantarAK15 formData={suratKeluar}/>
+          </PDFViewer>
+        )}
       </Modal>
       {/* Komentar dan Progress */}
       {suratKeluar && <Row gutter={16}>

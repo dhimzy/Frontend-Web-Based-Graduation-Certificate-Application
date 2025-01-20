@@ -48,13 +48,14 @@ interface DetailData {
   instansi?: string;
   alamat_instansi?: string;
   judul?: string;
-  'Dosen Pembimbing'?: string;
-  'NIP Dosen Pembimbing'?: string;
+  dosen_pembimbing?: string;
+  nip_dosen_pembimbing?: string;
   dosen_koordinator?: string;
   nama_dosen_koordinator?: string;
   nip_dosen_koordinator?: string;
   nama_kaprodi?: string;
   nip_kaprodi?: string;
+  tanggal: string;
 }
 
 const fieldLabels = {
@@ -152,8 +153,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
         // Data Lanjutan
         judul: parsedInfo.judul || '',
-        'Dosen Pembimbing': parsedInfo['Dosen Pembimbing'] || '',
-        'NIP Dosen Pembimbing': parsedInfo['NIP Dosen Pembimbing'] || '',
+        'Dosen Pembimbing': parsedInfo.dosen_pembimbing || '',
+        'NIP Dosen Pembimbing': parsedInfo.nip_dosen_pembimbing || '',
         dosen_koordinator: parsedInfo.dosen_koordinator || '',
         nama_dosen_koordinator: parsedInfo.nama_dosen_koordinator || '',
         nip_dosen_koordinator: parsedInfo.nip_dosen_koordinator || '',
@@ -983,7 +984,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormText
                   label={fieldLabels.nama_dosen_pembimbing}
                   tooltip="Nama dan Gelar Lengkap"
-                  name="Dosen Pembimbing"
+                  name="nama_dosen_pembimbing"
                   rules={[
                     {
                       required: true,
@@ -1009,7 +1010,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormText
                   label={fieldLabels.nip_dosen_pembimbing}
                   tooltip="Silahkan lihat website Prodi anda"
-                  name="NIP Dosen Pembimbing"
+                  name="nip_dosen_pembimbing"
                   rules={[
                     {
                       required: true,
@@ -1136,7 +1137,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormText
                   label={fieldLabels.nip_kaprodi}
                   tooltip="Tuliskan nama Instansi lengkap, minimalisir singkatan."
-                  name="nip_dosen_koordinator"
+                  name="nip_kaprodi"
                   rules={[
                     {
                       required: true,
@@ -1194,7 +1195,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           style={{ width: '100%', maxWidth: '1000px', margin: '0 auto' }}
           onFinish={async (value) => {
             if (signedLampiran === '') {
-              message.error("Mohon masukkan dokumen yang telah ditandatangani")
+              message.error("Mohon masukkan dokumen yang telah ditanda  ani")
             } else {
               try {
                 const axios = new AxiosService();
