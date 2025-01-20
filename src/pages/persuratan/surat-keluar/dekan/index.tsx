@@ -1,3 +1,4 @@
+import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
 import {
@@ -7,6 +8,7 @@ import {
   HistoryOutlined,
   PrinterOutlined,
 } from '@ant-design/icons';
+import { PDFViewer } from '@react-pdf/renderer';
 import { useAccess } from '@umijs/max';
 import {
   Badge,
@@ -27,6 +29,7 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
+import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -42,6 +45,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [historyVisible, setHistoryVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [previewPdf, setPreviewPDF] = useState(false);
 
   const fetchSuratKeluar = async () => {
     try {
@@ -180,87 +184,9 @@ const DetailSuratKeluarDekan: React.FC = () => {
       </Card>}
 
       <Card title="Preview Isi Surat" className="mb-6">
-        <div className="border p-4 min-h-[200px] mb-4">
-          <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
-        </div>
-        <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewVisible(true)}>
-          Preview Full
+        <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewPDF(true)}>
+          Preview Surat Pengantar
         </Button>
-      </Card>
-      <Card title="Preview Surat Masuk">
-        <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-          Preview Data
-        </Button>
-
-        <Modal
-          title="Detail Surat"
-          open={isModalVisible}
-          onCancel={handleCancel}
-          width={1000}
-          footer={null}
-        >
-          {detailData && (
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Card title="Data Akademik">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                  <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                  <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                  <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                  <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                  <Descriptions.Item label="Departemen">{detailData.Departemen}</Descriptions.Item>
-                  <Descriptions.Item label="Program Studi">{detailData.Prodi}</Descriptions.Item>
-                  <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Keperluan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                  <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                  <Descriptions.Item label="Pengantar Untuk">
-                    {detailData.pengatar_untuk}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Tujuan Surat">
-                    {detailData.tujuan_surat}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                  <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
-                  <Descriptions.Item label="Alamat Instansi">
-                    {detailData.alamat_instansi}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Data Lanjutan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                  <Descriptions.Item label="Dosen Pembimbing">
-                    {detailData['Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Pembimbing">
-                    {detailData['NIP Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dosen Koordinator">
-                    {detailData.dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Dosen Koordinator">
-                    {detailData.nama_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Koordinator">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Kaprodi">
-                    {detailData.nama_kaprodi}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Kaprodi">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-            </Space>
-          )}
-        </Modal>
       </Card>
 
       <Card title="Tindakan">
@@ -320,6 +246,37 @@ const DetailSuratKeluarDekan: React.FC = () => {
           <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
         </div>
       </Modal>
+      <Modal
+        title="Preview PDF Surat Pengantar"
+        visible={previewPdf}
+        onCancel={() => setPreviewPDF(false)}
+        width={800}
+        footer={[
+          <Button key="close" onClick={() => setPreviewPDF(false)}>
+            Tutup
+          </Button>,
+        ]}
+      >
+        {suratKeluar && (
+          <PDFViewer width="100%" height="1000px">
+            <SuratPengantarAK15 formData={suratKeluar} />
+          </PDFViewer>
+        )}
+      </Modal>
+      {/* Komentar dan Progress */}
+      {suratKeluar && <Row gutter={16}>
+        <Col lg={12} md={24} sm={24}>
+          <CommentsSection
+            comments={suratKeluar?.Komentar}
+            id={suratKeluar?.id}
+            komentator={"petugas"}
+            type={"surat-keluar"}
+          />
+        </Col>
+        <Col lg={12} sm={24}>
+          <ProgressSection progresses={suratKeluar?.Progress} />
+        </Col>
+      </Row>}
 
       {/* <Modal
         title="Riwayat Surat"

@@ -1,6 +1,7 @@
 import { AxiosService } from '@/utils/axios';
 import { SignerOption, SuratMasuk } from '@/utils/data';
 import { EyeOutlined, FileOutlined, SaveOutlined } from '@ant-design/icons';
+import { PDFViewer } from '@react-pdf/renderer';
 import {
   Button,
   Card,
@@ -23,6 +24,8 @@ import React, { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useParams } from 'umi';
+import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
+import { values } from 'lodash';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -45,6 +48,14 @@ const SuratKeluarCreate: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [signers, setSigners] = useState<SignerOption[]>([]);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isModalPDFloadVisible, setIsModalPDFVisible2] = useState(false);
+  const [previewFormData, setPreviewFormData] = useState<any>(null);
+
+
+
+  const handleCancelPDF = () => {
+    setIsModalPDFVisible2(false);
+  };
 
   const fetchDispositionDetail = async () => {
     try {
@@ -106,20 +117,18 @@ const SuratKeluarCreate: React.FC = () => {
   };
 
 
-  const isiSuratDefault = (tujuan_surat: string, jenjang: string, prodi: string, departemen: string, nama: string, nim: string, judul: string,) => {
+  const isiSuratDefault = (pengatar_untuk: string, jenjang: string, prodi: string, departemen: string, nama: string, nim: string, judul: string,) => {
 
-    return `<p>Sehubungan dengan kegiatan ${tujuan_surat} mahasiswa Program Studi ${jenjang} ${prodi} Departemen ${departemen} Fakultas Sains dan Matematika Universitas Diponegoro tersebut di bawah ini:</p>
-
+    return `<p>Sehubungan dengan kegiatan ${nama} mahasiswa Program Studi ${jenjang} ${prodi} Departemen ${departemen} Fakultas Sains dan Matematika Universitas Diponegoro tersebut di bawah ini:</p>
+  <br/>
   <p>
   Nama: ${nama}<br/>
   NIM: ${nim}<br/>
   Judul: ${judul}
   </p>
-
-  <p>dengan ini mohon diizinkan bagi mahasiswa tersebut untuk melaksanakan ${tujuan_surat} di Instansi Saudara.</p>
-
-  <p>Segala persyaratan dan konsekuensi yang ada menjadi tanggung jawab mahasiswa yang bersangkutan.</p>
-
+  <br>
+  <p>dengan ini mohon diizinkan bagi mahasiswa tersebut untuk melaksanakan ${pengatar_untuk} di Instansi Saudara. Segala persyaratan dan konsekuensi yang ada menjadi tanggung jawab mahasiswa yang bersangkutan.</p>
+  <br>
   <p>Atas perhatian Saudara kami ucapkan terimakasih.</p>`;
   }
 
@@ -134,6 +143,12 @@ const SuratKeluarCreate: React.FC = () => {
 
   const showModal = () => {
     setIsModalVisible(true);
+  };
+
+  const showModalPDF = async () => {
+    const values = await form.validateFields();
+    setPreviewFormData(values);
+    setIsModalPDFVisible2(true);
   };
 
   const handleCancel = () => {
@@ -279,23 +294,13 @@ const SuratKeluarCreate: React.FC = () => {
         <Form form={form} layout="vertical" onFinish={handleSubmit}
           initialValues={{
             hal: "Permohonan Izin " + detailData.pengatar_untuk,
-            tujuan_surat: `Yth. ${detailData.jabatan}<b/>${detailData.instansi}<b/>${detailData.alamat_instansi}`,
+            tujuan_surat: `<strong>Yth.${detailData.tujuan_surat}<br/>${detailData.jabatan}<br/>${detailData.instansi}<br/>${detailData.alamat_instansi}</strong>`,
             lampiran: `-`,
             tanggal_surat: detailData ? moment(new Date()) : null,
-            isi_surat: isiSuratDefault(detailData.tujuan_surat, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
+            isi_surat: isiSuratDefault(detailData.pengatar_untuk, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
           }}
         >
           <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="no_surat"
-                label="Nomor Surat"
-                tooltip="XXXX/UN7.F8/AK/I/2025"
-                rules={[{ required: true, message: 'Masukkan nomor surat' }]}
-              >
-                <Input placeholder="Masukkan nomor surat" />
-              </Form.Item>
-            </Col>
             <Col span={12}>
               <Form.Item
                 name="tanggal_surat"
@@ -305,15 +310,16 @@ const SuratKeluarCreate: React.FC = () => {
                 <DatePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>
-          </Row>
-
-          <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="lampiran" label="Lampiran">
                 <Input placeholder="Masukkan jumlah lampiran" />
               </Form.Item>
             </Col>
-            <Col span={12}>
+          </Row>
+
+          <Row gutter={16}>
+
+            <Col span={24}>
               <Form.Item
                 name="hal"
                 label="Hal"
@@ -365,8 +371,25 @@ const SuratKeluarCreate: React.FC = () => {
             </Select>
           </Form.Item>
 
+          <Modal
+            title="Surat Pengantar Hasil AK.15"
+            open={isModalPDFloadVisible}
+            onCancel={handleCancelPDF}
+            width={1000}
+            footer={null}
+          >
+            {detailData && (
+              <PDFViewer width="100%" height="1000px">
+                <SuratPengantarAK15 formData={previewFormData} dataTambahan={detailData} />
+              </PDFViewer>
+            )}
+          </Modal>
+
           <Form.Item>
             <Space>
+              <Button type="primary" icon={<EyeOutlined />} loading={loading} onClick={showModalPDF} >
+                Preview Hasil Surat Pengantar
+              </Button>
               <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
                 Simpan
               </Button>
@@ -375,6 +398,7 @@ const SuratKeluarCreate: React.FC = () => {
               </Button>
             </Space>
           </Form.Item>
+
         </Form>
       </Card>
       }
