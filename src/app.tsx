@@ -22,7 +22,7 @@ export async function getInitialState(): Promise<{
   const fetchUserInfo = async () => {
     try {
       const api = new API();
-      const msg = await api.currentUser()
+      const msg = await api.currentUser();
       return msg.data.data;
     } catch (error) {
       history.push(loginPath);

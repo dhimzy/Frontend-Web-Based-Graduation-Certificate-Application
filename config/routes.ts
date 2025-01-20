@@ -1,6 +1,4 @@
-﻿import component from "@/locales/bn-BD/component";
-
-// config/routes.ts
+﻿// config/routes.ts
 export default [
   {
     path: '/user',
@@ -133,7 +131,7 @@ export default [
   {
     path: '/surat-keluar/mtu/:id',
     component: './persuratan/surat-keluar/mtu',
-    access: 'canVerif',
+    access: 'canVerifSuratKeluar',
   },
   {
     path: '/surat-keluar/upa/:id',

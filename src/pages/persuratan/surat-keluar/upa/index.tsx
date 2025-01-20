@@ -1,35 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, history } from 'umi';
-import {
-  Card,
-  Typography,
-  Descriptions,
-  Button,
-  Form,
-  Input,
-  Space,
-  message,
-  Modal,
-  Divider,
-  Row,
-  Col,
-  Badge,
-  Alert,
-  Timeline
-} from 'antd';
-import {
-  SaveOutlined,
-  EyeOutlined,
-  PrinterOutlined,
-  HistoryOutlined,
-  FileTextOutlined
-} from '@ant-design/icons';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar } from '@/utils/data';
+import {
+  EyeOutlined,
+  FileTextOutlined,
+  HistoryOutlined,
+  PrinterOutlined,
+  SaveOutlined,
+} from '@ant-design/icons';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Divider,
+  Form,
+  Input,
+  message,
+  Modal,
+  Row,
+  Space,
+  Timeline,
+  Typography,
+} from 'antd';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'umi';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
-
 
 const DetailSuratKeluarUPA: React.FC = () => {
   const [form] = Form.useForm();
@@ -53,15 +52,15 @@ const DetailSuratKeluarUPA: React.FC = () => {
     }
   };
 
-  const fetchLatestNumber = async () => {
-    try {
-      const axios = new AxiosService();
-      const response = await axios.get('/v1/pengajuan/latest-number');
-      setLatestNumber(response.data.latest_number);
-    } catch (error) {
-      message.error('Gagal mengambil nomor surat terakhir');
-    }
-  };
+  // const fetchLatestNumber = async () => {
+  //   try {
+  //     const axios = new AxiosService();
+  //     const response = await axios.get('/v1/pengajuan/latest-number');
+  //     setLatestNumber(response.data.latest_number);
+  //   } catch (error) {
+  //     message.error('Gagal mengambil nomor surat terakhir');
+  //   }
+  // };
 
   useEffect(() => {
     fetchSuratKeluar();
@@ -74,6 +73,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
       const axios = new AxiosService();
       await axios.patch(`/v1/pengajuan/surat-keluar/${id}/giveNoSurat`, {
         nomorSurat: values.nomor_surat,
+        keterangan: values.keterangan
       });
 
       message.success('Nomor surat berhasil ditetapkan');
@@ -104,16 +104,10 @@ const DetailSuratKeluarUPA: React.FC = () => {
         </Col>
         <Col>
           <Space>
-            <Button
-              icon={<HistoryOutlined />}
-              onClick={() => setHistoryVisible(true)}
-            >
+            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
               Riwayat
             </Button>
-            <Button
-              icon={<PrinterOutlined />}
-              onClick={() => window.print()}
-            >
+            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
               Cetak
             </Button>
           </Space>
@@ -133,29 +127,22 @@ const DetailSuratKeluarUPA: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
-          title={
-            <Space>
-              Status Surat {getStatusBadge(suratKeluar?.status || '')}
-            </Space>
-          }
+          column={2}
+          title={<Space>Status Surat {getStatusBadge(suratKeluar?.status || '')}</Space>}
         >
-          <Descriptions.Item label="Tanggal Surat">
-            {suratKeluar?.tanggal_surat}
-          </Descriptions.Item>
+          <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
           <Descriptions.Item label="Perihal" span={2}>
             {suratKeluar?.hal}
           </Descriptions.Item>
-          <Descriptions.Item label="Lampiran">
-            {suratKeluar?.lampiran}
-          </Descriptions.Item>
+          <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
           <Descriptions.Item label="Tujuan Surat" span={2}>
-            {suratKeluar?.tujuan_surat?.join(', ')}
+            <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
           </Descriptions.Item>
-          <Descriptions.Item label="Tembusan" span={3}>
+          <Descriptions.Item label="Tembusan" span={2}>
             {suratKeluar?.tembusan?.join(', ')}
           </Descriptions.Item>
-          <Descriptions.Item label="Penandatangan">
-            {suratKeluar?.pemberi_tanda_tangan}
+          <Descriptions.Item label="Penandatangan" span={2}>
+            {suratKeluar?.pemberi_ttd.jabatan}
           </Descriptions.Item>
         </Descriptions>
       </Card>
@@ -164,62 +151,33 @@ const DetailSuratKeluarUPA: React.FC = () => {
         <div className="border p-4 min-h-[200px] mb-4">
           <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
         </div>
-        <Button
-          type="primary"
-          icon={<EyeOutlined />}
-          onClick={() => setPreviewVisible(true)}
-        >
+        <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewVisible(true)}>
           Preview Full
         </Button>
       </Card>
 
       <Card title="Form Pemberian Nomor Surat">
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleAssignNumber}
-        >
+        <Form form={form} layout="vertical" onFinish={handleAssignNumber}>
           <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="nomor_agenda"
-                label="Nomor Agenda"
-                rules={[{ required: true, message: 'Masukkan nomor agenda' }]}
-              >
-                <Input
-                  prefix={<FileTextOutlined />}
-                  placeholder="Contoh: 001/UN35.4.3/AK/2025"
-                />
-              </Form.Item>
-            </Col>
             <Col span={12}>
               <Form.Item
                 name="nomor_surat"
                 label="Nomor Surat"
+                tooltip="XXXX/UN7.F8/AK/I/2025"
                 rules={[{ required: true, message: 'Masukkan nomor surat' }]}
               >
-                <Input
-                  prefix={<FileTextOutlined />}
-                  placeholder="Contoh: 001/UN35.4/TU/2025"
-                />
+                <Input prefix={<FileTextOutlined />} placeholder="Contoh: XXXX/UN7.F8/AK/I/2025" />
               </Form.Item>
             </Col>
           </Row>
 
-          <Form.Item
-            name="catatan"
-            label="Catatan (opsional)"
-          >
-            <TextArea rows={4} placeholder="Tambahkan catatan jika diperlukan" />
+          <Form.Item name="keterangan" label="Keterangan (opsional)">
+            <TextArea rows={4} placeholder="Tambahkan keterangan jika diperlukan" />
           </Form.Item>
 
-          <Form.Item>
-            <Button
-              type="primary"
-              icon={<SaveOutlined />}
-              htmlType="submit"
-              loading={loading}
+          <Form.Item
             >
+            <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
               Simpan Nomor Surat
             </Button>
           </Form.Item>
@@ -237,7 +195,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
           </Button>,
           <Button key="close" onClick={() => setPreviewVisible(false)}>
             Tutup
-          </Button>
+          </Button>,
         ]}
       >
         <div className="p-4">
@@ -259,9 +217,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
               <Text type="secondary">
                 {item.timestamp} - {item.actor}
               </Text>
-              {item.notes && (
-                <p className="mt-2">Catatan: {item.notes}</p>
-              )}
+              {item.notes && <p className="mt-2">Catatan: {item.notes}</p>}
             </Timeline.Item>
           ))}
         </Timeline>

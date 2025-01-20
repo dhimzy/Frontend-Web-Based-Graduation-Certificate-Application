@@ -1,5 +1,4 @@
 import { ProLayoutProps } from '@ant-design/pro-components';
-import { logoFSM } from '../public/images/logo.svg'
 
 /**
  * @name

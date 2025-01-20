@@ -42,24 +42,113 @@ export interface SignerOption {
   HakAkses: HakAkses[];
 }
 
+interface PemberiTtd {
+  nip: string;
+  uuid: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+  jabatan: string;
+}
 export interface SuratKeluar {
   id: number;
-  no_surat: string;
-  tanggal_surat: string;
-  hal: string;
+  nomor_surat: string;
   lampiran: string;
-  tujuan_surat: string[];
+  hal: string;
+  tanggal_surat: string;
+  tujuan_surat: string;
   isi_surat: string;
   tembusan: string[];
+  ttd_id: string;
+  surat_masuk_id: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
   status: string;
-  pemberi_tanda_tangan: string;
-  nomor_agenda?: string;
-  tracking: TrackingItem[];
+  Komentar: Komentar[];
+  Progress: Progress[];
+  Lampiran: Lampiran[];
+  pemberi_ttd: PemberiTtd;
+  surat_masuk: SuratMasuk;
 }
 
-export interface TrackingItem {
+interface Komentar {
+  id: number;
+  id_surat: number;
+  komentator: string;
+  komentar: string;
+  tanggal: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  id_surat_keluar: number | null;
+}
+
+export interface Mahasiswa {
+  nim: string;
+  uuid: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface TipeSurat {
+  id: string;
+  nama_surat: string;
+  schema: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface Lampiran {
+  id: number;
+  id_surat: number;
+  id_surat_keluar: number | null;
+  link_lampiran: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface Role {
+  id: number;
+  nama: string;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface Progress {
+  id: number;
+  id_surat: number;
+  id_surat_keluar: number | null;
+  roleId: number;
   status: string;
-  timestamp: string;
-  actor: string;
-  notes?: string;
+  keterangan: string;
+  tanggal: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  role: Role;
+}
+
+export interface SuratMasuk {
+  id: number;
+  nim_mahasiswa: string;
+  tanggal_pengajuan: string;
+  tipe_suratId: string;
+  status: string;
+  keterangan_surat: string;
+  information: string;
+  surat_generateId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+  mahasiswa: Mahasiswa;
+  tipe_surat: TipeSurat;
+  SuratKeluar: SuratKeluar[];
+  lampirans: Lampiran[];
+  progresses: Progress[];
+  komentars: Komentar[];
 }

@@ -1,12 +1,10 @@
-import { useState, useEffect } from 'react';
-import type { FC } from 'react';
-import { Card, Table, Row, Col } from "antd";
-import { GridContent } from '@ant-design/pro-components';
-import axios from 'axios';
-import { API } from '@/services/persuratan/api';
 import { AxiosService } from '@/utils/axios';
 import { PaginationParams } from '@/utils/data';
+import { GridContent } from '@ant-design/pro-components';
 import { Link } from '@umijs/max';
+import { Card, Col, Row, Table } from 'antd';
+import type { FC } from 'react';
+import { useEffect, useState } from 'react';
 
 interface DashboardPersuratanProps {
   loading?: boolean;
@@ -29,29 +27,30 @@ interface ApiResponse {
 
 const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
   loading = false,
-  userId = '24060121120005' // Default value, should be passed as prop in production
+  userId = '24060121120005', // Default value, should be passed as prop in production
 }) => {
   const [data, setData] = useState<SuratData[]>([]);
   const [isLoading, setIsLoading] = useState(loading);
   const [pagination, setPagination] = useState<PaginationParams>({
     page: 1,
-    size: 5
+    size: 5,
   });
   const [total, setTotal] = useState(0);
 
   const columns = [
     {
       title: 'No',
-      render: (_: any, __: any, index: number) => (pagination.page - 1) * pagination.size + index + 1,
+      render: (_: any, __: any, index: number) =>
+        (pagination.page - 1) * pagination.size + index + 1,
     },
     {
       title: 'No Surat',
-      dataIndex: 'no_surat',
+      dataIndex: 'id',
       key: 'no_surat',
     },
     {
       title: 'Perihal',
-      dataIndex: 'perihal',
+      dataIndex: 'tipe_suratId',
       key: 'perihal',
     },
     {
@@ -63,9 +62,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       title: 'Aksi',
       key: 'action',
       dataIndex: 'id',
-      render: (id: number) => (
-        <Link to={`/surat/detail-pengajuan/${id}`}>View</Link>
-      ),
+      render: (id: number) => <Link to={`/surat/detail-pengajuan/${id}`}>View</Link>,
     },
   ];
 
@@ -81,7 +78,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
             page: params.page,
             size: params.size,
           },
-        }
+        },
       );
       setData(response.data.data);
       setTotal(response.data.totalItems);
