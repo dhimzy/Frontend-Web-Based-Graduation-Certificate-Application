@@ -6,10 +6,10 @@ const NoFoundPage: React.FC = () => (
   <Result
     status="404"
     title="404"
-    subTitle={useIntl().formatMessage({ id: 'pages.404.subTitle' })}
+    subTitle={"Mohon maaf, sepertinya halaman yang anda tuju tidak ada"}
     extra={
       <Button type="primary" onClick={() => history.push('/')}>
-        {useIntl().formatMessage({ id: 'pages.404.buttonText' })}
+        {"Kembali"}
       </Button>
     }
   />

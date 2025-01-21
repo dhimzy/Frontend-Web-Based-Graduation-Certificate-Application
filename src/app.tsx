@@ -9,6 +9,7 @@ import { errorConfig } from './requestErrorConfig';
 import { API } from './services/persuratan/api';
 const isDev = process.env.NODE_ENV === 'development';
 const loginPath = '/user/login';
+const trackingPath = '/tracking';
 
 /**
  * @see  https://umijs.org/zh-CN/plugins/plugin-initial-state
@@ -64,7 +65,10 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       const { location } = history;
       // 如果没有登录，重定向到 login
       if (!initialState?.currentUser && location.pathname !== loginPath) {
-        history.push(loginPath);
+        if(location.pathname === trackingPath){
+        }else{
+          history.push(loginPath);
+        }
       }
     },
     bgLayoutImgList: [
