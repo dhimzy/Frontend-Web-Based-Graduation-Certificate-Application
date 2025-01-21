@@ -1,4 +1,6 @@
-﻿// config/routes.ts
+﻿import component from "@/locales/bn-BD/component";
+
+// config/routes.ts
 export default [
   {
     path: '/user',
@@ -12,6 +14,11 @@ export default [
     ],
   },
   {
+    path: '/tracking',
+    layout: false,
+    component: './tracking',
+  },
+  {
     path: '/dashboard',
     name: 'dashboard',
     icon: 'DashboardOutlined',
@@ -19,8 +26,14 @@ export default [
     component: './dashboard/persuratan',
   },
   {
+    path: '/dashboard/progress-pengajuan-surat',
+    name: 'Monitoring Progres Pengajuan Surat',
+    icon: 'DashboardOutlined',
+    component: './dashboard/progress',
+  },
+  {
     path: '/persuratan',
-    name: 'persuratan',
+    name: 'Persuratan',
     icon: 'FormOutlined',
     access: 'isPemohon',
     routes: [
@@ -31,6 +44,18 @@ export default [
         component: './persuratan/akademik/pkl',
       },
       {
+        name: 'Pengajuan Surat Keterangan Beasiswa',
+        icon: 'smile',
+        path: '/persuratan/pengajuan-surat-keterangan-beasiswa',
+        component: './persuratan/akademik/surat-keterangan-beasiswa',
+       },
+       {
+        name: 'Pengajuan Surat Rekomendasi Beasiswa',
+        icon: 'smile',
+        path: '/persuratan/pengajuan-surat-rekomendasi-beasiswa',
+        component: './persuratan/akademik/surat-rekomendasi-beasiswa',
+       },
+       {
         path: '/persuratan/pengajuan-surat-keterangan-lulus',
         name: 'Pengajuan Surat Keterangan Lulus',
         icon: 'TeamOutlined',
@@ -55,6 +80,10 @@ export default [
     path: '/disposisi/disposisi-detail/:id',
     component: './persuratan/disposisi/detail',
     access: 'canProcess',
+  },
+  {
+    path: '/persuratan/pengajuan-pkl-survey-penelitian/pdf',
+    component: './persuratan/akademik/pkl/pdf',
   },
   {
     path: '/surat',

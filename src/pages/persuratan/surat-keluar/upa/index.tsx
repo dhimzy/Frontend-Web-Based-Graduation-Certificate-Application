@@ -7,6 +7,7 @@ import {
   PrinterOutlined,
   SaveOutlined,
 } from '@ant-design/icons';
+import { PDFViewer } from '@react-pdf/renderer';
 import {
   Alert,
   Badge,
@@ -26,6 +27,7 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
+import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -148,13 +150,31 @@ const DetailSuratKeluarUPA: React.FC = () => {
       </Card>
 
       <Card title="Preview Isi Surat" className="mb-6">
-        <div className="border p-4 min-h-[200px] mb-4">
-          <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
-        </div>
         <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewVisible(true)}>
-          Preview Full
+          Preview PDF
         </Button>
       </Card>
+
+      <Modal
+        title="Preview Surat Keluar"
+        visible={previewVisible}
+        onCancel={() => setPreviewVisible(false)}
+        width={800}
+        footer={[
+          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
+            Cetak
+          </Button>,
+          <Button key="close" onClick={() => setPreviewVisible(false)}>
+            Tutup
+          </Button>,
+        ]}
+      >
+        {suratKeluar && (
+          <PDFViewer width="100%" height="1000px">
+            <SuratPengantarAK15 formData={suratKeluar} />
+          </PDFViewer>
+        )}
+      </Modal>
 
       <Card title="Form Pemberian Nomor Surat">
         <Form form={form} layout="vertical" onFinish={handleAssignNumber}>
@@ -176,7 +196,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            >
+          >
             <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
               Simpan Nomor Surat
             </Button>
@@ -184,24 +204,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
         </Form>
       </Card>
 
-      <Modal
-        title="Preview Surat Keluar"
-        visible={previewVisible}
-        onCancel={() => setPreviewVisible(false)}
-        width={800}
-        footer={[
-          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
-            Cetak
-          </Button>,
-          <Button key="close" onClick={() => setPreviewVisible(false)}>
-            Tutup
-          </Button>,
-        ]}
-      >
-        <div className="p-4">
-          <div dangerouslySetInnerHTML={{ __html: suratKeluar?.isi_surat || '' }} />
-        </div>
-      </Modal>
+
 
       <Modal
         title="Riwayat Surat"

@@ -1,5 +1,6 @@
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import SendComment from '@/pages/components/SendComment';
+import SuratPengantarAK15 from '@/pages/persuratan/akademik/pkl/pdf/SuratPengantar';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
 import {
@@ -10,6 +11,7 @@ import {
   PrinterOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
 import {
   Alert,
   Badge,
@@ -41,6 +43,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
   const [detailData, setDetailData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewSuratPengantar, setPreviewSuratPengantar] = useState(false);
   const [historyVisible, setHistoryVisible] = useState(false);
   const [suratKeluarHistoryVisible, setSuratKeluarHistoryVisible] = useState(false);
 
@@ -52,7 +55,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       setSuratMasuk(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      if (response.data.data && !response.data.data.surat_keluar) {
+      if (response.data.data && !response.data.data.surat_keluar.id !== undefined) {
         const responseSuratKeluar = await axios.get(
           `/v1/pengajuan/surat-keluar/${response.data.data.surat_keluar?.id}`,
         );
@@ -60,7 +63,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       }
     } catch (error) {
       console.log(error)
-      message.error('Gagal mengambil detail surat masuk');
+      // message.error('Gagal mengambil detail surat masuk');
     } finally {
       setLoading(false);
     }
@@ -303,17 +306,44 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].nomor_surat || 'Belum diberi nomor'}
             </Descriptions.Item>
             <Descriptions.Item label="Surat Pengantar">
-              <Button type="primary" icon={<FileDoneOutlined />}>
-                Preview
+              <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewSuratPengantar(true)}>
+                Preview PDF
               </Button>
               <Divider></Divider>
-              <Button type="primary" icon={<FileDoneOutlined />}>
-                Unduh Surat Pengantar
+              <Button type="primary" icon={<FileDoneOutlined />}
+              >
+                <PDFDownloadLink
+                    document={<SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />}
+                    fileName="surat-pengantar.pdf"
+                  >
+                    Unduh Surat Pengantar
+                  </PDFDownloadLink>
               </Button>
             </Descriptions.Item>
           </Descriptions>
         </Card>
       )}
+
+      {suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && <Modal
+        title="Preview Surat Keluar"
+        visible={previewSuratPengantar}
+        onCancel={() => setPreviewSuratPengantar(false)}
+        width={800}
+        footer={[
+          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
+            Cetak
+          </Button>,
+          <Button key="close" onClick={() => setPreviewSuratPengantar(false)}>
+            Tutup
+          </Button>,
+        ]}
+      >
+        {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && (
+          <PDFViewer width="100%" height="1000px">
+            <SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
+          </PDFViewer>
+        )}
+      </Modal>}
 
       {/* History */}
       <Row gutter={16}>
