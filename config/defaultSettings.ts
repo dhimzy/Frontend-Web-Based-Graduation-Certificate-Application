@@ -1,7 +1,8 @@
 import { ProLayoutProps } from '@ant-design/pro-components';
+import React from 'react';
 
 /**
- * @name
+ * @name Settings
  */
 const Settings: ProLayoutProps & {
   pwa?: boolean;
@@ -11,17 +12,28 @@ const Settings: ProLayoutProps & {
   colorPrimary: '#1890ff',
   layout: 'mix',
   contentWidth: 'Fluid',
-  fixedHeader: false,
+  fixedHeader: true, 
   fixSiderbar: true,
   colorWeak: false,
-  title: 'Persuratan Mahasiswa',
+  title: 'Fakultas Sains dan Matematika / Universitas Diponegoro',
   pwa: false,
-  logo: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg',
+  logo: '/logo_undip.png',
   iconfontUrl: '',
   token: {
-    // 参见ts声明，demo 见文档，通过token 修改样式
-    //https://procomponents.ant.design/components/layout#%E9%80%9A%E8%BF%87-token-%E4%BF%AE%E6%94%B9%E6%A0%B7%E5%BC%8F
+    header: {
+      colorBgHeader: '#FFFFFF', // Warna putih untuk header utama
+    },
   },
+  headerContentRender: (props, defaultDom) => (
+    React.createElement(
+      React.Fragment, 
+      {},
+      React.createElement('header', { 
+        style: { background: '#00BFFF', height: '40px', width: '100%', marginTop: '0px' } 
+      }),
+      defaultDom
+    )
+  ),
 };
 
 export default Settings;
