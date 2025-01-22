@@ -12,7 +12,7 @@ const Settings: ProLayoutProps & {
   colorPrimary: '#1890ff',
   layout: 'mix',
   contentWidth: 'Fluid',
-  fixedHeader: true, 
+  fixedHeader: true,
   fixSiderbar: true,
   colorWeak: false,
   title: 'Fakultas Sains dan Matematika / Universitas Diponegoro',
@@ -24,16 +24,16 @@ const Settings: ProLayoutProps & {
       colorBgHeader: '#FFFFFF', // Warna putih untuk header utama
     },
   },
-  headerContentRender: (props, defaultDom) => (
-    React.createElement(
-      React.Fragment, 
-      {},
-      React.createElement('header', { 
-        style: { background: '#00BFFF', height: '40px', width: '100%', marginTop: '0px' } 
-      }),
-      defaultDom
-    )
-  ),
+  // headerContentRender: (props, defaultDom) => (
+  //   React.createElement(
+  //     React.Fragment,
+  //     {},
+  //     React.createElement('header', {
+  //       style: { background: '#00BFFF', height: '40px', width: '100%', marginTop: '0px' }
+  //     }),
+  //     defaultDom
+  //   )
+  // ),
 };
 
 export default Settings;

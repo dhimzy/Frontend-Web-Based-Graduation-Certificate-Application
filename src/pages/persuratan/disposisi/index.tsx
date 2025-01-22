@@ -1,3 +1,5 @@
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { getStatusTag } from '@/pages/components/StatusTag';
 import { SuratData } from '@/services/persuratan/api';
 import { AxiosService } from '@/utils/axios';
 import { PaginationParams } from '@/utils/data';
@@ -5,24 +7,10 @@ import { Link, useAccess, useModel } from '@umijs/max';
 import { Table, Tag } from 'antd';
 import { useEffect, useState } from 'react';
 
-const getStatusTag = (status: string) => {
-  const statusConfig: Record<string, { color: string; text: string }> = {
-    DIAJUKAN: { color: 'blue', text: 'Diajukan' },
-    DIPROSES: { color: 'orange', text: 'Diproses' },
-    SELESAI: { color: 'green', text: 'Selesai' },
-    DITOLAK: { color: 'red', text: 'Ditolak' },
-    REVISI: { color: 'gold', text: 'Revisi' },
-  };
-
-  const config = statusConfig[status] || { color: 'default', text: status };
-  return <Tag color={config.color}>{config.text}</Tag>;
-};
-
 const SuratMasuk = () => {
   const [data, setData] = useState<SuratData[]>([]);
   const { initialState } = useModel('@@initialState');
   const [isLoading, setIsLoading] = useState(false);
-  const access = useAccess();
   const [pagination, setPagination] = useState<PaginationParams>({
     page: 1,
     size: 5,
@@ -37,21 +25,26 @@ const SuratMasuk = () => {
     },
     {
       title: 'Surat',
-      dataIndex: 'id_surat',
+      dataIndex: ['surat','tipe_surat','nama_surat'],
       key: 'surat',
     },
     {
       title: 'Tanggal Disposisi',
       dataIndex: 'createdAt',
       key: 'tanggal_pengajuan',
+      render: (tanggal: string) => formatTanggal(tanggal)
     },
-
+    {
+      title: 'Keterangan',
+      dataIndex: 'keterangan',
+      key: 'keterangan',
+    },
     {
       title: 'Aksi',
       key: 'action',
       dataIndex: 'id',
       render: (id: string) => {
-        return <Link to={`/disposisi/disposisi-detail/${id}`}>View</Link>;
+        return <Link to={`/disposisi/disposisi-detail/${id}`}>Detail</Link>;
       },
     },
   ];
@@ -71,6 +64,7 @@ const SuratMasuk = () => {
           size: params.size,
         },
       });
+      console.log(response.data)
       setData(response.data.data);
       setTotal(response.data.totalItems);
     } catch (error) {

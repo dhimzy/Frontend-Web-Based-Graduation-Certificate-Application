@@ -1,7 +1,6 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image, } from '@react-pdf/renderer';
 import logo from '@/images/logo_undip.png'
-import parse from 'html-react-parser';
 
 
 
@@ -66,28 +65,39 @@ const styles = StyleSheet.create({
   },
   signature: {
     marginTop: 40,
-    marginLeft: '297.7pt',
+    marginLeft: '270.7pt',
+    position: 'relative'
   },
   signatureImage: {
     width: 150,
     height: 80,
-    marginVertical: 10
+    marginVertical: 10,
+    position: 'absolute',
   },
   footer: {
     marginTop: 20,
     marginLeft: '49.5pt',
+
   },
   underline: {
     textDecoration: 'underline',
   },
   label: {
-    width: 115,
+    width: 60,
   },
   colon: {
-    width: 10,
+    width: 5,
   },
   value: {
     flex: 1,
+  },
+  hoverText: {
+    top: 0,
+    left: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    color: 'white',
+    padding: 5,
+    borderRadius: 5,
   },
 
 });
@@ -192,9 +202,9 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
           <Text style={styles.headerTextSmall}>Pos-el: fsm@undip.ac.id</Text>
         </View>
       </View>
-      <View style={styles.dateContainer}>
-        <Text>{(new Date(formData?.tanggal_surat)).toDateString()}</Text>
-      </View>
+      <Text style={{textAlign: 'right'}}>
+        {(new Date(formData?.tanggal_surat)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+      </Text>
 
       <View style={{ marginBottom: 24 }}>
         <View style={styles.headerInfo}>
@@ -222,24 +232,27 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
       </View>
 
       <View style={styles.signature}>
-        <Text>Semarang,</Text>
         <Text>a.n. Dekan,</Text>
         <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
         {isApproved ? (
+          <>
+          <Text>{'\n\n'}</Text>
           <Image
             source={require('./signature-wd1.png')}
             style={styles.signatureImage}
           />
+          </>
         ) : (
           <Text>{'\n\n'}</Text>
         )}
+        <Text>{'\n\n'}</Text>
         <Text style={styles.underline}>Dr. Ngadiwiyana, S.Si., M.Si.</Text>
         <Text>NIP. 196906201999031002</Text>
       </View>
 
       <View style={styles.footer}>
         <Text>Tembusan:</Text>
-        <Text>{formData?.tembusan}</Text>
+        <Text>{formData?.tembusan?.join('\n')}</Text>
       </View>
     </Page>
   </Document >

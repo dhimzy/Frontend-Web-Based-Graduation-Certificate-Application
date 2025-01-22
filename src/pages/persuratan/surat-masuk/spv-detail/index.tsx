@@ -1,7 +1,10 @@
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
 import { SuratMasuk } from '@/utils/data';
-import { EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
+import { ExclamationCircleOutlined, EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
 import { useAccess } from '@umijs/max';
 import {
   Button,
@@ -72,22 +75,32 @@ const SuratDetailSupervisor: React.FC = () => {
   }, []);
 
   const handleDisposition = async (values: any) => {
-    try {
-      console.log(values);
-      const axios = new AxiosService();
-      const result = await axios.post<any>(`/v1/pengajuan/${id}/disposisi`, {
-        uuids: values.employees,
-        keterangan: values.note,
-      });
+    Modal.confirm({
+      title: 'Konfirmasi Ulang',
+      icon: <ExclamationCircleOutlined />,
+      content: 'Apakah Anda yakin ingin melanjutkan ke petugas selanjutnya.',
+      okText: 'Ya Teruskan',
+      cancelText: 'Tidak',
+      onOk: async () => {
+        try {
+          console.log(values);
+          const axios = new AxiosService();
+          const result = await axios.post<any>(`/v1/pengajuan/${id}/disposisi`, {
+            uuids: values.employees,
+            keterangan: values.note,
+          });
 
-      if (result) {
-        message.success('Surat berhasil didisposisikan ke pegawai');
-        form.resetFields();
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      message.error('Gagal mendisposisikan surat');
-    }
+          if (result) {
+            message.success('Surat berhasil didisposisikan ke pegawai');
+            form.resetFields();
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          message.error('Gagal mendisposisikan surat');
+        }
+      },
+    });
+
   };
 
   const tagRender = (props: any) => {
@@ -119,10 +132,10 @@ const SuratDetailSupervisor: React.FC = () => {
       <Card title="Informasi Surat" className="mb-6">
         <Descriptions bordered column={2}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
-          <Descriptions.Item label="Tanggal">{data.tanggal_pengajuan}</Descriptions.Item>
-          <Descriptions.Item label="Perihal">{data.tipe_suratId}</Descriptions.Item>
+          <Descriptions.Item label="Tanggal">{ formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
+          <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>
           <Descriptions.Item label="Status">
-            <Tag color={data.status === 'DITOLAK' ? 'error' : 'processing'}>{data.status}</Tag>
+            {getStatusTag(data.status)}
           </Descriptions.Item>
           <Descriptions.Item label="Lampiran" span={2}>
             {data?.lampirans?.map((lampiran) => {
@@ -152,76 +165,7 @@ const SuratDetailSupervisor: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && (
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Card title="Data Akademik">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                  <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                  <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                  <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                  <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                  <Descriptions.Item label="Departemen">{detailData.Departemen}</Descriptions.Item>
-                  <Descriptions.Item label="Program Studi">{detailData.Prodi}</Descriptions.Item>
-                  <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Keperluan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                  <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                  <Descriptions.Item label="Pengantar Untuk">
-                    {detailData.pengatar_untuk}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Tujuan Surat">
-                    {detailData.tujuan_surat}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                  <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
-                  <Descriptions.Item label="Alamat Instansi">
-                    {detailData.alamat_instansi}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Data Lanjutan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                  <Descriptions.Item label="Dosen Pembimbing">
-                    {detailData['Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Pembimbing">
-                    {detailData['NIP Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dosen Koordinator">
-                    {detailData.dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Dosen Koordinator">
-                    {detailData.nama_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Koordinator">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Kaprodi">
-                    {detailData.nama_kaprodi}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Kaprodi">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Status Berkas">
-                <Space>
-                  <Tag color="blue">
-                    Proposal: {detailData.proposal ? 'Terunggah' : 'Belum Diunggah'}
-                  </Tag>
-                  <Tag color="blue">KTM: {detailData.ktm ? 'Terunggah' : 'Belum Diunggah'}</Tag>
-                </Space>
-              </Card>
-            </Space>
-          )}
+          {detailData && <AK15DetailDescriptions detailData={detailData} />}
         </Modal>
       </Card>
 

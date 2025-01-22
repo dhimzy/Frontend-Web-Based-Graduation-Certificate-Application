@@ -3,7 +3,7 @@ import { StepDataType } from '@/pages/form/step-form/data';
 import { AxiosService } from '@/utils/axios';
 import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
 import { EyeOutlined, FilePdfOutlined, SendOutlined, UploadOutlined } from '@ant-design/icons';
-import { PageContainer, ProFormSelect, ProFormText, StepsForm } from '@ant-design/pro-components';
+import { PageContainer, ProFormDatePicker, ProFormSelect, ProFormText, StepsForm } from '@ant-design/pro-components';
 import {
   Alert,
   Button,
@@ -48,7 +48,7 @@ interface DetailData {
   instansi?: string;
   alamat_instansi?: string;
   judul?: string;
-  dosen_pembimbing?: string;
+  nama_dosen_pembimbing?: string;
   nip_dosen_pembimbing?: string;
   dosen_koordinator?: string;
   nama_dosen_koordinator?: string;
@@ -152,9 +152,10 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         alamat_instansi: parsedInfo.alamat_instansi || '',
 
         // Data Lanjutan
+        tanggal: parsedInfo.tanggal || new Date(),
         judul: parsedInfo.judul || '',
-        'Dosen Pembimbing': parsedInfo.dosen_pembimbing || '',
-        'NIP Dosen Pembimbing': parsedInfo.nip_dosen_pembimbing || '',
+        nama_dosen_pembimbing: parsedInfo.nama_dosen_pembimbing || '',
+        nip_dosen_pembimbing: parsedInfo.nip_dosen_pembimbing || '',
         dosen_koordinator: parsedInfo.dosen_koordinator || '',
         nama_dosen_koordinator: parsedInfo.nama_dosen_koordinator || '',
         nip_dosen_koordinator: parsedInfo.nip_dosen_koordinator || '',
@@ -1147,6 +1148,32 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                   placeholder=""
                 />
               </Col>
+              <Col
+                xl={{
+                  span: 6,
+                  offset: 2,
+                }}
+                lg={{
+                  span: 8,
+                }}
+                md={{
+                  span: 12,
+                }}
+                sm={24}
+              >
+                <ProFormDatePicker
+                  label={fieldLabels.tanggal}
+                  tooltip="Tuliskan tanggal hari kerja (dinas). Jangan hari libur."
+                  name="tanggal"
+                  rules={[
+                    {
+                      required: true,
+                      message: 'Mohon diisi',
+                    },
+                  ]}
+                  placeholder="Pilih tanggal"
+                />
+              </Col>
             </Row>
           </Card>
           <Card title="Upload Berkas" className={styles.card} bordered={false}>
@@ -1195,7 +1222,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           style={{ width: '100%', maxWidth: '1000px', margin: '0 auto' }}
           onFinish={async (value) => {
             if (signedLampiran === '') {
-              message.error("Mohon masukkan dokumen yang telah ditanda  ani")
+              message.error("Mohon masukkan dokumen yang telah ditandangani")
             } else {
               try {
                 const axios = new AxiosService();
@@ -1217,8 +1244,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           }}
         >
           <Alert
-            message="Important Instructions"
-            description="Please review your information below, then download, print, and sign your PKL application form before uploading."
+            message="Intruksi Penting"
+            description="Silakan tinjau informasi Anda di bawah ini, lalu unduh, cetak, dan tandatangani formulir aplikasi surat pengantar Anda sebelum mengunggahnya."
             type="info"
             showIcon
             className="mb-6"
@@ -1228,12 +1255,12 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             <Row gutter={16}>
               <Col>
                 <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-                  Preview Data
+                  Lihat Data
                 </Button>
               </Col>
               <Col>
                 <Button type="primary" icon={<EyeOutlined />} onClick={showModalPDF}>
-                  Preview AK.15
+                  Lihat AK.15
                 </Button>
               </Col>
             </Row>
@@ -1346,18 +1373,18 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                       Download Form
                     </PDFDownloadLink>
                   </Button>
-                  <span className="text-gray-500">Step 1: Download the form</span>
-                  <span className="text-gray-500">Step 2: Print and sign</span>
-                  <span className="text-gray-500">Step 3: Upload here</span>
+                  <span className="text-gray-500">Langkah 1: Unduh formulir</span>
+                  <span className="text-gray-500">Langkah 2: Cetak dan tanda tangani</span>
+                  <span className="text-gray-500">Langkah 3: Unggah di sini</span>
                 </Space>
               </Col>
             </Row>
           </Card>
 
-          <Card title="Upload Signed Document">
+          <Card title="Unggah Dokumen yang Ditandatangani">
             <Alert
-              message="Document Requirements"
-              description="Please ensure all required signatures are complete before uploading. Only PDF files are accepted."
+              message="Persyaratan Dokumen"
+              description="Pastikan semua tanda tangan yang diperlukan telah lengkap sebelum mengunggah. Hanya file PDF yang diterima."
               type="warning"
               showIcon
               className="mb-4"
@@ -1365,13 +1392,13 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
             <Form layout="vertical">
               <Form.Item
-                label="Upload Signed Document"
+                label="Unggah Dokumen yang Ditandatangani"
                 required
-                tooltip="Upload the signed PKL application form in PDF format"
+                tooltip="Unggah formulir aplikasi PKL yang telah ditandatangani dalam format PDF"
               >
                 <Upload {...documentTandaTanganProps}>
                   <Button icon={<UploadOutlined />} size="large">
-                    Select Signed Document
+                    Pilih Dokumen yang Ditandatangani
                   </Button>
                 </Upload>
               </Form.Item>
@@ -1379,48 +1406,48 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               <Divider />
             </Form>
           </Card>
-        </StepsForm.StepForm>
-        <StepsForm.StepForm
-          title=
-          "Sedang diproses Fakultas"
+          </StepsForm.StepForm>
+          <StepsForm.StepForm
+            title=
+            "Sedang diproses Fakultas"
 
-          style={{
-            width: '100%',
-            maxWidth: '1000px',
-            margin: '0 auto',
-            padding: '24px'
-          }}
-          onFinish={async (values) => {
-            // Handle form submission here
-            console.log('Form values:', values);
-          }}
-        >
+            style={{
+              width: '100%',
+              maxWidth: '1000px',
+              margin: '0 auto',
+              padding: '24px'
+            }}
+            onFinish={async (values) => {
+              // Handle form submission here
+              console.log('Form values:', values);
+            }}
+          >
 
-          <Card>
+            <Card>
 
-            <div style={{ minHeight: '200px' }}>
-              <Space
-                direction="vertical"
-                style={{
-                  width: '100%',
-                  marginBottom: '24px'
-                }}
+              <div style={{ minHeight: '200px' }}>
+                <Space
+                  direction="vertical"
+                  style={{
+                    width: '100%',
+                    marginBottom: '24px'
+                  }}
+                >
+                  Pengajuan Surat anda sedang di proses fakultas
+                </Space>
+              </div>
+
+              <Button
+                type="default"
+                icon={<EyeOutlined />}
+                size="large"
+                onClick={handleDetailPage}
               >
-                Pengajuan Surat anda sedang di proses fakultas
-              </Space>
-            </div>
+                Lihat Progress
+              </Button>
+            </Card>
 
-            <Button
-              type="default"
-              icon={<EyeOutlined />}
-              size="large"
-              onClick={handleDetailPage}
-            >
-              Lihat Progress
-            </Button>
-          </Card>
-
-        </StepsForm.StepForm>
+          </StepsForm.StepForm>
       </StepsForm >
     </PageContainer >
   );

@@ -1,6 +1,6 @@
 import { AxiosService } from '@/utils/axios';
 import { SuratMasuk } from '@/utils/data';
-import { CalendarOutlined, CloseCircleOutlined, EyeOutlined, RollbackOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
+import { CalendarOutlined, CloseCircleOutlined, ExclamationCircleOutlined, EyeOutlined, RollbackOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
 import { useAccess } from '@umijs/max';
 import {
   Button,
@@ -16,21 +16,21 @@ import {
   Select,
   Space,
   Tag,
-  Timeline,
   Typography,
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from '@umijs/max';
-import SendComment from '@/pages/components/SendComment';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import { getStatusTag } from '@/pages/components/StatusTag';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 
-const { Title, Paragraph } = Typography;
+const { Title } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
 const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
   const [form] = Form.useForm();
-  const [currentStep, setCurrentStep] = useState(1);
   const access = useAccess();
   const [data, setData] = useState<SuratMasuk | null>(null);
   const [detailData, setDetailData] = useState<any>(null);
@@ -41,52 +41,37 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
 
   const { id } = useParams();
 
-  // Sample data - replace with your actual data
-  const suratDetail = {
-    nomor: 'SM/2025/001',
-    tanggal: '2025-01-13',
-    perihal: 'Undangan Rapat Koordinasi',
-    pengirim: 'Direktur Utama',
-    status: 'Dalam Proses',
-    prioritas: 'Tinggi',
-    lampiran: 2,
-  };
-
-  // const comments = [
-  //   {
-  //     user: 'Ahmad',
-  //     content: 'Mohon ditindaklanjuti secepatnya',
-  //     timestamp: '2025-01-13 09:00'
-  //   },
-  //   {
-  //     user: 'Budi',
-  //     content: 'Sedang dalam proses review',
-  //     timestamp: '2025-01-13 10:30'
-  //   }
-  // ];
-
   const handleForward = async (values: any) => {
-    let role = 0;
+    Modal.confirm({
+      title: 'Konfirmasi Ulang',
+      icon: <ExclamationCircleOutlined />,
+      content: 'Apakah Anda yakin ingin melanjutkan ke petugas selanjutnya.',
+      okText: 'Ya Teruskan',
+      cancelText: 'Tidak',
+      onOk: async () => {
+        let role = 0;
 
-    // masih bisa berubah
-    if (access.isPetugasTu) {
-      role = 4;
-    } else if (access.isKtu) {
-      role = 8;
-    }
+        // masih bisa berubah
+        if (access.isPetugasTu) {
+          role = 4;
+        } else if (access.isKtu) {
+          role = 8;
+        }
 
-    const axios = new AxiosService();
-    const result = await axios.patch<any>(`/v1/pengajuan/${id}/changeStatus`, {
-      status: 'DISETUJUI',
-      role: role,
-      roleTujuan: parseInt(values.tujuan),
+        const axios = new AxiosService();
+        const result = await axios.patch<any>(`/v1/pengajuan/${id}/changeStatus`, {
+          status: 'DISETUJUI',
+          role: role,
+          roleTujuan: parseInt(values.tujuan),
+        });
+
+        if (result) {
+          message.success('Surat berhasil diserahkan');
+        } else {
+          message.success('Surat gagal diserahkan');
+        }
+      },
     });
-
-    if (result) {
-      message.success('Surat berhasil diserahkan');
-    } else {
-      message.success('Surat gagal diserahkan');
-    }
   };
 
   const handleReject = async () => {
@@ -164,7 +149,8 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
     { id: '5', title: 'Dekan' },
     { id: '6', title: 'Wakil Dekan Akademik' },
     { id: '8', title: 'Manajer Tata Usaha' },
-    { id: '2', title: 'Supervisor Akademik' }
+    { id: '2', title: 'Supervisor Akademik' },
+    { id: '1', title: 'Mahasiswa' }
   ];
 
   return (
@@ -173,36 +159,16 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
       <Title level={3}>Detail Surat Masuk</Title>
       <Divider />
 
-      {/* Status and Progress */}
-      {/* <Card className="mb-6">
-        <Steps
-          current={currentStep}
-          items={[
-            {
-              title: 'Diterima',
-              icon: <FileDoneOutlined />
-            },
-            {
-              title: 'Diproses',
-              icon: <CommentOutlined />
-            },
-            {
-              title: 'Diteruskan',
-              icon: <SendOutlined />
-            }
-          ]}
-        />
-      </Card> */}
 
       {/* Detail Informasi Surat */}
       {data && <Card title="Informasi Detail Surat" className="mb-6">
         <Descriptions bordered column={2}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
-          <Descriptions.Item label="Tanggal">{data.tanggal_pengajuan}</Descriptions.Item>
-          <Descriptions.Item label="Perihal">{data.tipe_suratId}</Descriptions.Item>
+          <Descriptions.Item label="Tanggal">{formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
+          <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>
           <Descriptions.Item label="Pengirim">{data.nim_mahasiswa}</Descriptions.Item>
           <Descriptions.Item label="Status" span={2}>
-            <Tag color="processing">{data.status}</Tag>
+            {getStatusTag(data.status)}
           </Descriptions.Item>
           <Descriptions.Item label="Lampiran" span={2}>
             {data?.lampirans?.map((lampiran) => {
@@ -231,76 +197,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           width={1000}
           footer={null}
         >
-          {detailData && (
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Card title="Data Akademik">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                  <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                  <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                  <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                  <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                  <Descriptions.Item label="Departemen">{detailData.Departemen}</Descriptions.Item>
-                  <Descriptions.Item label="Program Studi">{detailData.Prodi}</Descriptions.Item>
-                  <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Keperluan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                  <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                  <Descriptions.Item label="Pengantar Untuk">
-                    {detailData.pengatar_untuk}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Tujuan Surat">
-                    {detailData.tujuan_surat}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                  <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
-                  <Descriptions.Item label="Alamat Instansi">
-                    {detailData.alamat_instansi}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Data Lanjutan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                  <Descriptions.Item label="Dosen Pembimbing">
-                    {detailData['Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Pembimbing">
-                    {detailData['NIP Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dosen Koordinator">
-                    {detailData.dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Dosen Koordinator">
-                    {detailData.nama_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Koordinator">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Kaprodi">
-                    {detailData.nama_kaprodi}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Kaprodi">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Status Berkas">
-                <Space>
-                  <Tag color="blue">
-                    Proposal: {detailData.proposal ? 'Terunggah' : 'Belum Diunggah'}
-                  </Tag>
-                  <Tag color="blue">KTM: {detailData.ktm ? 'Terunggah' : 'Belum Diunggah'}</Tag>
-                </Space>
-              </Card>
-            </Space>
-          )}
+          {detailData && <AK15DetailDescriptions detailData={detailData} />}
         </Modal>
       </Card>
 
@@ -328,6 +225,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
               placeholder="Pilih tujuan"
               showSearch
               optionFilterProp="children"
+
             >
               {recipientOptions.map(option => (
                 <Option key={option.id} value={option.id}>
@@ -341,12 +239,15 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
             name="catatan"
             label="Catatan"
             rules={[{ required: true, message: 'Masukkan catatan' }]}
+            hasFeedback
+            validateFirst
           >
             <TextArea
               rows={4}
               placeholder="Masukkan catatan atau instruksi tambahan"
               showCount
               maxLength={500}
+              autoFocus
             />
           </Form.Item>
 
@@ -378,6 +279,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           </Form.Item>
         </Form>
       </Card>
+
 
       <Modal
         title="Konfirmasi Penolakan"

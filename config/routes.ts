@@ -1,4 +1,5 @@
-﻿import component from "@/locales/bn-BD/component";
+﻿import access from "@/access";
+import component from "@/locales/bn-BD/component";
 
 // config/routes.ts
 export default [
@@ -26,12 +27,6 @@ export default [
     component: './dashboard/persuratan',
   },
   {
-    path: '/dashboard/progress-pengajuan-surat',
-    name: 'Monitoring Progres Pengajuan Surat',
-    icon: 'DashboardOutlined',
-    component: './dashboard/progress',
-  },
-  {
     path: '/persuratan',
     name: 'Persuratan',
     icon: 'FormOutlined',
@@ -41,6 +36,7 @@ export default [
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
         name: 'Pengajuan PKL, Survey, Penelitian',
         icon: 'TeamOutlined',
+        toolbar: 'Pengajuan PKL, Survey, Penelitian',
         component: './persuratan/akademik/pkl',
       },
       {
