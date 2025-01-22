@@ -303,6 +303,22 @@ const SuratKeluarCreate: React.FC = () => {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
+                name="no_surat"
+                label="Nomor Surat"
+                rules={[{ required: true, message: 'Isikan nomor surat' }]}
+              >
+                <Input placeholder="Masukkan nomor surat" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="lampiran" label="Lampiran">
+                <Input placeholder="Masukkan jumlah lampiran" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
                 name="tanggal_surat"
                 label="Tanggal Surat"
                 rules={[{ required: true, message: 'Pilih tanggal surat' }]}
