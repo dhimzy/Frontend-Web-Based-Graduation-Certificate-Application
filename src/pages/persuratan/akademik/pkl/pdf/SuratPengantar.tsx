@@ -1,7 +1,6 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image, } from '@react-pdf/renderer';
 import logo from '@/images/logo_undip.png'
-import parse from 'html-react-parser';
 
 
 
@@ -81,10 +80,10 @@ const styles = StyleSheet.create({
     textDecoration: 'underline',
   },
   label: {
-    width: 115,
+    width: 60,
   },
   colon: {
-    width: 10,
+    width: 5,
   },
   value: {
     flex: 1,
@@ -192,9 +191,9 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
           <Text style={styles.headerTextSmall}>Pos-el: fsm@undip.ac.id</Text>
         </View>
       </View>
-      <View style={styles.dateContainer}>
-        <Text>{(new Date(formData?.tanggal_surat)).toDateString()}</Text>
-      </View>
+      <Text style={{textAlign: 'right'}}>
+        {(new Date(formData?.tanggal_surat)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+      </Text>
 
       <View style={{ marginBottom: 24 }}>
         <View style={styles.headerInfo}>
@@ -222,7 +221,6 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
       </View>
 
       <View style={styles.signature}>
-        <Text>Semarang,</Text>
         <Text>a.n. Dekan,</Text>
         <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
         {isApproved ? (
@@ -239,7 +237,7 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
 
       <View style={styles.footer}>
         <Text>Tembusan:</Text>
-        <Text>{formData?.tembusan}</Text>
+        <Text>{formData?.tembusan?.join('\n')}</Text>
       </View>
     </Page>
   </Document >

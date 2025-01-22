@@ -20,12 +20,23 @@ import {
   Typography,
 } from 'antd';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
-import { values } from 'lodash';
+import { EditorContent, useEditor } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit'
+import Underline from '@tiptap/extension-underline';
+import TextAlign from '@tiptap/extension-text-align';
+import {
+  Bold,
+  Italic,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Underline as UnderlineIcon
+} from 'lucide-react';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -51,6 +62,65 @@ const SuratKeluarCreate: React.FC = () => {
   const [isModalPDFloadVisible, setIsModalPDFVisible2] = useState(false);
   const [previewFormData, setPreviewFormData] = useState<any>(null);
 
+  const MenuBar: React.FC<{ editor: any }> = ({ editor }) => {
+    if (!editor) {
+      return null;
+    }
+
+    return (
+      <div className="border-b border-gray-200 p-2 mb-2 flex gap-2">
+        <Button
+          type="text"
+          size="small"
+          icon={<Bold className={editor.isActive('bold') ? 'text-blue-500' : ''} size={18} />}
+          onClick={() => editor.chain().focus().toggleBold().run()}
+        />
+        <Button
+          type="text"
+          size="small"
+          icon={<Italic className={editor.isActive('italic') ? 'text-blue-500' : ''} size={18} />}
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+        />
+        <Button
+          type="text"
+          size="small"
+          icon={<UnderlineIcon className={editor.isActive('underline') ? 'text-blue-500' : ''} size={18} />}
+          onClick={() => editor.chain().focus().toggleUnderline().run()}
+        />
+        <Divider type="vertical" />
+        <Button
+          type="text"
+          size="small"
+          icon={<AlignLeft className={editor.isActive({ textAlign: 'left' }) ? 'text-blue-500' : ''} size={18} />}
+          onClick={() => editor.chain().focus().setTextAlign('left').run()}
+        />
+        <Button
+          type="text"
+          size="small"
+          icon={<AlignCenter className={editor.isActive({ textAlign: 'center' }) ? 'text-blue-500' : ''} size={18} />}
+          onClick={() => editor.chain().focus().setTextAlign('center').run()}
+        />
+        <Button
+          type="text"
+          size="small"
+          icon={<AlignRight className={editor.isActive({ textAlign: 'right' }) ? 'text-blue-500' : ''} size={18} />}
+          onClick={() => editor.chain().focus().setTextAlign('right').run()}
+        />
+      </div>
+    );
+  };
+
+  const editor = useEditor({
+    extensions: [StarterKit],
+    editorProps: {
+      attributes: {
+        class: 'prose max-w-full p-4 border rounded-md min-h-[200px] focus:outline-none',
+      },
+    },
+    onUpdate: ({ editor }) => {
+      form.setFieldValue('isi_surat', editor.getHTML());
+    },
+  });
 
 
   const handleCancelPDF = () => {
@@ -95,6 +165,8 @@ const SuratKeluarCreate: React.FC = () => {
     fetchSigners();
   }, []);
 
+
+
   const handleSubmit = async (values: any) => {
     try {
       setLoading(true);
@@ -122,15 +194,31 @@ const SuratKeluarCreate: React.FC = () => {
     return `<p>Sehubungan dengan kegiatan ${nama} mahasiswa Program Studi ${jenjang} ${prodi} Departemen ${departemen} Fakultas Sains dan Matematika Universitas Diponegoro tersebut di bawah ini:</p>
   <br/>
   <p>
-  Nama: ${nama}<br/>
-  NIM: ${nim}<br/>
-  Judul: ${judul}
+  Nama&nbsp;&nbsp;:&nbsp;&nbsp; ${nama}<br/>
+  NIM&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp; ${nim}<br/>
+  Judul&nbsp;&nbsp&nbsp;:&nbsp;&nbsp; ${judul}
   </p>
   <br>
   <p>dengan ini mohon diizinkan bagi mahasiswa tersebut untuk melaksanakan ${pengatar_untuk} di Instansi Saudara. Segala persyaratan dan konsekuensi yang ada menjadi tanggung jawab mahasiswa yang bersangkutan.</p>
   <br>
   <p>Atas perhatian Saudara kami ucapkan terimakasih.</p>`;
   }
+
+  useEffect(() => {
+    if (editor && detailData) {
+      const defaultContent = isiSuratDefault(
+        detailData.pengatar_untuk,
+        detailData.jenjang,
+        detailData.Prodi,
+        detailData.Departemen,
+        detailData.nama,
+        detailData.nim,
+        detailData.judul
+      );
+      editor.commands.setContent(defaultContent);
+      form.setFieldValue('isi_surat', defaultContent);
+    }
+  }, [editor, detailData]);
 
   const tagRender = (props: any) => {
     const { label, closable, onClose } = props;
@@ -157,16 +245,7 @@ const SuratKeluarCreate: React.FC = () => {
 
   const modules = {
     toolbar: [
-      [{ 'font': [] }, { 'size': [] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'color': [] }, { 'background': [] }],
-      [{ 'script': 'sub' }, { 'script': 'super' }],
-      ['blockquote', 'code-block'],
-      [{ 'header': '1' }, { 'header': '2' }, { 'list': 'ordered' }, { 'list': 'bullet' }],
-      [{ 'indent': '-1' }, { 'indent': '+1' }, { 'align': [] }],
-      [{ 'direction': 'rtl' }],
-      ['link', 'image', 'video'],
-      ['clean'],
+      ['bold'],
     ],
   };
 
@@ -294,7 +373,7 @@ const SuratKeluarCreate: React.FC = () => {
         <Form form={form} layout="vertical" onFinish={handleSubmit}
           initialValues={{
             hal: "Permohonan Izin " + detailData.pengatar_untuk,
-            tujuan_surat: `<strong>Yth.${detailData.tujuan_surat}<br/>${detailData.jabatan}<br/>${detailData.instansi}<br/>${detailData.alamat_instansi}</strong>`,
+            tujuan_surat: `Yth. ${detailData.tujuan_surat}<br/>${detailData.jabatan}<br/>${detailData.instansi}<br/>${detailData.alamat_instansi}`,
             lampiran: `-`,
             tanggal_surat: detailData ? moment(new Date()) : null,
             isi_surat: isiSuratDefault(detailData.pengatar_untuk, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
@@ -352,16 +431,23 @@ const SuratKeluarCreate: React.FC = () => {
             rules={[{ required: true, message: 'Masukkan minimal satu tujuan' }]}
           >
             <ReactQuill modules={modules}
-              formats={formats} theme="snow" style={{ height: '200px', marginBottom: '50px' }} />
+              formats={formats} theme="snow" style={{ height: '150px', marginBottom: '50px' }} />
           </Form.Item>
 
           <Form.Item
             name="isi_surat"
             label="Isi Surat"
-            rules={[{ required: true, message: 'Masukkan isi surat' }]}
+            rules={[
+              {
+                required: true,
+                message: 'Masukkan isi surat'
+              }
+            ]}
           >
-            <ReactQuill modules={modules}
-              formats={formats} theme="snow" style={{ height: '200px', marginBottom: '50px' }} />
+           <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '5px' }}>
+              <MenuBar editor={editor} />
+              <EditorContent editor={editor} />
+            </div>
           </Form.Item>
 
           <Form.Item name="tembusan" label="Tembusan">
