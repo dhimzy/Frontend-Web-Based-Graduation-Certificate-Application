@@ -104,16 +104,6 @@ const DetailSuratKeluarUPA: React.FC = () => {
         <Col>
           <Title level={3}>Pemberian Nomor Surat Keluar</Title>
         </Col>
-        <Col>
-          <Space>
-            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
-              Riwayat
-            </Button>
-            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
-              Cetak
-            </Button>
-          </Space>
-        </Col>
       </Row>
       <Divider />
 

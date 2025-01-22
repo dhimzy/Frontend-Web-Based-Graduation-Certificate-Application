@@ -37,6 +37,7 @@ import {
   AlignRight,
   Underline as UnderlineIcon
 } from 'lucide-react';
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -274,7 +275,7 @@ const SuratKeluarCreate: React.FC = () => {
           <Descriptions.Item label="Mahasiswa">
             {suratMasukDetail?.nim_mahasiswa} ({suratMasukDetail?.nim_mahasiswa})
           </Descriptions.Item>
-          <Descriptions.Item span={2} label="Perihal">{suratMasukDetail?.tipe_suratId}</Descriptions.Item>
+          <Descriptions.Item span={2} label="Perihal">{suratMasukDetail?.tipe_surat.nama_surat}</Descriptions.Item>
           <Descriptions.Item span={2} label="Catatan Disposisi">
             {dispositionDetail?.keterangan}
           </Descriptions.Item>
@@ -304,67 +305,7 @@ const SuratKeluarCreate: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && (
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Card title="Data Akademik">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                  <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                  <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                  <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                  <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                  <Descriptions.Item label="Departemen">{detailData.Departemen}</Descriptions.Item>
-                  <Descriptions.Item label="Program Studi">{detailData.Prodi}</Descriptions.Item>
-                  <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Keperluan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                  <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                  <Descriptions.Item label="Pengantar Untuk">
-                    {detailData.pengatar_untuk}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Tujuan Surat">
-                    {detailData.tujuan_surat}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                  <Descriptions.Item label="Nama Instansi">{detailData.instansi}</Descriptions.Item>
-                  <Descriptions.Item label="Alamat Instansi">
-                    {detailData.alamat_instansi}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              <Card title="Data Lanjutan">
-                <Descriptions column={2}>
-                  <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                  <Descriptions.Item label="Dosen Pembimbing">
-                    {detailData['Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Pembimbing">
-                    {detailData['NIP Dosen Pembimbing']}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dosen Koordinator">
-                    {detailData.dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Dosen Koordinator">
-                    {detailData.nama_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Dosen Koordinator">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Nama Kaprodi">
-                    {detailData.nama_kaprodi}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="NIP Kaprodi">
-                    {detailData.nip_dosen_koordinator}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-            </Space>
-          )}
+          {detailData && <AK15DetailDescriptions detailData={detailData} /> }
         </Modal>
       </Card>
 
@@ -379,22 +320,6 @@ const SuratKeluarCreate: React.FC = () => {
             isi_surat: isiSuratDefault(detailData.pengatar_untuk, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
           }}
         >
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="no_surat"
-                label="Nomor Surat"
-                rules={[{ required: true, message: 'Isikan nomor surat' }]}
-              >
-                <Input placeholder="Masukkan nomor surat" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="lampiran" label="Lampiran">
-                <Input placeholder="Masukkan jumlah lampiran" />
-              </Form.Item>
-            </Col>
-          </Row>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
@@ -450,7 +375,7 @@ const SuratKeluarCreate: React.FC = () => {
             </div>
           </Form.Item>
 
-          <Form.Item name="tembusan" label="Tembusan">
+          <Form.Item name="tembusan" label="Tembusan" initialValue={[`Ketua Departemen ${detailData.Prodi} FSM Undip`]}>
             <Select
               mode="tags"
               placeholder="Masukkan tembusan surat"

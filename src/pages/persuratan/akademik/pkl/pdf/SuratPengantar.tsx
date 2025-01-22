@@ -65,16 +65,19 @@ const styles = StyleSheet.create({
   },
   signature: {
     marginTop: 40,
-    marginLeft: '297.7pt',
+    marginLeft: '270.7pt',
+    position: 'relative'
   },
   signatureImage: {
     width: 150,
     height: 80,
-    marginVertical: 10
+    marginVertical: 10,
+    position: 'absolute',
   },
   footer: {
     marginTop: 20,
     marginLeft: '49.5pt',
+
   },
   underline: {
     textDecoration: 'underline',
@@ -87,6 +90,14 @@ const styles = StyleSheet.create({
   },
   value: {
     flex: 1,
+  },
+  hoverText: {
+    top: 0,
+    left: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    color: 'white',
+    padding: 5,
+    borderRadius: 5,
   },
 
 });
@@ -224,13 +235,17 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
         <Text>a.n. Dekan,</Text>
         <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
         {isApproved ? (
+          <>
+          <Text>{'\n\n'}</Text>
           <Image
             source={require('./signature-wd1.png')}
             style={styles.signatureImage}
           />
+          </>
         ) : (
           <Text>{'\n\n'}</Text>
         )}
+        <Text>{'\n\n'}</Text>
         <Text style={styles.underline}>Dr. Ngadiwiyana, S.Si., M.Si.</Text>
         <Text>NIP. 196906201999031002</Text>
       </View>

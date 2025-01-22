@@ -30,6 +30,8 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { getStatusTag } from '@/pages/components/StatusTag';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -75,59 +77,48 @@ const DetailSuratKeluarDekan: React.FC = () => {
   }, []);
 
   const handleAction = async (action: 'DISETUJUI' | 'DITOLAK', values?: any) => {
-    try {
-      setLoading(true);
-      // catatan belum dikirm
-      // change status surat keluar aja
-      let role = 0;
+    Modal.confirm({
+      title: `Apakah anda yakin ingin ${action === 'DISETUJUI' ? 'menyetujui' : 'menolak'} surat keluar ini?`,
+      content: 'Tindakan ini tidak dapat dibatalkan',
+      okText: 'Ya',
+      cancelText: 'Tidak',
+      onOk: async () => {
+        try {
+          setLoading(true);
+          let role = 0;
 
-      // masih bisa berubah
-      if (access.isDekan) {
-        role = 5;
-      } else if (access.isPetugasAka) {
-        role = 9;
-      } else if (access.isSpvAka) {
-        role = 2;
-      } else if (access.isWd1) {
-        role = 6;
-      } else if (access.isPetugasTu) {
-        role = 4;
-      } else if (access.isKtu) {
-        role = 8;
+          if (access.isDekan) {
+            role = 5;
+          } else if (access.isPetugasAka) {
+            role = 9;
+          } else if (access.isSpvAka) {
+            role = 2;
+          } else if (access.isWd1) {
+            role = 6;
+          } else if (access.isPetugasTu) {
+            role = 4;
+          } else if (access.isKtu) {
+            role = 8;
+          }
+
+          const axios = new AxiosService();
+          await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
+            status: action,
+            role: role,
+            roleTujuan: 10, //upa
+            keterangan: values.keterangan
+          });
+
+          message.success(
+            `Surat keluar berhasil ${action === 'DISETUJUI' ? 'diterbitkan' : 'ditolak'}`,
+          );
+        } catch (error) {
+          message.error(`Gagal ${action === 'DITOLAK' ? 'menerbitkan' : 'menolak'} surat keluar`);
+        } finally {
+          setLoading(false);
+        }
       }
-
-      const axios = new AxiosService();
-      await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
-        status: action,
-        role: role,
-        roleTujuan: 10, //upa
-        keterangan: values.keterangan
-      });
-
-      message.success(
-        `Surat keluar berhasil ${action === 'DISETUJUI' ? 'diterbitkan' : 'ditolak'}`,
-      );
-      // history.push('/surat-keluar/dekan');
-    } catch (error) {
-      message.error(`Gagal ${action === 'DITOLAK' ? 'menerbitkan' : 'menolak'} surat keluar`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'draft':
-        return <Badge status="default" text="Draft" />;
-      case 'pending':
-        return <Badge status="processing" text="Menunggu Persetujuan" />;
-      case 'published':
-        return <Badge status="success" text="Diterbitkan" />;
-      case 'rejected':
-        return <Badge status="error" text="Ditolak" />;
-      default:
-        return <Badge status="default" text={status} />;
-    }
+    });
   };
 
   const showModal = () => {
@@ -144,16 +135,6 @@ const DetailSuratKeluarDekan: React.FC = () => {
         <Col>
           <Title level={3}>Detail Surat Keluar</Title>
         </Col>
-        <Col>
-          <Space>
-            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
-              Riwayat
-            </Button>
-            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
-              Cetak
-            </Button>
-          </Space>
-        </Col>
       </Row>
       <Divider />
 
@@ -161,12 +142,12 @@ const DetailSuratKeluarDekan: React.FC = () => {
         <Descriptions
           column={1}
           bordered
-          title={<Space>Status Surat {getStatusBadge(suratKeluar?.status || '')}</Space>}
+          title={<Space>Status Surat {getStatusTag(suratKeluar?.status || '')}</Space>}
         >
           <Descriptions.Item label="Nomor Surat">
             {suratKeluar?.nomor_surat}
           </Descriptions.Item>
-          <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
+          <Descriptions.Item label="Tanggal Surat">{ formatTanggal(suratKeluar?.tanggal_surat)}</Descriptions.Item>
           <Descriptions.Item label="Perihal">
             {suratKeluar?.hal}
           </Descriptions.Item>
@@ -212,13 +193,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
               <Button
                 danger
                 icon={<CloseCircleOutlined />}
-                onClick={() => {
-                  Modal.confirm({
-                    title: 'Konfirmasi Penolakan',
-                    content: 'Apakah Anda yakin ingin menolak surat ini?',
-                    onOk: () => handleAction('DITOLAK', form.getFieldsValue()),
-                  });
-                }}
+                onClick={ () => handleAction('DITOLAK', form.getFieldsValue()) }
                 loading={loading}
               >
                 Tolak

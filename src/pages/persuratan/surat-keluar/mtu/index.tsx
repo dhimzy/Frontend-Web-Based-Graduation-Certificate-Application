@@ -1,7 +1,7 @@
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import { AxiosService } from '@/utils/axios';
 import { SignerOption, SuratKeluar } from '@/utils/data';
-import { CheckOutlined, CloseOutlined, EyeOutlined } from '@ant-design/icons';
+import { CheckOutlined, CloseOutlined, ExclamationCircleOutlined, EyeOutlined } from '@ant-design/icons';
 import { PDFViewer } from '@react-pdf/renderer';
 import { useAccess } from '@umijs/max';
 import {
@@ -22,6 +22,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
+import { getStatusTag } from '@/pages/components/StatusTag';
 
 const { Title } = Typography;
 
@@ -34,6 +35,7 @@ const SuratKeluarVerification: React.FC = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewPdf, setPreviewPDF] = useState(false);
   const [roles, setRoles] = useState<SignerOption[]>([]);
+  const [valueToSend, setValueToSend] = useState();
 
   const fetchSuratKeluar = async () => {
     try {
@@ -51,7 +53,7 @@ const SuratKeluarVerification: React.FC = () => {
   const fetchRoles = async () => {
     try {
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7, 8] });
+      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7, 8, 2, 9] });
       setRoles(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil daftar peran');
@@ -63,46 +65,77 @@ const SuratKeluarVerification: React.FC = () => {
     fetchRoles();
   }, []);
 
-  const handleVerify = async (status: 'DISETUJUI' | 'DITOLAK', values?: any) => {
-    // catatan belum dikirm
-    // change status surat keluar aja
-    let role = 0;
 
-    // masih bisa berubah
-    if (access.isDekan) {
-      role = 5;
-    } else if (access.isPetugasAka) {
-      role = 9;
-    } else if (access.isSpvAka) {
-      role = 2;
-    } else if (access.isWd1) {
-      role = 6;
-    } else if (access.isPetugasTu) {
-      role = 4;
-    } else if (access.isKtu) {
-      role = 8;
-    }
-
+  const handleVerify = async (status: 'DISETUJUI' | 'DITOLAK') => {
     try {
-      setLoading(true);
+      // Validate form fields first
+      const values = await form.validateFields();
 
-      const axios = new AxiosService();
-      console.log(values.forward_to[0])
-      await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
-        status: status,
-        role: role,
-        roleTujuan: values.forward_to[0],
-        keterangan: values.keterangan
+      let role = 0;
+      // masih bisa berubah
+      if (access.isDekan) {
+        role = 5;
+      } else if (access.isPetugasAka) {
+        role = 9;
+      } else if (access.isSpvAka) {
+        role = 2;
+      } else if (access.isWd1) {
+        role = 6;
+      } else if (access.isPetugasTu) {
+        role = 4;
+      } else if (access.isKtu) {
+        role = 8;
+      }
+
+      Modal.confirm({
+        title: status === 'DISETUJUI' ? 'Konfirmasi Persetujuan' : 'Konfirmasi Penolakan',
+        icon: status === 'DISETUJUI' ? <CheckOutlined style={{ color: '#52c41a' }} /> : <CloseOutlined style={{ color: '#ff4d4f' }} />,
+        content: status === 'DISETUJUI'
+          ? 'Apakah Anda yakin ingin menyetujui dan meneruskan ke petugas selanjutnya?'
+          : 'Apakah Anda yakin ingin menolak surat keluar ini?',
+        okText: status === 'DISETUJUI' ? 'Ya, Setujui' : 'Ya, Tolak',
+        okButtonProps: {
+          type: 'primary',
+          danger: status === 'DITOLAK',
+        },
+        cancelText: 'Batal',
+        onOk: async () => {
+          try {
+            setLoading(true);
+            const axios = new AxiosService();
+            await axios.patch(`/v1/pengajuan/surat-keluar/${id}/changeStatus`, {
+              status: status,
+              role: role,
+              roleTujuan: values.forward_to[0],
+              keterangan: values.keterangan,
+            });
+
+            message.success(`Surat keluar berhasil ${status === 'DISETUJUI' ? 'disetujui' : 'ditolak'}`);
+            // Refresh data after successful verification
+            fetchSuratKeluar();
+          } catch (error) {
+            message.error(`Gagal ${status === 'DISETUJUI' ? 'menyetujui' : 'menolak'} surat keluar`);
+            console.error(error);
+          } finally {
+            setLoading(false);
+          }
+        },
+        onCancel() {
+          setLoading(false);
+        },
       });
 
-      message.success(`Surat keluar berhasil ${status === 'DISETUJUI' ? 'disetujui' : 'ditolak'}`);
-      // history.push('/surat-keluar/verification');
     } catch (error) {
-      message.error(`Gagal ${status === 'DISETUJUI' ? 'menyetujui' : 'menolak'} surat keluar`);
-    } finally {
-      setLoading(false);
+      if (error.isValidationError) {
+        // Form validation error
+        message.error('Mohon lengkapi semua field yang diperlukan');
+      } else {
+        // API or other errors
+        message.error(`Gagal memproses surat keluar`);
+        console.error(error);
+      }
     }
-  };
+  }
 
   const handlePreview = () => {
     setPreviewVisible(true);
@@ -111,27 +144,39 @@ const SuratKeluarVerification: React.FC = () => {
   const handlePreviewPDF = () => {
     setPreviewPDF(true);
   };
+  const [isModalVisible, setIsModalVisible] = useState(false);
+
+  const showRejectModal = (value) => {
+    setValueToSend(value); // Store the value to be sent
+    setIsModalVisible(true); // Show the modal
+  };
+
+
 
   return (
     <div className="p-6">
       <Title level={3}>Verifikasi Surat Keluar</Title>
       <Divider />
 
-      <Card title="Detail Surat Keluar" className="mb-6">
-        <Descriptions column={2} bordered>
-          <Descriptions.Item label="Nomor Surat">{suratKeluar?.no_surat}</Descriptions.Item>
-          <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
-          <Descriptions.Item label="Perihal">{suratKeluar?.hal}</Descriptions.Item>
-          <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
-          <Descriptions.Item label="Tujuan Surat" span={2}>
-            <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
-          </Descriptions.Item>
-          <Descriptions.Item label="Tembusan" span={2}>
-            {suratKeluar?.tembusan.join(', ')}
-          </Descriptions.Item>
-          <Descriptions.Item label="Status">{suratKeluar?.status}</Descriptions.Item>
-        </Descriptions>
-      </Card>
+      {
+        suratKeluar &&
+        <Card title="Detail Surat Keluar" className="mb-6">
+          <Descriptions column={2} bordered>
+            <Descriptions.Item label="Nomor Surat">{suratKeluar?.no_surat}</Descriptions.Item>
+            <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
+            <Descriptions.Item label="Perihal">{suratKeluar?.hal}</Descriptions.Item>
+            <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
+            <Descriptions.Item label="Tujuan Surat" span={2}>
+              <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
+            </Descriptions.Item>
+            <Descriptions.Item label="Tembusan" span={2}>
+              {suratKeluar?.tembusan.join(', ')}
+            </Descriptions.Item>
+            <Descriptions.Item label="Status">{getStatusTag(suratKeluar?.status)}</Descriptions.Item>
+          </Descriptions>
+        </Card>
+
+      }
 
       <Card title="Form Verifikasi">
         <Form
@@ -160,25 +205,33 @@ const SuratKeluarVerification: React.FC = () => {
           </Form.Item>
 
           <Form.Item>
-            <Space size="middle">
-              <Button type="primary" icon={<CheckOutlined />} htmlType="submit" loading={loading}>
-                Setujui
-              </Button>
-              <Button
-                danger
-                icon={<CloseOutlined />}
-                onClick={() => handleVerify('DITOLAK')}
-                loading={loading}
-              >
-                Tolak
-              </Button>
-              <Button icon={<EyeOutlined />} onClick={handlePreview}>
-                Preview Data Surat Pengantar
-              </Button>
-              <Button icon={<EyeOutlined />} onClick={handlePreviewPDF}>
-                Preview Surat Pengantar
-              </Button>
-            </Space>
+            <Row justify="space-between" align="middle">
+              <Col>
+                <Space size="middle">
+                  <Button type="primary" icon={<CheckOutlined />} htmlType="submit" onClick={() => handleVerify('DISETUJUI')} loading={loading}>
+                    Setujui
+                  </Button>
+                  <Button
+                    danger
+                    icon={<CloseOutlined />}
+                    onClick={() => handleVerify('DITOLAK')}
+                    loading={loading}
+                  >
+                    Tolak
+                  </Button>
+                </Space>
+              </Col>
+              <Col>
+                <Space size="middle">
+                  <Button icon={<EyeOutlined />} onClick={handlePreview}>
+                    Preview Data Surat Pengantar
+                  </Button>
+                  <Button icon={<EyeOutlined />} onClick={handlePreviewPDF}>
+                    Preview Surat Pengantar
+                  </Button>
+                </Space>
+              </Col>
+            </Row>
           </Form.Item>
         </Form>
       </Card>
@@ -210,7 +263,7 @@ const SuratKeluarVerification: React.FC = () => {
       >
         {suratKeluar && (
           <PDFViewer width="100%" height="1000px">
-            <SuratPengantarAK15 formData={suratKeluar}/>
+            <SuratPengantarAK15 formData={suratKeluar} />
           </PDFViewer>
         )}
       </Modal>

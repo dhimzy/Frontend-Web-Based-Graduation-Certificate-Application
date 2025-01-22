@@ -1,5 +1,8 @@
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SendComment from '@/pages/components/SendComment';
+import { getStatusTag } from '@/pages/components/StatusTag';
 import SuratPengantarAK15 from '@/pages/persuratan/akademik/pkl/pdf/SuratPengantar';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
@@ -105,17 +108,6 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
   const showModal = () => setIsModalVisible(true);
   const handleCancel = () => setIsModalVisible(false);
 
-  const [showAllComments, setShowAllComments] = useState(false);
-  const [showAllProgress, setShowAllProgress] = useState(false);
-
-  const toggleShowAllComments = () => {
-    setShowAllComments(!showAllComments);
-  };
-
-  const toggleShowAllProgress = () => {
-    setShowAllProgress(!showAllProgress);
-  };
-
   return (
     <div className="p-6">
       <Row justify="space-between" align="middle" className="mb-4">
@@ -160,14 +152,14 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
-          title={<Space>Detail Surat Masuk {getStatusBadge(suratMasuk?.status || '')}</Space>}
+          title={<Space>Detail Surat Masuk {getStatusTag(suratMasuk?.status || '')}</Space>}
         >
           <Descriptions.Item label="NIM">{suratMasuk?.mahasiswa.nim}</Descriptions.Item>
           <Descriptions.Item label="Nama">{suratMasuk?.mahasiswa.nim}</Descriptions.Item>
           <Descriptions.Item label="Program Studi">{detailData?.Prodi}</Descriptions.Item>
           <Descriptions.Item label="Nomor Surat">{suratMasuk?.id}</Descriptions.Item>
           <Descriptions.Item label="Tanggal Surat">
-            {suratMasuk?.tanggal_pengajuan}
+            {formatTanggal(suratMasuk?.tanggal_pengajuan)}
           </Descriptions.Item>
           <Descriptions.Item label="Asal Surat">{'Mahasiswa'}</Descriptions.Item>
           <Descriptions.Item label="Perihal" span={3}>
@@ -205,73 +197,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               width={1000}
               footer={null}
             >
-              {detailData && (
-                <Space direction="vertical" style={{ width: '100%' }}>
-                  <Card title="Data Akademik">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                      <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                      <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                      <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                      <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                      <Descriptions.Item label="Departemen">
-                        {detailData.Departemen}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Program Studi">
-                        {detailData.Prodi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-
-                  <Card title="Keperluan">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                      <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                      <Descriptions.Item label="Pengantar Untuk">
-                        {detailData.pengatar_untuk}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Tujuan Surat">
-                        {detailData.tujuan_surat}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                      <Descriptions.Item label="Nama Instansi">
-                        {detailData.instansi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Alamat Instansi">
-                        {detailData.alamat_instansi}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-
-                  <Card title="Data Lanjutan">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                      <Descriptions.Item label="Dosen Pembimbing">
-                        {detailData['Dosen Pembimbing']}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Pembimbing">
-                        {detailData['NIP Dosen Pembimbing']}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Dosen Koordinator">
-                        {detailData.dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Nama Dosen Koordinator">
-                        {detailData.nama_dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Koordinator">
-                        {detailData.nip_dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Nama Kaprodi">
-                        {detailData.nama_kaprodi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Kaprodi">
-                        {detailData.nip_dosen_koordinator}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-                </Space>
-              )}
+              {detailData && <AK15DetailDescriptions detailData={detailData} /> }
             </Modal>
           </Card>
         </Col>
@@ -300,7 +226,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         >
           <Descriptions bordered column={1}>
             <Descriptions.Item label="Status">
-              {getStatusBadge(suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].status)}
+              {getStatusTag(suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].status)}
             </Descriptions.Item>
             <Descriptions.Item label="Nomor Surat">
               {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].nomor_surat || 'Belum diberi nomor'}

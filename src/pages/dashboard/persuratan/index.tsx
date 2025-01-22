@@ -1,6 +1,9 @@
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
 import { PaginationParams } from '@/utils/data';
 import { GridContent } from '@ant-design/pro-components';
+import { render } from '@testing-library/react';
 import { Link } from '@umijs/max';
 import { Card, Col, Row, Table } from 'antd';
 import type { FC } from 'react';
@@ -50,13 +53,19 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     },
     {
       title: 'Perihal',
-      dataIndex: 'tipe_suratId',
+      dataIndex: ['tipe_surat','nama_surat'],
       key: 'perihal',
+    },
+    {
+      title: 'Tanggal Kirim',
+      dataIndex: 'createdAt',
+      render: (tanggal: string)=> formatTanggal(tanggal)
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
+      render: (status: string) => getStatusTag(status)
     },
     {
       title: 'Aksi',
@@ -102,20 +111,6 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
 
   return (
     <GridContent>
-      <Row gutter={16} className="mb-4">
-        <Col span={12}>
-          <Card>
-            <h3>Total Pengajuan</h3>
-            <p>{total}</p>
-          </Card>
-        </Col>
-        <Col span={12}>
-          <Card>
-            <h3>Total Pengajuan</h3>
-            <p>{total}</p>
-          </Card>
-        </Col>
-      </Row>
       <Card>
         <Table
           dataSource={data}

@@ -1,22 +1,11 @@
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { getStatusTag } from '@/pages/components/StatusTag';
 import { SuratData } from '@/services/persuratan/api';
 import { AxiosService } from '@/utils/axios';
 import { PaginationParams } from '@/utils/data';
 import { Link, useAccess, useModel } from '@umijs/max';
 import { Table, Tag } from 'antd';
 import { useEffect, useState } from 'react';
-
-const getStatusTag = (status: string) => {
-  const statusConfig: Record<string, { color: string; text: string }> = {
-    DIAJUKAN: { color: 'blue', text: 'Diajukan' },
-    DIPROSES: { color: 'orange', text: 'Diproses' },
-    SELESAI: { color: 'green', text: 'Selesai' },
-    DITOLAK: { color: 'red', text: 'Ditolak' },
-    REVISI: { color: 'gold', text: 'Revisi' },
-  };
-
-  const config = statusConfig[status] || { color: 'default', text: status };
-  return <Tag color={config.color}>{config.text}</Tag>;
-};
 
 const SuratKeluar = () => {
   const [data, setData] = useState<SuratData[]>([]);
@@ -31,13 +20,14 @@ const SuratKeluar = () => {
 
   const getLink = (id: string) => {
     if (access.canVerifSuratKeluar) {
-      return <Link to={`/surat-keluar/mtu/${id}`}>View</Link>;
+      return <Link to={`/surat-keluar/mtu/${id}`}>Detail</Link>;
     } else if (access.canProcess) {
-      return <Link to={`/surat-keluar/petugas/${id}`}>View</Link>;
+      // return <Link to={`/surat-keluar/petugas/${id}`}>Detail</Link>;
+      return null;
     } else if (access.canDisposisi) {
-      return <Link to={`/surat-keluar/dekan/${id}`}>View</Link>;
+      return <Link to={`/surat-keluar/dekan/${id}`}>Detail</Link>;
     } else if (access.isPetugas) {
-      return <Link to={`/surat-keluar/upa/${id}`}>View</Link>;
+      return <Link to={`/surat-keluar/upa/${id}`}>Detail</Link>;
     } else {
       return null; // or return a default link or message if needed
     }
@@ -61,6 +51,7 @@ const SuratKeluar = () => {
       title: 'Tanggal Dibuat',
       dataIndex: 'createdAt',
       key: 'tanggal_surat',
+      render: (tanggal: string) => formatTanggal(tanggal)
     },
     {
       title: 'Status',
