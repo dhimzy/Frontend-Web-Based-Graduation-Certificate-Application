@@ -11,11 +11,11 @@ const RegisterResult: React.FC<Record<string, unknown>> = () => {
     <div className={styles.actions}>
       <a href="">
         <Button size="large" type="primary">
-          <span>查看邮箱</span>
+          <span>Kembali Ke Menu Utama</span>
         </Button>
       </a>
       <Link to="/">
-        <Button size="large">返回首页</Button>
+        <Button size="large">Kembali Ke Menu Utama</Button>
       </Link>
     </div>
   );

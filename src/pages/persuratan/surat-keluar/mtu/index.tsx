@@ -23,6 +23,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { getStatusTag } from '@/pages/components/StatusTag';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 
 const { Title } = Typography;
 
@@ -36,11 +37,15 @@ const SuratKeluarVerification: React.FC = () => {
   const [previewPdf, setPreviewPDF] = useState(false);
   const [roles, setRoles] = useState<SignerOption[]>([]);
   const [valueToSend, setValueToSend] = useState();
+  const [petugas, setPetugas] = useState()
+
 
   const fetchSuratKeluar = async () => {
     try {
       setLoading(true);
       const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
       const response = await axios.get(`/v1/pengajuan/surat-keluar/${id}`);
       setSuratKeluar(response.data.data);
     } catch (error) {
@@ -163,7 +168,7 @@ const SuratKeluarVerification: React.FC = () => {
         <Card title="Detail Surat Keluar" className="mb-6">
           <Descriptions column={2} bordered>
             <Descriptions.Item label="Nomor Surat">{suratKeluar?.no_surat}</Descriptions.Item>
-            <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
+            <Descriptions.Item label="Tanggal Surat">{formatTanggal(suratKeluar?.tanggal_surat)}</Descriptions.Item>
             <Descriptions.Item label="Perihal">{suratKeluar?.hal}</Descriptions.Item>
             <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
             <Descriptions.Item label="Tujuan Surat" span={2}>
@@ -178,63 +183,65 @@ const SuratKeluarVerification: React.FC = () => {
 
       }
 
-      <Card title="Form Verifikasi">
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={(values) => handleVerify('DISETUJUI', values)}
-        >
-          <Form.Item
-            name="forward_to"
-            label="Teruskan Ke"
-            rules={[{ required: true, message: 'Pilih penerima surat' }]}
+      {!access.isPetugasAka &&
+        <Card title="Form Verifikasi">
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={(values) => handleVerify('DISETUJUI', values)}
           >
-            <Select placeholder="Pilih peran penerima" mode="multiple" optionFilterProp="children">
-              {roles &&
-                roles.map((role) => (
-                  <Select.Option key={role.uuid} value={role.HakAkses[0].roleRef.id}>
-                    {role.name} - {role.Pegawai.jabatan}
-                  </Select.Option>
-                ))
-              }
-            </Select>
-          </Form.Item>
+            <Form.Item
+              name="forward_to"
+              label="Teruskan Ke"
+              rules={[{ required: true, message: 'Pilih penerima surat' }]}
+            >
+              <Select placeholder="Pilih peran penerima" mode="multiple" optionFilterProp="children">
+                {roles &&
+                  roles.map((role) => (
+                    <Select.Option key={role.uuid} value={role.HakAkses[0].roleRef.id}>
+                      {role.name} - {role.Pegawai.jabatan}
+                    </Select.Option>
+                  ))
+                }
+              </Select>
+            </Form.Item>
 
-          <Form.Item name="keterangan" label="Keterangan">
-            <Input placeholder="Tambahkan keterangan (opsional)" />
-          </Form.Item>
+            <Form.Item name="keterangan" label="Keterangan">
+              <Input placeholder="Tambahkan keterangan (opsional)" />
+            </Form.Item>
 
-          <Form.Item>
-            <Row justify="space-between" align="middle">
-              <Col>
-                <Space size="middle">
-                  <Button type="primary" icon={<CheckOutlined />} htmlType="submit" onClick={() => handleVerify('DISETUJUI')} loading={loading}>
-                    Setujui
-                  </Button>
-                  <Button
-                    danger
-                    icon={<CloseOutlined />}
-                    onClick={() => handleVerify('DITOLAK')}
-                    loading={loading}
-                  >
-                    Tolak
-                  </Button>
-                </Space>
-              </Col>
-              <Col>
-                <Space size="middle">
-                  <Button icon={<EyeOutlined />} onClick={handlePreview}>
-                    Preview Data Surat Pengantar
-                  </Button>
-                  <Button icon={<EyeOutlined />} onClick={handlePreviewPDF}>
-                    Preview Surat Pengantar
-                  </Button>
-                </Space>
-              </Col>
-            </Row>
-          </Form.Item>
-        </Form>
-      </Card>
+            <Form.Item>
+              <Row justify="space-between" align="middle">
+                <Col>
+                  <Space size="middle">
+                    <Button type="primary" icon={<CheckOutlined />} htmlType="submit" onClick={() => handleVerify('DISETUJUI')} loading={loading}>
+                      Setujui
+                    </Button>
+                    <Button
+                      danger
+                      icon={<CloseOutlined />}
+                      onClick={() => handleVerify('DITOLAK')}
+                      loading={loading}
+                    >
+                      Tolak
+                    </Button>
+                  </Space>
+                </Col>
+                <Col>
+                  <Space size="middle">
+                    <Button icon={<EyeOutlined />} onClick={handlePreview}>
+                      Preview Data Surat Pengantar
+                    </Button>
+                    <Button icon={<EyeOutlined />} onClick={handlePreviewPDF}>
+                      Preview Surat Pengantar
+                    </Button>
+                  </Space>
+                </Col>
+              </Row>
+            </Form.Item>
+          </Form>
+        </Card>
+      }
 
       <Modal
         title="Preview Surat Keluar"
@@ -273,7 +280,7 @@ const SuratKeluarVerification: React.FC = () => {
           <CommentsSection
             comments={suratKeluar?.Komentar}
             id={suratKeluar?.id}
-            komentator={"petugas"}
+            komentator={petugas.nip}
             type={"surat-keluar"}
           />
         </Col>

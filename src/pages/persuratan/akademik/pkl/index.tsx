@@ -28,6 +28,7 @@ import { generatePDF } from '@/helper/helper';
 import { Viewer } from '@pdfme/ui';
 import { SuratMasuk } from '@/utils/data';
 import AK15 from './pdf';
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 
 type InternalNamePath = (string | number)[];
 
@@ -191,67 +192,68 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const checkExistingApplication = async () => {
     try {
       const axios = new AxiosService();
+      const getMahasiswa = await axios.get('/v1/role/mahasiswa');
       // Replace '12345' with actual NIM from user context/session
-      const response = await axios.get('/v1/pengajuan/pemohon/24060121120005');
+      if (getMahasiswa) {
+        const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
+        const result = response.data.data.find(
+          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
+        );
 
-      const result = response.data.data.find(
-        (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
-      );
+        setExistingApplication(result);
+        if (result) {
 
+          const existMappedSurat = result as SuratMasuk;
 
-
-
-      setExistingApplication(result);
-      if (result) {
-
-        const existMappedSurat = result as SuratMasuk;
-
-        if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
-          setCurrent(1)
-        } else {
-          setCurrent(2)
-        }
-
-        const mappedFormData = mapExistingApplicationToForm(result);
-        if (mappedFormData) {
-          setDetailData(mappedFormData);
-          console.log(mappedFormData);
-          // Set the form values using formRef
-          formRef.current?.setFieldsValue(mappedFormData);
-
-          // If there are existing attachments, set them
-          if (result.listLampiran) {
-            const attachments = result.listLampiran.split(',');
-            setListLampiran(attachments);
-
-            // Map existing attachments to file lists if needed
-            attachments.forEach((attachment) => {
-              if (attachment.toLowerCase().includes('proposal')) {
-                setFileProposal([
-                  {
-                    uid: '-1',
-                    name: 'Existing Proposal',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-              if (attachment.toLowerCase().includes('ktm')) {
-                setFileKTM([
-                  {
-                    uid: '-1',
-                    name: 'Existing KTM',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-            });
+          if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
+            setCurrent(1)
+          } else {
+            setCurrent(2)
           }
 
+          const mappedFormData = mapExistingApplicationToForm(result);
+          if (mappedFormData) {
+            setDetailData(mappedFormData);
+            console.log(mappedFormData);
+            // Set the form values using formRef
+            formRef.current?.setFieldsValue(mappedFormData);
 
+            // If there are existing attachments, set them
+            if (result.listLampiran) {
+              const attachments = result.listLampiran.split(',');
+              setListLampiran(attachments);
+
+              // Map existing attachments to file lists if needed
+              attachments.forEach((attachment) => {
+                if (attachment.toLowerCase().includes('proposal')) {
+                  setFileProposal([
+                    {
+                      uid: '-1',
+                      name: 'Existing Proposal',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+                if (attachment.toLowerCase().includes('ktm')) {
+                  setFileKTM([
+                    {
+                      uid: '-1',
+                      name: 'Existing KTM',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+              });
+            }
+
+
+          }
         }
       }
+
+
     } catch (error) {
       console.log(error);
       message.error('Failed to check existing applications');
@@ -1286,73 +1288,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               width={1000}
               footer={null}
             >
-              {detailData && (
-                <Space direction="vertical" style={{ width: '100%' }}>
-                  <Card title="Data Akademik">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                      <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                      <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                      <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                      <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                      <Descriptions.Item label="Departemen">
-                        {detailData.Departemen}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Program Studi">
-                        {detailData.Prodi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-
-                  <Card title="Keperluan">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                      <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                      <Descriptions.Item label="Pengantar Untuk">
-                        {detailData.pengatar_untuk}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Tujuan Surat">
-                        {detailData.tujuan_surat}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                      <Descriptions.Item label="Nama Instansi">
-                        {detailData.instansi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Alamat Instansi">
-                        {detailData.alamat_instansi}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-
-                  <Card title="Data Lanjutan">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                      <Descriptions.Item label="Dosen Pembimbing">
-                        {detailData['Dosen Pembimbing']}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Pembimbing">
-                        {detailData['NIP Dosen Pembimbing']}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Dosen Koordinator">
-                        {detailData.dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Nama Dosen Koordinator">
-                        {detailData.nama_dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Koordinator">
-                        {detailData.nip_dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Nama Kaprodi">
-                        {detailData.nama_kaprodi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Kaprodi">
-                        {detailData.nip_dosen_koordinator}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-                </Space>
-              )}
+              {detailData && <AK15DetailDescriptions detailData={detailData} />}
             </Modal>
           </Card>
 
@@ -1406,48 +1342,48 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               <Divider />
             </Form>
           </Card>
-          </StepsForm.StepForm>
-          <StepsForm.StepForm
-            title=
-            "Sedang diproses Fakultas"
+        </StepsForm.StepForm>
+        <StepsForm.StepForm
+          title=
+          "Sedang diproses Fakultas"
 
-            style={{
-              width: '100%',
-              maxWidth: '1000px',
-              margin: '0 auto',
-              padding: '24px'
-            }}
-            onFinish={async (values) => {
-              // Handle form submission here
-              console.log('Form values:', values);
-            }}
-          >
+          style={{
+            width: '100%',
+            maxWidth: '1000px',
+            margin: '0 auto',
+            padding: '24px'
+          }}
+          onFinish={async (values) => {
+            // Handle form submission here
+            console.log('Form values:', values);
+          }}
+        >
 
-            <Card>
+          <Card>
 
-              <div style={{ minHeight: '200px' }}>
-                <Space
-                  direction="vertical"
-                  style={{
-                    width: '100%',
-                    marginBottom: '24px'
-                  }}
-                >
-                  Pengajuan Surat anda sedang di proses fakultas
-                </Space>
-              </div>
-
-              <Button
-                type="default"
-                icon={<EyeOutlined />}
-                size="large"
-                onClick={handleDetailPage}
+            <div style={{ minHeight: '200px' }}>
+              <Space
+                direction="vertical"
+                style={{
+                  width: '100%',
+                  marginBottom: '24px'
+                }}
               >
-                Lihat Progress
-              </Button>
-            </Card>
+                Pengajuan Surat anda sedang di proses fakultas
+              </Space>
+            </div>
 
-          </StepsForm.StepForm>
+            <Button
+              type="default"
+              icon={<EyeOutlined />}
+              size="large"
+              onClick={handleDetailPage}
+            >
+              Lihat Progress
+            </Button>
+          </Card>
+
+        </StepsForm.StepForm>
       </StepsForm >
     </PageContainer >
   );

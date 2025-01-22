@@ -48,11 +48,14 @@ const DetailSuratKeluarDekan: React.FC = () => {
   const [historyVisible, setHistoryVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [previewPdf, setPreviewPDF] = useState(false);
+  const [petugas, setPetugas] = useState();
 
   const fetchSuratKeluar = async () => {
     try {
       setLoading(true);
       const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
       const response = await axios.get(`/v1/pengajuan/surat-keluar/${id}`);
       setSuratKeluar(response.data.data);
 
@@ -244,7 +247,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
           <CommentsSection
             comments={suratKeluar?.Komentar}
             id={suratKeluar?.id}
-            komentator={"petugas"}
+            komentator={petugas.nip}
             type={"surat-keluar"}
           />
         </Col>

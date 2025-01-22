@@ -7,6 +7,7 @@ import { history, Link } from '@umijs/max';
 import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 import { API } from './services/persuratan/api';
+import { Page403 } from './pages/components/403';
 const isDev = process.env.NODE_ENV === 'production';
 const loginPath = '/user/login';
 const trackingPath = '/tracking';
@@ -101,7 +102,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       : [],
     menuHeaderRender: undefined,
     // 自定义 403 页面
-    // unAccessible: <div>unAccessible</div>,
+    unAccessible: <Page403/>,
     // 增加一个 loading 的状态
     childrenRender: (children) => {
       // if (initialState?.loading) return <PageLoading />;

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, Timeline, Button, Divider, Tag, Row, Col } from 'antd';
 import { UserOutlined, CalendarOutlined } from '@ant-design/icons';
 import SendComment from './SendComment'; // Your existing SendComment component
+import { formatTanggal } from './FormatTanggalUmumIndo';
 
 // Comments Component
 export const CommentsSection = ({ comments = [], id, komentator, type }) => {
@@ -34,7 +35,7 @@ export const CommentsSection = ({ comments = [], id, komentator, type }) => {
               <UserOutlined /> {comment.komentator}
               <br />
               <small>
-                <CalendarOutlined /> {comment.tanggal}
+                <CalendarOutlined /> {formatTanggal(comment.tanggal)}
               </small>
             </p>
             <p>{comment.komentar}</p>
@@ -77,7 +78,7 @@ export const ProgressSection = ({ progresses = [] }) => {
               <UserOutlined /> {progress.role.nama}
               <br />
               <small>
-                <CalendarOutlined /> {progress.tanggal}
+                <CalendarOutlined /> {formatTanggal(progress.tanggal)}
               </small>
             </p>
             <p>

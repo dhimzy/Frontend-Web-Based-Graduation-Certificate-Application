@@ -39,6 +39,7 @@ const SuratDetailSupervisor: React.FC = () => {
   const [form] = Form.useForm();
   const access = useAccess();
   const [data, setData] = useState<SuratMasuk | null>();
+  const [petugas, setPetugas] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [detailData, setDetailData] = useState<any>(null);
@@ -49,6 +50,8 @@ const SuratDetailSupervisor: React.FC = () => {
     try {
       setIsLoading(true);
       const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
       const response = await axios.get<any>(`/v1/pengajuan/${id}`);
       setData(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
@@ -213,7 +216,7 @@ const SuratDetailSupervisor: React.FC = () => {
           <CommentsSection
             comments={data?.komentars}
             id={data?.id}
-            komentator={"petugas"}
+            komentator={petugas.nip}
           />
         </Col>
         <Col lg={12} sm={24}>

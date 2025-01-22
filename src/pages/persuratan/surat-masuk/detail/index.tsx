@@ -38,6 +38,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [rejectModalVisible, setRejectModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [petugas, setPetugas] = useState();
 
   const { id } = useParams();
 
@@ -121,6 +122,8 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
       setIsLoading(true);
 
       const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
       const response = await axios.get(`/v1/pengajuan/${id}`);
       setData(response.data.data);
       const parsedInfo = JSON.parse(response.data.data.information || '{}');
@@ -301,7 +304,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           <CommentsSection
             comments={data?.komentars}
             id={data?.id}
-            komentator={"petugas"}
+            komentator={petugas.nip}
           />
         </Col>
         <Col lg={12} sm={24}>
