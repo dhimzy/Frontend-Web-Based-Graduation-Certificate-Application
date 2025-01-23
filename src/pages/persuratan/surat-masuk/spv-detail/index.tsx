@@ -133,7 +133,7 @@ const SuratDetailSupervisor: React.FC = () => {
       <Divider />
 
       <Card title="Informasi Surat" className="mb-6">
-        <Descriptions bordered column={2}>
+        <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
           <Descriptions.Item label="Tanggal">{ formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
           <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>
@@ -212,14 +212,14 @@ const SuratDetailSupervisor: React.FC = () => {
 
       {/* Komentar dan Progress */}
       {data && <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={data?.komentars}
             id={data?.id}
             komentator={petugas.nip}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} lg={12} sm={24}>
           <ProgressSection progresses={data?.progresses} />
         </Col>
       </Row>}

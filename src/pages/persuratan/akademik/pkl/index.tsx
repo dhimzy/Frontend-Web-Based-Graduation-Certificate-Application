@@ -527,7 +527,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </p>
           <Card title="Data Akademik" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} sm={24} md={12} lg={6} >
                 <ProFormText
                   label={fieldLabels.name}
                   name="nama"
@@ -541,6 +541,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -566,6 +567,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 8,
                   offset: 2,
@@ -593,7 +595,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} sm={24} lg={6} md={12} >
                 <ProFormText
                   label={fieldLabels.IPK}
                   name="ipk"
@@ -608,6 +610,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -634,6 +637,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 8,
                   offset: 2,
@@ -686,7 +690,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} lg={6} md={12} sm={24}>
                 <ProFormSelect
                   label={fieldLabels.prodi}
                   name="Prodi"
@@ -754,6 +758,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -800,7 +805,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </Card>
           <Card title="Keperluan" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col lg={24} md={24} sm={24}>
+              <Col span={24} >
                 <ProFormText
                   label={fieldLabels.alamat}
                   name="Alamat"
@@ -816,7 +821,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} lg={6} md={12} sm={24}>
                 <ProFormText
                   label={fieldLabels.kontak}
                   name="kontak"
@@ -830,6 +835,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -880,6 +886,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -907,7 +914,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} lg={6} md={12} sm={24}>
                 <ProFormText
                   label={fieldLabels.jabatan}
                   tooltip="Tuliskan jabatan pihak yang dituju. Pihak yang akan dikirimi surat tersebut jabatan sebagai apa ?"
@@ -922,6 +929,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -949,7 +957,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={24} md={24} sm={24}>
+              <Col span={24} lg={24} md={24} sm={24}>
                 <ProFormText
                   label={fieldLabels.alamat_instansi}
                   name="alamat_instansi"
@@ -967,7 +975,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </Card>
           <Card title="Data Lanjutan" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col lg={24} md={24} sm={24}>
+              <Col span={24} lg={24} md={24} sm={24}>
                 <ProFormText
                   label={fieldLabels.judul}
                   name="judul"
@@ -983,7 +991,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col xl={6} lg={8} md={12} sm={24}>
+              <Col span={24} xl={6} lg={8} md={12} sm={24}>
                 <ProFormText
                   label={fieldLabels.nama_dosen_pembimbing}
                   tooltip="Nama dan Gelar Lengkap"
@@ -998,6 +1006,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1025,7 +1034,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col xl={6} lg={8} md={24} sm={24}>
+              <Col span={24} xl={6} lg={8} md={24} sm={24}>
                 <ProFormSelect
                   label={fieldLabels.dosen_koordinator}
                   name="dosen_koordinator"
@@ -1058,6 +1067,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1084,6 +1094,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1110,7 +1121,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col xl={6} lg={8} md={24} sm={24}>
+              <Col span={24} xl={6} lg={8} md={24} sm={24}>
                 <ProFormText
                   label={fieldLabels.nama_kaprodi}
                   tooltip="Tuliskan nama lengkap dengan Gelar Ketua Program Studi anda saat ini"
@@ -1125,6 +1136,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1151,6 +1163,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1162,6 +1175,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                   span: 12,
                 }}
                 sm={24}
+
               >
                 <ProFormDatePicker
                   label={fieldLabels.tanggal}

@@ -180,49 +180,25 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
 
         </Descriptions>
       </Card>
-      <Row gutter={16}>
-        <Col lg={24} md={24}>
-          <Card title="Isi Agenda" className="mb-6">
-            <div className="border p-4 min-h-[200px] mb-4">
-              <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
-            </div>
-            <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-              Preview Detail Surat
-            </Button>
+      <Card title="Isi Agenda" className="mb-6">
+        <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
+          Preview Detail Surat
+        </Button>
 
-            <Modal
-              title="Detail Surat"
-              open={isModalVisible}
-              onCancel={handleCancel}
-              width={1000}
-              footer={null}
-            >
-              {detailData && <AK15DetailDescriptions detailData={detailData} /> }
-            </Modal>
-          </Card>
-        </Col>
-        <Col lg={24}>
-          {suratMasuk?.SuratKeluar[0] && suratMasuk?.SuratKeluar[0].status == 'TERBIT' && (
-            <Card title="Preview Surat Pengantar" className="mb-6">
-              <div className="border p-4 min-h-[200px] mb-4">
-                <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
-              </div>
-              <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewVisible(true)}>
-                Lihat Detail
-              </Button>
-            </Card>
-          )}
-        </Col>
-      </Row>
+        <Modal
+          title="Detail Surat"
+          open={isModalVisible}
+          onCancel={handleCancel}
+          width={1000}
+          footer={null}
+        >
+          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+        </Modal>
+      </Card>
 
       {suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].status === 'DISETUJUI' && (
         <Card
           title="Surat Pengantar PKL"
-          extra={
-            <Button icon={<HistoryOutlined />} onClick={() => setSuratKeluarHistoryVisible(true)}>
-              Riwayat Surat Pengantar
-            </Button>
-          }
         >
           <Descriptions bordered column={1}>
             <Descriptions.Item label="Status">
@@ -239,11 +215,11 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               <Button type="primary" icon={<FileDoneOutlined />}
               >
                 <PDFDownloadLink
-                    document={<SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />}
-                    fileName="surat-pengantar.pdf"
-                  >
-                    Unduh Surat Pengantar
-                  </PDFDownloadLink>
+                  document={<SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />}
+                  fileName="surat-pengantar.pdf"
+                >
+                  Unduh Surat Pengantar
+                </PDFDownloadLink>
               </Button>
             </Descriptions.Item>
           </Descriptions>
@@ -273,78 +249,17 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
 
       {/* History */}
       <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} xl={12}>
           <CommentsSection
             comments={suratMasuk?.komentars}
             id={suratMasuk?.id}
             komentator={suratMasuk?.mahasiswa.nim}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} xl={12}>
           <ProgressSection progresses={suratMasuk?.progresses} />
         </Col>
       </Row>
-
-      {/* <Modal
-        title="Preview Surat"
-        visible={previewVisible}
-        onCancel={() => setPreviewVisible(false)}
-        width={800}
-        footer={[
-          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
-            Cetak
-          </Button>,
-          <Button key="close" onClick={() => setPreviewVisible(false)}>
-            Tutup
-          </Button>,
-        ]}
-      >
-        <div className="p-4">
-          <div dangerouslySetInnerHTML={{ __html: suratMasuk?.isi_surat || '' }} />
-        </div>
-      </Modal> */}
-
-      {/* <Modal
-        title="Riwayat Surat Masuk"
-        visible={historyVisible}
-        onCancel={() => setHistoryVisible(false)}
-        footer={null}
-      >
-        <Timeline>
-          {suratMasuk?.tracking?.map((item, index) => (
-            <Timeline.Item key={index}>
-              <Text strong>{item.status}</Text>
-              <br />
-              <Text type="secondary">
-                {item.timestamp} - {item.actor}
-              </Text>
-              {item.notes && <p className="mt-2">Catatan: {item.notes}</p>}
-            </Timeline.Item>
-          ))}
-        </Timeline>
-      </Modal> */}
-
-      {/* <Modal
-        title="Riwayat Surat Pengantar PKL"
-        visible={suratKeluarHistoryVisible}
-        onCancel={() => setSuratKeluarHistoryVisible(false)}
-        footer={null}
-      >
-        <Timeline>
-          {suratMasuk?.SuratKeluar?.map((item, index) => (
-            <Timeline.Item key={index}>
-              <Text strong>{item.status}</Text>
-              <br />
-              <Text type="secondary">
-                {item.timestamp} - {item.actor}
-              </Text>
-              {item.notes && (
-                <p className="mt-2">Catatan: {item.notes}</p>
-              )}
-            </Timeline.Item>
-          ))}
-        </Timeline>
-      </Modal> */}
     </div>
   );
 };

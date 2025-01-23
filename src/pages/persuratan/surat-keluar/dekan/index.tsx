@@ -243,7 +243,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
       </Modal>
       {/* Komentar dan Progress */}
       {suratKeluar && <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={suratKeluar?.Komentar}
             id={suratKeluar?.id}
@@ -251,30 +251,10 @@ const DetailSuratKeluarDekan: React.FC = () => {
             type={"surat-keluar"}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} lg={12} sm={24}>
           <ProgressSection progresses={suratKeluar?.Progress} />
         </Col>
       </Row>}
-
-      {/* <Modal
-        title="Riwayat Surat"
-        visible={historyVisible}
-        onCancel={() => setHistoryVisible(false)}
-        footer={null}
-      >
-        <Timeline>
-          {suratKeluar?.tracking?.map((item, index) => (
-            <Timeline.Item key={index}>
-              <Text strong>{item.status}</Text>
-              <br />
-              <Text type="secondary">
-                {item.timestamp} - {item.actor}
-              </Text>
-              {item.notes && <p className="mt-2">Catatan: {item.notes}</p>}
-            </Timeline.Item>
-          ))}
-        </Timeline>
-      </Modal> */}
     </div>
   );
 };

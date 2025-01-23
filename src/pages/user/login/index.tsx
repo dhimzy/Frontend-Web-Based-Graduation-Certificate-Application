@@ -160,19 +160,24 @@ const Login: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', }}>
-          <img style={{width: '10vh', marginBottom: '20px'}} src="/logo_undip.png" alt="logo" />
+          <img style={{ width: '10vh', marginBottom: '20px' }} src="/logo_undip.png" alt="logo" />
         </div>
         <LoginForm
           contentStyle={{
-            minWidth: '25vw',
+            minHeight: '50vw',
+            minWidth: '30vw',
             maxWidth: '75vw',
           }}
           title={
-            <div style={{ textAlign: 'center', marginTop: 30, marginBottom: '10px' }}>Selamat Datang<br/>di Persuratan Mahasiswa FSM Undip</div>
+            <div style={{ textAlign: 'center', marginTop: 30, marginBottom: '10px' }}>
+              <p style={{fontSize: '3vh'}}>
+                Selamat Datang<br />di Persuratan Mahasiswa FSM Undip
+              </p>
+            </div>
           }
           subTitle={
             <div style={{ marginTop: 50, fontSize: '14px', color: '#666' }}>
-             Silahkan Login
+              Silahkan Login
             </div>
           }
           initialValues={{

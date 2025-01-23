@@ -193,8 +193,8 @@
         <div class="loading-title">
           Membuat sumber daya
         </div>
-        <div class="loading-sub-title">
-          Pemuatan awal sumber daya mungkin memerlukan waktu lama, harap bersabar
+        <div class="loading-sub-title" >
+          Proses awal membutuhkan waktu
         </div>
       </div>
     `;

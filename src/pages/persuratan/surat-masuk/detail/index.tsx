@@ -29,6 +29,22 @@ const { Title } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
+import styled from 'styled-components';
+
+export const ResponsiveSpace = styled(Space)`
+  @media (max-width: 768px) {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    .ant-btn {
+      width: 100%;
+      margin-right: 0 !important;
+      margin-bottom: 8px;
+    }
+  }
+`;
+
 const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
   const [form] = Form.useForm();
   const access = useAccess();
@@ -165,7 +181,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
 
       {/* Detail Informasi Surat */}
       {data && <Card title="Informasi Detail Surat" className="mb-6">
-        <Descriptions bordered column={2}>
+        <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
           <Descriptions.Item label="Tanggal">{formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
           <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>
@@ -255,7 +271,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           </Form.Item>
 
           <Form.Item>
-            <Space size="middle">
+            <ResponsiveSpace size="middle">
               <Button
                 type="primary"
                 htmlType="submit"
@@ -278,7 +294,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
               >
                 Batal
               </Button>
-            </Space>
+            </ResponsiveSpace>
           </Form.Item>
         </Form>
       </Card>
@@ -300,14 +316,14 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
 
       {/* Komentar dan Progress */}
       {data && <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={data?.komentars}
             id={data?.id}
             komentator={petugas.nip}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} lg={12} sm={24}>
           <ProgressSection progresses={data?.progresses} />
         </Col>
       </Row>}

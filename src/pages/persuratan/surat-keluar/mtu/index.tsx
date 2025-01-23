@@ -24,6 +24,7 @@ import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { ResponsiveSpace } from '../../surat-masuk/detail';
 
 const { Title } = Typography;
 
@@ -166,7 +167,7 @@ const SuratKeluarVerification: React.FC = () => {
       {
         suratKeluar &&
         <Card title="Detail Surat Keluar" className="mb-6">
-          <Descriptions column={2} bordered>
+          <Descriptions column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }} bordered>
             <Descriptions.Item label="Nomor Surat">{suratKeluar?.no_surat}</Descriptions.Item>
             <Descriptions.Item label="Tanggal Surat">{formatTanggal(suratKeluar?.tanggal_surat)}</Descriptions.Item>
             <Descriptions.Item label="Perihal">{suratKeluar?.hal}</Descriptions.Item>
@@ -213,7 +214,7 @@ const SuratKeluarVerification: React.FC = () => {
             <Form.Item>
               <Row justify="space-between" align="middle">
                 <Col>
-                  <Space size="middle">
+                  <ResponsiveSpace size="middle">
                     <Button type="primary" icon={<CheckOutlined />} htmlType="submit" onClick={() => handleVerify('DISETUJUI')} loading={loading}>
                       Setujui
                     </Button>
@@ -225,17 +226,17 @@ const SuratKeluarVerification: React.FC = () => {
                     >
                       Tolak
                     </Button>
-                  </Space>
+                  </ResponsiveSpace>
                 </Col>
                 <Col>
-                  <Space size="middle">
+                  <ResponsiveSpace size="middle">
                     <Button icon={<EyeOutlined />} onClick={handlePreview}>
                       Preview Data Surat Pengantar
                     </Button>
                     <Button icon={<EyeOutlined />} onClick={handlePreviewPDF}>
                       Preview Surat Pengantar
                     </Button>
-                  </Space>
+                  </ResponsiveSpace>
                 </Col>
               </Row>
             </Form.Item>
@@ -276,7 +277,7 @@ const SuratKeluarVerification: React.FC = () => {
       </Modal>
       {/* Komentar dan Progress */}
       {suratKeluar && <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={suratKeluar?.Komentar}
             id={suratKeluar?.id}
@@ -284,7 +285,7 @@ const SuratKeluarVerification: React.FC = () => {
             type={"surat-keluar"}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} lg={12} sm={24}>
           <ProgressSection progresses={suratKeluar?.Progress} />
         </Col>
       </Row>}
