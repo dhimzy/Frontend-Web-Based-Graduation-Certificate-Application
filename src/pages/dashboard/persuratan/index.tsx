@@ -71,7 +71,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       title: 'Aksi',
       key: 'action',
       dataIndex: 'id',
-      render: (id: number) => <Link to={`/surat/detail-pengajuan/${id}`}>View</Link>,
+      render: (id: number) => <Link to={`/surat/detail-pengajuan/${id}`}>Detail</Link>,
     },
   ];
 

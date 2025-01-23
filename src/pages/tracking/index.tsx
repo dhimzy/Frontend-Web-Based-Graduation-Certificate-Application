@@ -14,7 +14,6 @@ import {
 import { QrcodeOutlined, SearchOutlined } from '@ant-design/icons';
 import { History } from '@umijs/max';
 import { AxiosService } from '@/utils/axios';
-import QrReader from 'react-qr-reader';
 
 const { Title, Text } = Typography;
 const { Step } = Steps;
@@ -191,20 +190,6 @@ const TrackingPage: React.FC = () => {
           )}
         </Space>
       </Card>
-
-      <Modal
-        title="Scan QR Code"
-        open={scannerVisible}
-        onCancel={() => setScannerVisible(false)}
-        footer={null}
-      >
-        <QrReader
-          delay={300}
-          onError={handleScanError}
-          onScan={handleScan}
-          style={{ width: '100%' }}
-        />
-      </Modal>
     </div>
   );
 };

@@ -392,7 +392,7 @@ const SuratKeluarCreate: React.FC = () => {
           >
             <Select placeholder="Pilih pemberi tanda tangan">
               {signers.map((signer) => (
-                <Select.Option key={signer.uuid} value={signer.uuid}>
+                <Select.Option key={signer.uuid} value={signer.Pegawai.nip}>
                   {signer.name} - {signer.Pegawai.jabatan} ({signer.Pegawai.nip})
                 </Select.Option>
               ))}

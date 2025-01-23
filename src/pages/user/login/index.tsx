@@ -118,18 +118,21 @@ const Login: React.FC = () => {
     try {
       const api = new API();
       const msg = await api.login({ ...values, type });
+
       if (msg.status === 200) {
+        document.cookie = `auth=${msg.data.data}; path=/; domain=.run.app; secure; samesite=none; max-age=${7 * 86400}`;
+
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: 'pages.login.success',
           defaultMessage: '登录成功！',
         });
         message.success(defaultLoginSuccessMessage);
         await fetchUserInfo();
+
         const urlParams = new URL(window.location.href).searchParams;
         window.location.href = urlParams.get('redirect') || '/';
         return;
       }
-      // 如果失败去设置用户错误信息
       setUserLoginState(msg);
     } catch (error) {
       console.log(error);

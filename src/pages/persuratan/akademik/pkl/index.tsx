@@ -478,10 +478,13 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
   return (
     // >
-    <PageContainer>
+    <PageContainer
+      style={{ width: '90%' }}
+    >
       <StepsForm
         current={current}
         onCurrentChange={setCurrent}
+        containerStyle={{ maxWidth: '80%' }}
         submitter={{
           render: (props, dom) => {
             if (props.step === 1) {
@@ -499,6 +502,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           initialValues={stepData}
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
+          style={{
+            maxWidth: '70%',  // Full width on mobile
+            padding: '0 8px',
+            margin: '0'  // Add some padding
+          }}
         >
           <p>
             Yth. Mahasiswa
@@ -1235,7 +1243,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         </StepsForm.StepForm>
         <StepsForm.StepForm
           title="Submit Lampiran"
-          style={{ width: '100%', maxWidth: '1000px', margin: '0 auto' }}
+          style={{
+            maxWidth: '80%',  // Full width on mobile
+            padding: '0 8px',
+            margin: '0'  // Add some padding
+          }}
           onFinish={async (value) => {
             if (signedLampiran === '') {
               message.error("Mohon masukkan dokumen yang telah ditandangani")
@@ -1347,7 +1359,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 tooltip="Unggah formulir aplikasi PKL yang telah ditandatangani dalam format PDF"
               >
                 <Upload {...documentTandaTanganProps}>
-                  <Button icon={<UploadOutlined />} size="large">
+                  <Button icon={<UploadOutlined />} size="middle">
                     Pilih Dokumen yang Ditandatangani
                   </Button>
                 </Upload>

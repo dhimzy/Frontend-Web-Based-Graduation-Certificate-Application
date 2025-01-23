@@ -152,7 +152,18 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
-          title={<Space>Detail Surat Masuk {getStatusTag(suratMasuk?.status || '')}</Space>}
+          layout={window.innerWidth > 768 ? "horizontal" : "vertical"}
+          column={{ xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }}
+          title={
+            window.innerWidth > 768 ? (
+              <Space>Detail Surat Masuk {getStatusTag(suratMasuk?.status || '')}</Space>
+            ) : (
+              <div>
+                <div>Detail Surat Masuk</div>
+                <div>{getStatusTag(suratMasuk?.status || '')}</div>
+              </div>
+            )
+          }
         >
           <Descriptions.Item label="NIM">{suratMasuk?.mahasiswa.nim}</Descriptions.Item>
           <Descriptions.Item label="Nama">{suratMasuk?.mahasiswa.nim}</Descriptions.Item>
