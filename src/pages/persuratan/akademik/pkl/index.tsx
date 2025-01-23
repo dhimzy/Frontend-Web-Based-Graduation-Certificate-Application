@@ -269,7 +269,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const proposalUploadProps: UploadProps = {
     name: 'file',
     maxCount: 1,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -312,7 +312,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -356,7 +356,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileSignedDocument,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
