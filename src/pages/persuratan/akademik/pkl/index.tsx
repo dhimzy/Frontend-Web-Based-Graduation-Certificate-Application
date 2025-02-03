@@ -269,7 +269,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const proposalUploadProps: UploadProps = {
     name: 'file',
     maxCount: 1,
-    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -296,7 +297,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       if (info.file.status === 'done') {
         message.success(`${info.file.name} file uploaded successfully`);
 
-        if (info.file.response) {
+        console.log(info.file.response)
+
+        if (info.file.response.status === 200) {
           setListLampiran([...listLampiran, info.file.response.data.location]);
         }
       } else if (info.file.status === 'error') {
@@ -312,7 +315,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -356,7 +360,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileSignedDocument,
-    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -484,7 +489,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       <StepsForm
         current={current}
         onCurrentChange={setCurrent}
-        containerStyle={{ maxWidth: '80%' }}
+        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '80%' }}
         submitter={{
           render: (props, dom) => {
             if (props.step === 1) {
@@ -503,7 +508,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
           style={{
-            maxWidth: '70%',  // Full width on mobile
+            maxWidth: window.innerWidth > 768 ? '100%' : '70%',  // Full width on mobile
             padding: '0 8px',
             margin: '0'  // Add some padding
           }}
@@ -1374,8 +1379,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           "Sedang diproses Fakultas"
 
           style={{
-            width: '100%',
-            maxWidth: '1000px',
+            maxWidth: window.innerWidth > 768 ? '100%' : '70%',
             margin: '0 auto',
             padding: '24px'
           }}

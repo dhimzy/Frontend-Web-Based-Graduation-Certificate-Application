@@ -68,7 +68,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       if (!initialState?.currentUser && location.pathname !== loginPath) {
         if(location.pathname === trackingPath){
         }else{
-          // history.push(loginPath);
+          history.push(loginPath);
         }
       }
     },
