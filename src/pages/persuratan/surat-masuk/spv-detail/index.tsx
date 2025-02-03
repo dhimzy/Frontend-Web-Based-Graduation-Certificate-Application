@@ -39,6 +39,7 @@ const SuratDetailSupervisor: React.FC = () => {
   const [form] = Form.useForm();
   const access = useAccess();
   const [data, setData] = useState<SuratMasuk | null>();
+  const [petugas, setPetugas] = useState<any>();
   const [isLoading, setIsLoading] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [detailData, setDetailData] = useState<any>(null);
@@ -49,6 +50,8 @@ const SuratDetailSupervisor: React.FC = () => {
     try {
       setIsLoading(true);
       const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
       const response = await axios.get<any>(`/v1/pengajuan/${id}`);
       setData(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
@@ -130,7 +133,7 @@ const SuratDetailSupervisor: React.FC = () => {
       <Divider />
 
       <Card title="Informasi Surat" className="mb-6">
-        <Descriptions bordered column={2}>
+        <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
           <Descriptions.Item label="Tanggal">{ formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
           <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>
@@ -209,14 +212,14 @@ const SuratDetailSupervisor: React.FC = () => {
 
       {/* Komentar dan Progress */}
       {data && <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={data?.komentars}
             id={data?.id}
-            komentator={"petugas"}
+            komentator={petugas.nip}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} lg={12} sm={24}>
           <ProgressSection progresses={data?.progresses} />
         </Col>
       </Row>}

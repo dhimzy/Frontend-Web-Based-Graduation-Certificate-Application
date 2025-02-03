@@ -48,11 +48,14 @@ const DetailSuratKeluarDekan: React.FC = () => {
   const [historyVisible, setHistoryVisible] = useState(false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [previewPdf, setPreviewPDF] = useState(false);
+  const [petugas, setPetugas] = useState();
 
   const fetchSuratKeluar = async () => {
     try {
       setLoading(true);
       const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
       const response = await axios.get(`/v1/pengajuan/surat-keluar/${id}`);
       setSuratKeluar(response.data.data);
 
@@ -240,38 +243,18 @@ const DetailSuratKeluarDekan: React.FC = () => {
       </Modal>
       {/* Komentar dan Progress */}
       {suratKeluar && <Row gutter={16}>
-        <Col lg={12} md={24} sm={24}>
+        <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={suratKeluar?.Komentar}
             id={suratKeluar?.id}
-            komentator={"petugas"}
+            komentator={petugas.nip}
             type={"surat-keluar"}
           />
         </Col>
-        <Col lg={12} sm={24}>
+        <Col span={24} lg={12} sm={24}>
           <ProgressSection progresses={suratKeluar?.Progress} />
         </Col>
       </Row>}
-
-      {/* <Modal
-        title="Riwayat Surat"
-        visible={historyVisible}
-        onCancel={() => setHistoryVisible(false)}
-        footer={null}
-      >
-        <Timeline>
-          {suratKeluar?.tracking?.map((item, index) => (
-            <Timeline.Item key={index}>
-              <Text strong>{item.status}</Text>
-              <br />
-              <Text type="secondary">
-                {item.timestamp} - {item.actor}
-              </Text>
-              {item.notes && <p className="mt-2">Catatan: {item.notes}</p>}
-            </Timeline.Item>
-          ))}
-        </Timeline>
-      </Modal> */}
     </div>
   );
 };

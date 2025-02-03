@@ -28,6 +28,7 @@ import { generatePDF } from '@/helper/helper';
 import { Viewer } from '@pdfme/ui';
 import { SuratMasuk } from '@/utils/data';
 import AK15 from './pdf';
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 
 type InternalNamePath = (string | number)[];
 
@@ -191,67 +192,68 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const checkExistingApplication = async () => {
     try {
       const axios = new AxiosService();
+      const getMahasiswa = await axios.get('/v1/role/mahasiswa');
       // Replace '12345' with actual NIM from user context/session
-      const response = await axios.get('/v1/pengajuan/pemohon/24060121120005');
+      if (getMahasiswa) {
+        const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
+        const result = response.data.data.find(
+          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
+        );
 
-      const result = response.data.data.find(
-        (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
-      );
+        setExistingApplication(result);
+        if (result) {
 
+          const existMappedSurat = result as SuratMasuk;
 
-
-
-      setExistingApplication(result);
-      if (result) {
-
-        const existMappedSurat = result as SuratMasuk;
-
-        if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
-          setCurrent(1)
-        } else {
-          setCurrent(2)
-        }
-
-        const mappedFormData = mapExistingApplicationToForm(result);
-        if (mappedFormData) {
-          setDetailData(mappedFormData);
-          console.log(mappedFormData);
-          // Set the form values using formRef
-          formRef.current?.setFieldsValue(mappedFormData);
-
-          // If there are existing attachments, set them
-          if (result.listLampiran) {
-            const attachments = result.listLampiran.split(',');
-            setListLampiran(attachments);
-
-            // Map existing attachments to file lists if needed
-            attachments.forEach((attachment) => {
-              if (attachment.toLowerCase().includes('proposal')) {
-                setFileProposal([
-                  {
-                    uid: '-1',
-                    name: 'Existing Proposal',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-              if (attachment.toLowerCase().includes('ktm')) {
-                setFileKTM([
-                  {
-                    uid: '-1',
-                    name: 'Existing KTM',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-            });
+          if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
+            setCurrent(1)
+          } else {
+            setCurrent(2)
           }
 
+          const mappedFormData = mapExistingApplicationToForm(result);
+          if (mappedFormData) {
+            setDetailData(mappedFormData);
+            console.log(mappedFormData);
+            // Set the form values using formRef
+            formRef.current?.setFieldsValue(mappedFormData);
 
+            // If there are existing attachments, set them
+            if (result.listLampiran) {
+              const attachments = result.listLampiran.split(',');
+              setListLampiran(attachments);
+
+              // Map existing attachments to file lists if needed
+              attachments.forEach((attachment) => {
+                if (attachment.toLowerCase().includes('proposal')) {
+                  setFileProposal([
+                    {
+                      uid: '-1',
+                      name: 'Existing Proposal',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+                if (attachment.toLowerCase().includes('ktm')) {
+                  setFileKTM([
+                    {
+                      uid: '-1',
+                      name: 'Existing KTM',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+              });
+            }
+
+
+          }
         }
       }
+
+
     } catch (error) {
       console.log(error);
       message.error('Failed to check existing applications');
@@ -267,7 +269,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const proposalUploadProps: UploadProps = {
     name: 'file',
     maxCount: 1,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -294,7 +297,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       if (info.file.status === 'done') {
         message.success(`${info.file.name} file uploaded successfully`);
 
-        if (info.file.response) {
+        console.log(info.file.response)
+
+        if (info.file.response.status === 200) {
           setListLampiran([...listLampiran, info.file.response.data.location]);
         }
       } else if (info.file.status === 'error') {
@@ -310,7 +315,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -354,7 +360,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileSignedDocument,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -476,10 +483,13 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
   return (
     // >
-    <PageContainer>
+    <PageContainer
+      style={{ width: '90%' }}
+    >
       <StepsForm
         current={current}
         onCurrentChange={setCurrent}
+        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '80%' }}
         submitter={{
           render: (props, dom) => {
             if (props.step === 1) {
@@ -497,6 +507,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           initialValues={stepData}
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
+          style={{
+            maxWidth: window.innerWidth > 768 ? '100%' : '70%',  // Full width on mobile
+            padding: '0 8px',
+            margin: '0'  // Add some padding
+          }}
         >
           <p>
             Yth. Mahasiswa
@@ -525,7 +540,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </p>
           <Card title="Data Akademik" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} sm={24} md={12} lg={6} >
                 <ProFormText
                   label={fieldLabels.name}
                   name="nama"
@@ -539,6 +554,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -564,6 +580,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 8,
                   offset: 2,
@@ -591,7 +608,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} sm={24} lg={6} md={12} >
                 <ProFormText
                   label={fieldLabels.IPK}
                   name="ipk"
@@ -606,6 +623,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -632,6 +650,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 8,
                   offset: 2,
@@ -684,7 +703,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} lg={6} md={12} sm={24}>
                 <ProFormSelect
                   label={fieldLabels.prodi}
                   name="Prodi"
@@ -752,6 +771,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -798,7 +818,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </Card>
           <Card title="Keperluan" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col lg={24} md={24} sm={24}>
+              <Col span={24} >
                 <ProFormText
                   label={fieldLabels.alamat}
                   name="Alamat"
@@ -814,7 +834,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} lg={6} md={12} sm={24}>
                 <ProFormText
                   label={fieldLabels.kontak}
                   name="kontak"
@@ -828,6 +848,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -878,6 +899,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -905,7 +927,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={6} md={12} sm={24}>
+              <Col span={24} lg={6} md={12} sm={24}>
                 <ProFormText
                   label={fieldLabels.jabatan}
                   tooltip="Tuliskan jabatan pihak yang dituju. Pihak yang akan dikirimi surat tersebut jabatan sebagai apa ?"
@@ -920,6 +942,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -947,7 +970,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col lg={24} md={24} sm={24}>
+              <Col span={24} lg={24} md={24} sm={24}>
                 <ProFormText
                   label={fieldLabels.alamat_instansi}
                   name="alamat_instansi"
@@ -965,7 +988,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </Card>
           <Card title="Data Lanjutan" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col lg={24} md={24} sm={24}>
+              <Col span={24} lg={24} md={24} sm={24}>
                 <ProFormText
                   label={fieldLabels.judul}
                   name="judul"
@@ -981,7 +1004,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col xl={6} lg={8} md={12} sm={24}>
+              <Col span={24} xl={6} lg={8} md={12} sm={24}>
                 <ProFormText
                   label={fieldLabels.nama_dosen_pembimbing}
                   tooltip="Nama dan Gelar Lengkap"
@@ -996,6 +1019,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1023,7 +1047,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col xl={6} lg={8} md={24} sm={24}>
+              <Col span={24} xl={6} lg={8} md={24} sm={24}>
                 <ProFormSelect
                   label={fieldLabels.dosen_koordinator}
                   name="dosen_koordinator"
@@ -1056,6 +1080,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1082,6 +1107,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1108,7 +1134,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               </Col>
             </Row>
             <Row gutter={16}>
-              <Col xl={6} lg={8} md={24} sm={24}>
+              <Col span={24} xl={6} lg={8} md={24} sm={24}>
                 <ProFormText
                   label={fieldLabels.nama_kaprodi}
                   tooltip="Tuliskan nama lengkap dengan Gelar Ketua Program Studi anda saat ini"
@@ -1123,6 +1149,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1149,6 +1176,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col
+                span={24}
                 xl={{
                   span: 6,
                   offset: 2,
@@ -1160,6 +1188,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                   span: 12,
                 }}
                 sm={24}
+
               >
                 <ProFormDatePicker
                   label={fieldLabels.tanggal}
@@ -1219,7 +1248,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         </StepsForm.StepForm>
         <StepsForm.StepForm
           title="Submit Lampiran"
-          style={{ width: '100%', maxWidth: '1000px', margin: '0 auto' }}
+          style={{
+            maxWidth: '80%',  // Full width on mobile
+            padding: '0 8px',
+            margin: '0'  // Add some padding
+          }}
           onFinish={async (value) => {
             if (signedLampiran === '') {
               message.error("Mohon masukkan dokumen yang telah ditandangani")
@@ -1286,73 +1319,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               width={1000}
               footer={null}
             >
-              {detailData && (
-                <Space direction="vertical" style={{ width: '100%' }}>
-                  <Card title="Data Akademik">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                      <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                      <Descriptions.Item label="Semester">{detailData.semester}</Descriptions.Item>
-                      <Descriptions.Item label="IPK">{detailData.ipk}</Descriptions.Item>
-                      <Descriptions.Item label="SKS">{detailData.sks}</Descriptions.Item>
-                      <Descriptions.Item label="Departemen">
-                        {detailData.Departemen}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Program Studi">
-                        {detailData.Prodi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Jenjang">{detailData.jenjang}</Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-
-                  <Card title="Keperluan">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Alamat">{detailData.Alamat}</Descriptions.Item>
-                      <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                      <Descriptions.Item label="Pengantar Untuk">
-                        {detailData.pengatar_untuk}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Tujuan Surat">
-                        {detailData.tujuan_surat}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Jabatan">{detailData.jabatan}</Descriptions.Item>
-                      <Descriptions.Item label="Nama Instansi">
-                        {detailData.instansi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Alamat Instansi">
-                        {detailData.alamat_instansi}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-
-                  <Card title="Data Lanjutan">
-                    <Descriptions column={2}>
-                      <Descriptions.Item label="Judul">{detailData.judul}</Descriptions.Item>
-                      <Descriptions.Item label="Dosen Pembimbing">
-                        {detailData['Dosen Pembimbing']}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Pembimbing">
-                        {detailData['NIP Dosen Pembimbing']}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Dosen Koordinator">
-                        {detailData.dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Nama Dosen Koordinator">
-                        {detailData.nama_dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Dosen Koordinator">
-                        {detailData.nip_dosen_koordinator}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="Nama Kaprodi">
-                        {detailData.nama_kaprodi}
-                      </Descriptions.Item>
-                      <Descriptions.Item label="NIP Kaprodi">
-                        {detailData.nip_dosen_koordinator}
-                      </Descriptions.Item>
-                    </Descriptions>
-                  </Card>
-                </Space>
-              )}
+              {detailData && <AK15DetailDescriptions detailData={detailData} />}
             </Modal>
           </Card>
 
@@ -1397,7 +1364,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 tooltip="Unggah formulir aplikasi PKL yang telah ditandatangani dalam format PDF"
               >
                 <Upload {...documentTandaTanganProps}>
-                  <Button icon={<UploadOutlined />} size="large">
+                  <Button icon={<UploadOutlined />} size="middle">
                     Pilih Dokumen yang Ditandatangani
                   </Button>
                 </Upload>
@@ -1406,48 +1373,47 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               <Divider />
             </Form>
           </Card>
-          </StepsForm.StepForm>
-          <StepsForm.StepForm
-            title=
-            "Sedang diproses Fakultas"
+        </StepsForm.StepForm>
+        <StepsForm.StepForm
+          title=
+          "Sedang diproses Fakultas"
 
-            style={{
-              width: '100%',
-              maxWidth: '1000px',
-              margin: '0 auto',
-              padding: '24px'
-            }}
-            onFinish={async (values) => {
-              // Handle form submission here
-              console.log('Form values:', values);
-            }}
-          >
+          style={{
+            maxWidth: window.innerWidth > 768 ? '100%' : '70%',
+            margin: '0 auto',
+            padding: '24px'
+          }}
+          onFinish={async (values) => {
+            // Handle form submission here
+            console.log('Form values:', values);
+          }}
+        >
 
-            <Card>
+          <Card>
 
-              <div style={{ minHeight: '200px' }}>
-                <Space
-                  direction="vertical"
-                  style={{
-                    width: '100%',
-                    marginBottom: '24px'
-                  }}
-                >
-                  Pengajuan Surat anda sedang di proses fakultas
-                </Space>
-              </div>
-
-              <Button
-                type="default"
-                icon={<EyeOutlined />}
-                size="large"
-                onClick={handleDetailPage}
+            <div style={{ minHeight: '200px' }}>
+              <Space
+                direction="vertical"
+                style={{
+                  width: '100%',
+                  marginBottom: '24px'
+                }}
               >
-                Lihat Progress
-              </Button>
-            </Card>
+                Pengajuan Surat anda sedang di proses fakultas
+              </Space>
+            </div>
 
-          </StepsForm.StepForm>
+            <Button
+              type="default"
+              icon={<EyeOutlined />}
+              size="large"
+              onClick={handleDetailPage}
+            >
+              Lihat Progress
+            </Button>
+          </Card>
+
+        </StepsForm.StepForm>
       </StepsForm >
     </PageContainer >
   );

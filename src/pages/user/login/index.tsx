@@ -118,18 +118,21 @@ const Login: React.FC = () => {
     try {
       const api = new API();
       const msg = await api.login({ ...values, type });
+
       if (msg.status === 200) {
+        document.cookie = `auth=${msg.data.data}; path=/; domain=.run.app; secure; samesite=none; max-age=${7 * 86400}`;
+
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: 'pages.login.success',
           defaultMessage: '登录成功！',
         });
         message.success(defaultLoginSuccessMessage);
         await fetchUserInfo();
+
         const urlParams = new URL(window.location.href).searchParams;
         window.location.href = urlParams.get('redirect') || '/';
         return;
       }
-      // 如果失败去设置用户错误信息
       setUserLoginState(msg);
     } catch (error) {
       console.log(error);
@@ -160,19 +163,24 @@ const Login: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', }}>
-          <img style={{width: '10vh', marginBottom: '20px'}} src="/logo_undip.png" alt="logo" />
+          <img style={{ width: '10vh', marginBottom: '20px' }} src="/logo_undip.png" alt="logo" />
         </div>
         <LoginForm
           contentStyle={{
-            minWidth: '25vw',
+            minHeight: '50vw',
+            minWidth: '30vw',
             maxWidth: '75vw',
           }}
           title={
-            <div style={{ textAlign: 'center', marginTop: 30, marginBottom: '10px' }}>Selamat Datang<br/>di Persuratan Mahasiswa FSM Undip</div>
+            <div style={{ textAlign: 'center', marginTop: 30, marginBottom: '10px' }}>
+              <p style={{fontSize: '3vh'}}>
+                Selamat Datang<br />di Persuratan Mahasiswa FSM Undip
+              </p>
+            </div>
           }
           subTitle={
             <div style={{ marginTop: 50, fontSize: '14px', color: '#666' }}>
-             Silahkan Login
+              Silahkan Login
             </div>
           }
           initialValues={{

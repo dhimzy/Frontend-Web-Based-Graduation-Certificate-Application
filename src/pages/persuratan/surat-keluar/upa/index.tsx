@@ -28,6 +28,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -119,10 +120,10 @@ const DetailSuratKeluarUPA: React.FC = () => {
       <Card className="mb-6">
         <Descriptions
           bordered
-          column={2}
+          column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}
           title={<Space>Status Surat {getStatusBadge(suratKeluar?.status || '')}</Space>}
         >
-          <Descriptions.Item label="Tanggal Surat">{suratKeluar?.tanggal_surat}</Descriptions.Item>
+          <Descriptions.Item label="Tanggal Surat">{formatTanggal(suratKeluar?.tanggal_surat)}</Descriptions.Item>
           <Descriptions.Item label="Perihal" span={2}>
             {suratKeluar?.hal}
           </Descriptions.Item>
@@ -169,7 +170,7 @@ const DetailSuratKeluarUPA: React.FC = () => {
       <Card title="Form Pemberian Nomor Surat">
         <Form form={form} layout="vertical" onFinish={handleAssignNumber}>
           <Row gutter={16}>
-            <Col span={12}>
+            <Col span={24} lg={12}>
               <Form.Item
                 name="nomor_surat"
                 label="Nomor Surat"

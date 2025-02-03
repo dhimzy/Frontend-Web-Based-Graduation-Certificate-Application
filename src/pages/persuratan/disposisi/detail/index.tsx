@@ -38,6 +38,7 @@ import {
   Underline as UnderlineIcon
 } from 'lucide-react';
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import { ResponsiveSpace } from '../../surat-masuk/detail';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -270,7 +271,7 @@ const SuratKeluarCreate: React.FC = () => {
 
       {/* Disposition Info */}
       <Card title="Detail Disposisi" className="mb-6">
-        <Descriptions column={2} bordered>
+        <Descriptions column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }} bordered>
           <Descriptions.Item label="Nomor Surat Masuk">{suratMasukDetail?.id}</Descriptions.Item>
           <Descriptions.Item label="Mahasiswa">
             {suratMasukDetail?.nim_mahasiswa} ({suratMasukDetail?.nim_mahasiswa})
@@ -391,7 +392,7 @@ const SuratKeluarCreate: React.FC = () => {
           >
             <Select placeholder="Pilih pemberi tanda tangan">
               {signers.map((signer) => (
-                <Select.Option key={signer.uuid} value={signer.uuid}>
+                <Select.Option key={signer.uuid} value={signer.Pegawai.nip}>
                   {signer.name} - {signer.Pegawai.jabatan} ({signer.Pegawai.nip})
                 </Select.Option>
               ))}
@@ -413,7 +414,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Modal>
 
           <Form.Item>
-            <Space>
+            <ResponsiveSpace size="middle">
               <Button type="primary" icon={<EyeOutlined />} loading={loading} onClick={showModalPDF} >
                 Preview Hasil Surat Pengantar
               </Button>
@@ -423,7 +424,7 @@ const SuratKeluarCreate: React.FC = () => {
               <Button icon={<FileOutlined />} onClick={() => form.resetFields()}>
                 Reset
               </Button>
-            </Space>
+            </ResponsiveSpace>
           </Form.Item>
 
         </Form>

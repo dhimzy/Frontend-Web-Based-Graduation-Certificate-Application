@@ -23,7 +23,7 @@ const SuratKeluar = () => {
       return <Link to={`/surat-keluar/mtu/${id}`}>Detail</Link>;
     } else if (access.canProcess) {
       // return <Link to={`/surat-keluar/petugas/${id}`}>Detail</Link>;
-      return null;
+      return <Link to={`/surat-keluar/mtu/${id}`}>Detail</Link>;
     } else if (access.canDisposisi) {
       return <Link to={`/surat-keluar/dekan/${id}`}>Detail</Link>;
     } else if (access.isPetugas) {

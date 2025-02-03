@@ -117,7 +117,7 @@ const SuratMasukDekanDetail: React.FC = () => {
 
       {/* Detail Informasi Surat */}
       <Card title="Informasi Surat" className="mb-6">
-        <Descriptions bordered column={2}>
+        <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.keterangan_surat}</Descriptions.Item>
           <Descriptions.Item label="Tanggal">{formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
           <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>

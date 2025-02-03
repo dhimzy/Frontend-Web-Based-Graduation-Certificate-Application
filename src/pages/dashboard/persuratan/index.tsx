@@ -53,13 +53,13 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     },
     {
       title: 'Perihal',
-      dataIndex: ['tipe_surat','nama_surat'],
+      dataIndex: ['tipe_surat', 'nama_surat'],
       key: 'perihal',
     },
     {
       title: 'Tanggal Kirim',
       dataIndex: 'createdAt',
-      render: (tanggal: string)=> formatTanggal(tanggal)
+      render: (tanggal: string) => formatTanggal(tanggal)
     },
     {
       title: 'Status',
@@ -71,7 +71,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       title: 'Aksi',
       key: 'action',
       dataIndex: 'id',
-      render: (id: number) => <Link to={`/surat/detail-pengajuan/${id}`}>View</Link>,
+      render: (id: number) => <Link to={`/surat/detail-pengajuan/${id}`}>Detail</Link>,
     },
   ];
 
@@ -80,17 +80,22 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       setIsLoading(true);
 
       const axios = new AxiosService();
-      const response = await axios.get<ApiResponse>(
-        `http://localhost:3077/v1/pengajuan/pemohon/${userId}`,
-        {
-          params: {
-            page: params.page,
-            size: params.size,
+      const getMahasiswa = await axios.get('/v1/role/mahasiswa');
+      // Replace '12345' with actual NIM from user context/session
+      if (getMahasiswa) {
+        const response = await axios.get<ApiResponse>(
+          `/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`,
+          {
+            params: {
+              page: params.page,
+              size: params.size,
+            },
           },
-        },
-      );
-      setData(response.data.data);
-      setTotal(response.data.totalItems);
+        );
+        setData(response.data.data);
+        setTotal(response.data.totalItems);
+      }
+
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
