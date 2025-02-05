@@ -270,7 +270,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -295,13 +295,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        console.log(info.file.response)
-
-        if (info.file.response.status === 200) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -316,7 +311,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -341,11 +336,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -361,7 +353,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileSignedDocument,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -381,16 +373,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       return true;
     },
     onChange(info) {
-      console.log(info)
       if (info.file.status !== 'uploading') {
-        console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setSignedLampiran(info.file.response.data.location);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response) {
-          setSignedLampiran(info.file.response.data.location);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -461,10 +448,20 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     if (!existingApplication) {
 
       return (
-        <Button type="primary" onClick={() => {
-          handleNext()
-          form?.submit()
-        }}>
+        <Button
+          type="primary"
+          onClick={async () => {
+            // Validate form before proceeding
+            try {
+              await form?.validateFields();
+              form?.submit();
+              handleNext();
+            } catch (error) {
+              // Form validation failed
+              console.error('Form validation failed:', error);
+            }
+          }}
+        >
           Selanjutnya
         </Button>
       );

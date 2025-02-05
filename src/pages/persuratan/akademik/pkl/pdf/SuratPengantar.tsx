@@ -1,6 +1,7 @@
 import React from 'react';
-import { Page, Text, View, Document, StyleSheet, Image, } from '@react-pdf/renderer';
+import { Page, Text, View, Document, StyleSheet, Image, Svg, } from '@react-pdf/renderer';
 import logo from '@/images/logo_undip.png'
+import QRCode from 'react-qr-code'
 
 
 
@@ -99,6 +100,13 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 5,
   },
+  qrCode: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 50,
+    height: 50,
+  },
 
 });
 
@@ -174,10 +182,26 @@ const hasWakilDekanApproval = (progress) => {
   );
 };
 
+
+
+const QRCodeComponent = ({ value }) => (
+  <View style={styles.qrCode}>
+    <Svg width="50" height="50">
+      <QRCode
+        value={value}
+        size={50}
+        level="L"
+        viewBox="0 0 50 50"
+      />
+    </Svg>
+  </View>
+);
+
 // Create Document Component
 const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
-  console.log(formData?.Progress)
+  const [qrCodeData, setQrCodeData] = React.useState(null);
   const isApproved = hasWakilDekanApproval(formData?.Progress);
+  const trackingUrl = `http://localhost:8080/tracking/${formData?.id}`;
 
   return (<Document>
     <Page size="A4" style={styles.page}>
@@ -254,6 +278,9 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
         <Text>Tembusan:</Text>
         <Text>{formData?.tembusan?.join('\n')}</Text>
       </View>
+      {isApproved && (
+          <QRCodeComponent value={trackingUrl} />
+        )}
     </Page>
   </Document >
   );

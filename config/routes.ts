@@ -15,7 +15,7 @@ export default [
     ],
   },
   {
-    path: '/tracking',
+    path: '/tracking/:id',
     layout: false,
     component: './tracking',
   },
@@ -23,7 +23,6 @@ export default [
     path: '/dashboard',
     name: 'dashboard',
     icon: 'DashboardOutlined',
-    access: 'isPemohon',
     component: './dashboard/persuratan',
   },
   {
