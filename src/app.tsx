@@ -8,6 +8,7 @@ import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 import { API } from './services/persuratan/api';
 import { Page403 } from './pages/components/403';
+import ThemeSwitcher from './components/RightContent/ThemeSwitcher';
 const isDev = process.env.NODE_ENV === 'production';
 const loginPath = '/user/login';
 const trackingPath = '/tracking';
@@ -50,7 +51,7 @@ export async function getInitialState(): Promise<{
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) => {
   return {
-    // actionsRender: () => [<Question key="doc" />, <SelectLang key="SelectLang" />],
+    actionsRender: () => [<ThemeSwitcher key="theme" />],
     avatarProps: {
       src: initialState?.currentUser?.avatar,
       title: <AvatarName />,
@@ -58,7 +59,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         return <AvatarDropdown>{avatarChildren}</AvatarDropdown>;
       },
     },
-  //  waterMarkProps: {
+    //  waterMarkProps: {
     //  content: initialState?.currentUser?.name,
     //},
     footerRender: () => <Footer />,
@@ -66,8 +67,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       const { location } = history;
       // 如果没有登录，重定向到 login
       if (!initialState?.currentUser && location.pathname !== loginPath) {
-        if(location.pathname === trackingPath){
-        }else{
+        if (location.pathname === trackingPath) {
+        } else {
           history.push(loginPath);
         }
       }
@@ -95,9 +96,14 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     links: [],
     menuHeaderRender: undefined,
     // 自定义 403 页面
-    unAccessible: <Page403/>,
+    unAccessible: <Page403 />,
     // 增加一个 loading 的状态
-    childrenRender: undefined,
+    childrenRender: (children) => {
+      if (initialState?.loading) {
+        return <div style={{ textAlign: 'center' }}>Loading...</div>;
+      }
+      return children;
+    },
     ...initialState?.settings,
   };
 };

@@ -165,7 +165,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     <>
       {access.isPemohon ? (
         <GridContent>
-          <Card>
+          <Card title="Daftar Pengajuan Surat">
             <Table
               dataSource={data}
               columns={columns}
@@ -184,8 +184,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
         </GridContent>
       ) : (
         <GridContent>
-          <Card>
-            {/* Display dashboard data for non-pemohon users */}
+          <Card title="Daftar Antrean Pengajuan Surat">
             <Table
               dataSource={dataDasbor}
               columns={dashboardColumns}

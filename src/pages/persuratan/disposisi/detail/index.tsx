@@ -294,7 +294,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card title="preview surat">
+      <Card title="preview surat" style={{marginTop: 5}}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Data
         </Button>
@@ -311,7 +311,7 @@ const SuratKeluarCreate: React.FC = () => {
       </Card>
 
       {/* Outgoing Letter Form */}
-      {detailData && <Card title="Form Surat Keluar">
+      {detailData && <Card title="Form Surat Keluar"  style={{marginTop: 5}}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}
           initialValues={{
             hal: "Permohonan Izin " + detailData.pengatar_untuk,

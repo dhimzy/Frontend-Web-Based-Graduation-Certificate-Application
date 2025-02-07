@@ -1,14 +1,25 @@
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
-import { Mahasiswa, PaginationParams, SuratMasuk } from '@/utils/data';
-import { render } from '@testing-library/react';
+import { PaginationParams, SuratMasuk } from '@/utils/data';
+import { SearchOutlined } from '@ant-design/icons';
 import { Link, useAccess } from '@umijs/max';
-import { Table} from 'antd';
+import { Button, Input, Space, Table } from 'antd';
 import { useEffect, useState } from 'react';
+
+interface TableFilters {
+  search: string;
+  status: string;
+  dateRange: [string, string] | null;
+}
 
 const SuratMasukPage = () => {
   const [data, setData] = useState<SuratMasuk[]>([]);
+  const [filters, setFilters] = useState<TableFilters>({
+    search: '',
+    status: '',
+    dateRange: null,
+  });
   const [isLoading, setIsLoading] = useState(false);
   const access = useAccess();
   const [pagination, setPagination] = useState<PaginationParams>({
@@ -41,11 +52,49 @@ const SuratMasukPage = () => {
       title: 'Surat',
       dataIndex: ['tipe_surat', 'nama_surat'],
       key: 'surat',
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search surat"
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button onClick={() => confirm()} type="primary" icon={<SearchOutlined />}>
+              Search
+            </Button>
+            <Button onClick={() => clearFilters()}>Reset</Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value, record) =>
+        record.tipe_surat.nama_surat.toLowerCase().includes(value.toLowerCase()),
     },
     {
       title: 'Pengirim',
-      dataIndex: ['mahasiswa','nim'],
+      dataIndex: ['mahasiswa', 'user', 'name'],
       key: 'mahasiswa',
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Search pengirim"
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button onClick={() => confirm()} type="primary" icon={<SearchOutlined />}>
+              Search
+            </Button>
+            <Button onClick={() => clearFilters()}>Reset</Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value, record) =>
+        record.mahasiswa.user.name.toLowerCase().includes(value.toLowerCase()),
     },
     {
       title: 'Tanggal Masuk',

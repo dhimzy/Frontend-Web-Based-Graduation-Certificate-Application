@@ -152,9 +152,6 @@ const DetailSuratKeluarUPA: React.FC = () => {
         onCancel={() => setPreviewVisible(false)}
         width={800}
         footer={[
-          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
-            Cetak
-          </Button>,
           <Button key="close" onClick={() => setPreviewVisible(false)}>
             Tutup
           </Button>,

@@ -1261,9 +1261,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 })
 
                 if (result.status == 201) {
-                  message.success("Pengajuan PKl Berhasil diserahkan ke Fakultas")
+                  message.success("Pengajuan Berhasil diserahkan ke Fakultas")
                 } else {
-                  message.error("Pengajuan PKl Gagal diserahkan ke Fakultas")
+                  message.error("Pengajuan Gagal diserahkan ke Fakultas")
                 }
               } catch (err) {
                 console.log(err)
@@ -1281,7 +1281,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             className="mb-6"
           />
 
-          <Card title="Data Preview" className="mb-6">
+          <Card title="Data Preview" style={{marginTop: 5}}>
             <Row gutter={16}>
               <Col>
                 <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
@@ -1320,7 +1320,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             </Modal>
           </Card>
 
-          <Card title="Document Actions" className="mb-6">
+          <Card title="Alur Dokumen" style={{marginTop: 5}}>
             <Row gutter={[16, 16]} justify="center">
               <Col>
                 <Space direction="vertical" align="center">
@@ -1345,7 +1345,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             </Row>
           </Card>
 
-          <Card title="Unggah Dokumen yang Ditandatangani">
+          <Card title="Unggah Dokumen yang Ditandatangani" style={{marginTop: 5}}>
             <Alert
               message="Persyaratan Dokumen"
               description="Pastikan semua tanda tangan yang diperlukan telah lengkap sebelum mengunggah. Hanya file PDF yang diterima."
@@ -1373,7 +1373,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         </StepsForm.StepForm>
         <StepsForm.StepForm
           title=
-          "Sedang diproses Fakultas"
+          "Diproses Fakultas"
 
           style={{
             maxWidth: window.innerWidth > 768 ? '100%' : '70%',
@@ -1404,9 +1404,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               type="default"
               icon={<EyeOutlined />}
               size="large"
-              onClick={handleDetailPage}
+              onClick={() => {
+                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+              }}
             >
-              Lihat Progress
+              Lihat Detail
             </Button>
           </Card>
 

@@ -1,5 +1,25 @@
 import { ProLayoutProps } from '@ant-design/pro-components';
-import React from 'react';
+
+const getThemeTokens = (theme: 'light' | 'dark') => ({
+  light: {
+    header: {
+      colorBgHeader: '#FFFFFF',
+    },
+    sider: {
+      colorMenuBackground: '#FFFFFF',
+    },
+    bgLayout: '#f2f1f0',
+  },
+  dark: {
+    header: {
+      colorBgHeader: '#fff',
+    },
+    sider: {
+      colorMenuBackground: '#fff',
+    },
+    bgLayout: '#eddeca',
+  },
+})[theme];
 
 /**
  * @name Settings
@@ -19,11 +39,7 @@ const Settings: ProLayoutProps & {
   pwa: false,
   logo: '/logo_undip.png',
   iconfontUrl: '',
-  token: {
-    header: {
-      colorBgHeader: '#FFFFFF', // Warna putih untuk header utama
-    },
-  },
+  token: getThemeTokens('light'),
   // headerContentRender: (props, defaultDom) => (
   //   React.createElement(
   //     React.Fragment,

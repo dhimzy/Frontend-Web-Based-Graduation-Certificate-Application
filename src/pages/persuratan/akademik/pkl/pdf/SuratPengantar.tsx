@@ -1,9 +1,22 @@
-import React from 'react';
-import { Page, Text, View, Document, StyleSheet, Image, Svg, } from '@react-pdf/renderer';
+import React, { useMemo } from 'react';
+import { Page, Text, View, Document, StyleSheet, Image, Svg, Rect, } from '@react-pdf/renderer';
 import logo from '@/images/logo_undip.png'
-import QRCode from 'react-qr-code'
+import { getMatrix } from "qr-code-generator-lib";
 
+interface QRProps {
+  url: string;
+  level?: keyof typeof EcLevels;
+  width?: number;
+  foreground?: string;
+  background?: string;
+}
 
+enum EcLevels {
+  L = 0,
+  M = 1,
+  Q = 2,
+  H = 3,
+}
 
 //  Create styles
 const styles = StyleSheet.create({
@@ -73,6 +86,7 @@ const styles = StyleSheet.create({
     width: 150,
     height: 80,
     marginVertical: 10,
+    top: 30,
     position: 'absolute',
   },
   footer: {
@@ -102,13 +116,45 @@ const styles = StyleSheet.create({
   },
   qrCode: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    right: 80,
+    bottom: 70,
     width: 50,
     height: 50,
   },
 
 });
+
+const QR = ({
+  url,
+  level = "H",
+  width = 64,
+  foreground = "#000",
+  background = "#fff",
+}: QRProps): JSX.Element => {
+  // EcLevels seems to not do anything...
+  // @ts-expect-error qr-code-generator-lib-misstype
+  const matrix = useMemo(() => getMatrix(url), EcLevels[level], [url, level]);
+  const factor = useMemo(() => width / matrix.length, [matrix, width]);
+
+  return (
+    <Svg style={styles.qrCode} width={width} height={width} viewBox={`0 0 ${width} ${width}`}>
+      {matrix.map((row, x) =>
+        row.map((cell, y) => (
+          <Rect
+            key={`${x}-${y}`}
+            x={x * factor}
+            y={y * factor}
+            width={1 * factor}
+            height={1 * factor}
+            // gives better visual result then cell & <Rect .../>
+            // due to rounding errors with factor
+            fill={cell ? foreground : background}
+          />
+        ))
+      )}
+    </Svg>
+  );
+};
 
 const HTMLToPDFParser = (htmlContent: string) => {
   const parseNode = (): React.ReactNode => {
@@ -186,22 +232,22 @@ const hasWakilDekanApproval = (progress) => {
 
 const QRCodeComponent = ({ value }) => (
   <View style={styles.qrCode}>
-    <Svg width="50" height="50">
       <QRCode
         value={value}
         size={50}
         level="L"
         viewBox="0 0 50 50"
       />
-    </Svg>
   </View>
 );
 
 // Create Document Component
 const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
-  const [qrCodeData, setQrCodeData] = React.useState(null);
   const isApproved = hasWakilDekanApproval(formData?.Progress);
-  const trackingUrl = `http://localhost:8080/tracking/${formData?.id}`;
+  let trackingUrl = "";
+  if(isApproved) {
+    trackingUrl = `http://localhost:8000/tracking/${formData?.surat_masuk.id}`;
+  }
 
   return (<Document>
     <Page size="A4" style={styles.page}>
@@ -260,7 +306,7 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
         <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
         {isApproved ? (
           <>
-          <Text>{'\n\n'}</Text>
+          <Text>{'\n\n\n\n'}</Text>
           <Image
             source={require('./signature-wd1.png')}
             style={styles.signatureImage}
@@ -279,7 +325,7 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
         <Text>{formData?.tembusan?.join('\n')}</Text>
       </View>
       {isApproved && (
-          <QRCodeComponent value={trackingUrl} />
+          <QR url={trackingUrl} />
         )}
     </Page>
   </Document >
