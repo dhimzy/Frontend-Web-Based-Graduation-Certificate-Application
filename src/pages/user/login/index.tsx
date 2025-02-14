@@ -197,7 +197,7 @@ const Login: React.FC = () => {
             color: '#fff'
           }}
         >
-          Aplikasi Manajemen Penelitian, Pengabdian Kepada Masyarakat, dan WCU untuk Dosen dan Mahasiswa
+          Aplikasi Persuratan Akademik bagi Mahasiswa Fakultas Sains dan Matematika
         </p>
       </div>
       <Card
