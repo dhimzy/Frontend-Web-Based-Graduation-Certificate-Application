@@ -21,6 +21,7 @@ import { createStyles } from 'antd-style';
 import React, { useState } from 'react';
 import { flushSync } from 'react-dom';
 import Settings from '../../../../config/defaultSettings';
+import { Card } from 'antd/es';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -51,9 +52,20 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      // backgroundImage:
-      //   "url('https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/V-_oS6r-i7wAAAAAAAAAAAAAFl94AQBr')",
-      backgroundSize: '100% 100%',
+      backgroundImage: "url('/images/450.jpg')",
+      backgroundSize: 'contain',
+      backgroundPosition: 'top',
+      backgroundRepeat: 'no-repeat',
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: '#f0f2f5',
+      '@media screen and (max-width: 768px)': {
+        backgroundSize: '100% 50vh', // Makes background image take half height on mobile
+        backgroundPosition: 'top center',
+      },
+      '@media screen and (min-width: 769px)': {
+        backgroundSize: 'contain', // Keeps original sizing for desktop
+      }
     },
   };
 });
@@ -147,40 +159,71 @@ const Login: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <Helmet>
-        <title>
-          {intl.formatMessage({
-            id: 'menu.login',
-            defaultMessage: '登录页',
-          })}
-          - {Settings.title}
-        </title>
-      </Helmet>
-      <div
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginBottom: '32px',
+        width: '100%'
+      }}>
+        <img
+          src="/images/logo-fsm.png"
+          alt="logo"
+          style={{
+            width: '20%',
+            maxWidth: '200px',
+            marginBottom: '16px'
+          }}
+        />
+        <h1 style={
+          {
+            fontSize: '3vh',
+            margin: 0,
+            fontWeight: 'bold',
+            textAlign: 'center',
+            marginBottom: '16px',
+            color: '#fff'
+          }
+        }>
+          SELAMAT DATANG DI PERSURATAN MAHASISWA FSM UNDIP
+        </h1>
+        <p
+          style={{
+            fontSize: '1.5vh',
+            margin: 0,
+            fontWeight: 'bold',
+            textAlign: 'center',
+            marginBottom: '16px',
+            color: '#fff'
+          }}
+        >
+          Aplikasi Manajemen Penelitian, Pengabdian Kepada Masyarakat, dan WCU untuk Dosen dan Mahasiswa
+        </p>
+      </div>
+      <Card
         style={{
-          flex: '1',
-          padding: '32px 0',
+          width: '100%',
+          maxWidth: '500px',
+          height: '60%',
+          borderRadius: '8px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+          justifyContent: 'center',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'center', }}>
-          <img style={{ width: '10vh', marginBottom: '20px' }} src="/logo_undip.png" alt="logo" />
-        </div>
         <LoginForm
           contentStyle={{
-            minHeight: '50vw',
-            minWidth: '30vw',
-            maxWidth: '75vw',
+            padding: '24px 0',
           }}
           title={
-            <div style={{ textAlign: 'center', marginTop: 30, marginBottom: '10px' }}>
-              <p style={{fontSize: '3vh'}}>
-                Selamat Datang<br />di Persuratan Mahasiswa FSM Undip
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <p style={{ fontSize: '3vh', margin: 0 }}>
+                SIGN IN
               </p>
             </div>
           }
           subTitle={
-            <div style={{ marginTop: 50, fontSize: '14px', color: '#666' }}>
-              Silahkan Login
+            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666', marginBottom: '24px' }}>
+              Masukkan Email dan Password Anda
             </div>
           }
           initialValues={{
@@ -238,7 +281,7 @@ const Login: React.FC = () => {
             </>
           )}
         </LoginForm>
-      </div>
+      </Card>
       <Footer />
     </div>
   );

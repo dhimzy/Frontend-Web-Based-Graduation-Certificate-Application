@@ -59,6 +59,7 @@
     "classnames": "^2.5.1",
     "dayjs": "^1.11.13",
     "html-react-parser": "^5.2.2",
+    "lucide-react": "^0.475.0",
     "moment": "^2.30.1",
     "qr-code-generator-lib": "^1.0.1",
     "querystring": "^0.2.1",
@@ -67,6 +68,7 @@
     "react-qr-reader": "3.0.0-beta-1",
     "react-quill": "^2.0.0",
     "signature_pad": "^5.0.4",
+    "styled-components": "^6.1.15",
     "swagger-ui-dist": "^5.18.2"
   },
   "devDependencies": {
