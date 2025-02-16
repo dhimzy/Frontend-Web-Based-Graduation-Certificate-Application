@@ -170,10 +170,10 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     try {
       const axios = new AxiosService();
       // Replace '12345' with actual NIM from user context/session
-      const response = await axios.get('/v1/pengajuan/pemohon/24060121140151');
+      const response = await axios.get('/v1/pengajuan/pemohon/24060121120011');
 
       const result = response.data.data.find(
-        (app) => app.tipe_suratId === 'ak08' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
+        (app) => app.tipe_suratId === 'ak8' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
       );
 
 
@@ -478,8 +478,9 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     };
   
     const onFinish = async (values: Record<string, any>) => {
+      console.log(values)
       const formData = new FormData();
-      formData.append('tipe_suratId', 'ak08');
+      formData.append('tipe_suratId', 'ak8');
       formData.append('information', JSON.stringify(values));
       formData.append('listLampiran', listLampiran.toString());
   
@@ -664,7 +665,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 >
                   <ProFormText
                     label={fieldLabels.tempat_lahir}
-                    name="tempat lahir"
+                    name="tempat_lahir"
                     // tooltip="Anda saat ini semester berapa ?"
                     rules={[
                       {
@@ -680,7 +681,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 <Col lg={6} md={12} sm={24}>
                   <ProFormDatePicker
                     label={fieldLabels.tanggal_lahir}
-                    name="tanggal lahir"
+                    name="tanggal_lahir"
                     // tooltip="Tuliskan jumlah SKS yang sudah anda tempuh hingga saat ini (cek di Transkrip Terbaik pada akun SIAP)"
                     rules={[
                       {
@@ -706,7 +707,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 >
                   <ProFormText
                     label={fieldLabels.alamat}
-                    name="Alamat"
+                    name="alamat"
                     tooltip="Tuliskan Alamat anda (Sesuai KTP)"
                     rules={[
                       {
