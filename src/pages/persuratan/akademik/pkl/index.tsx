@@ -481,12 +481,12 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   return (
     // >
     <PageContainer
-      style={{ width: '90%' }}
+      style={{ width: '100%' }}
     >
       <StepsForm
         current={current}
         onCurrentChange={setCurrent}
-        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '80%' }}
+        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '100%' }}
         submitter={{
           render: (props, dom) => {
             if (props.step === 1) {
@@ -505,7 +505,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',  // Full width on mobile
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',  // Full width on mobile
             padding: '0 8px',
             margin: '0'  // Add some padding
           }}
@@ -1246,7 +1246,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         <StepsForm.StepForm
           title="Submit Lampiran"
           style={{
-            maxWidth: '80%',  // Full width on mobile
+            maxWidth: '100%',  // Full width on mobile
             padding: '0 8px',
             margin: '0'  // Add some padding
           }}
@@ -1376,7 +1376,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           "Diproses Fakultas"
 
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',
             margin: '0 auto',
             padding: '24px'
           }}

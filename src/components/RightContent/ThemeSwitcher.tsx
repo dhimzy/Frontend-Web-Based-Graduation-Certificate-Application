@@ -6,16 +6,21 @@ import { EyeFilled } from '@ant-design/icons';
 const getThemeTokens = (theme: 'light' | 'dark') => ({
   light: {
     header: {
-      colorBgHeader: '#FFFFFF',
+      colorBgHeader: '#0079BD',
+      colorTextMenuSecondary: '#0079BD',
+      colorTextMenu: '#0079BD',
+      colorTextMenuActive: '#0079BD',
+      colorTextMenuSelected: '#0079BD',
+      colorTextMenuHover: '#0079BD',
     },
     sider: {
       colorMenuBackground: '#FFFFFF',
     },
-    bgLayout: '#f2f1f0',
+    bgLayout: "#ECEEF6",
   },
   dark: {
     header: {
-      colorBgHeader: '#fff',
+      colorBgHeader: '#0079BD',
     },
     sider: {
       colorMenuBackground: '#fff',
@@ -41,7 +46,7 @@ const ThemeSwitcher: React.FC = () => {
   return (
     <Space direction="vertical">
       <Switch
-        checkedChildren={<EyeFilled/>}
+        checkedChildren={<EyeFilled />}
         unCheckedChildren={"👁️"}
         onChange={toggleTheme}
       />

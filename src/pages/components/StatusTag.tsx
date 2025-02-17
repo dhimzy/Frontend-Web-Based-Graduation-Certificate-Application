@@ -11,9 +11,9 @@ const statusConfig: Record<string, StatusConfig> = {
   // General Status
   DISETUJUI: { color: 'green', text: 'Disetujui' },
   DITOLAK: { color: 'red', text: 'Ditolak' },
-  ANTREAN: { color: 'yellow', text: 'Dalam Antrean' },
+  ANTREAN: { color: 'orange', text: 'Dalam Antrean' },
   REVISI: { color: 'red', text: 'Perlu Revisi' },
-  PENOMORAN: { color: 'yellow', text: 'Proses Penomoran' },
+  PENOMORAN: { color: 'orange', text: 'Proses Penomoran' },
   TOLAK: { color: 'red', text: 'Ditolak' },
   TERBIT: { color: 'green', text: 'Terbit' },
   MENUNGGU_LAMPIRAN_TANDA_TANGAN: { color: 'orange', text: 'Menunggu Tanda Tangan' },

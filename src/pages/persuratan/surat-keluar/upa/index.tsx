@@ -6,6 +6,7 @@ import {
   HistoryOutlined,
   PrinterOutlined,
   SaveOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import { PDFViewer } from '@react-pdf/renderer';
 import {
@@ -24,6 +25,7 @@ import {
   Space,
   Timeline,
   Typography,
+  Tooltip,
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
@@ -41,6 +43,43 @@ const DetailSuratKeluarUPA: React.FC = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [historyVisible, setHistoryVisible] = useState(false);
   const [latestNumber, setLatestNumber] = useState<string>('');
+  const [currentCounter, setCurrentCounter] = useState<number>(0);
+
+  const romanNumerals = [
+    'I', 'II', 'III', 'IV', 'V', 'VI',
+    'VII', 'VIII', 'IX', 'X', 'XI', 'XII'
+  ];
+
+  const generateSuratNumber = () => {
+    const now = new Date();
+    const month = now.getMonth(); // 0-11
+    const year = now.getFullYear();
+    const romanMonth = romanNumerals[month];
+
+    // Increment counter for XXXX part
+    const newCounter = currentCounter + 1;
+    setCurrentCounter(newCounter);
+
+    // Pad the counter with zeros
+    const paddedCounter = newCounter.toString().padStart(4, '0');
+
+    const generatedNumber = `XXXX/UN7.F8/AK/${romanMonth}/${year}`;
+
+    form.setFieldsValue({
+      nomor_surat: generatedNumber
+    });
+  };
+
+  const fetchLatestCounter = async () => {
+    try {
+      const axios = new AxiosService();
+      const response = await axios.get('/v1/pengajuan/latest-counter');
+      setCurrentCounter(response.data.counter || 0);
+    } catch (error) {
+      console.error('Failed to fetch latest counter:', error);
+      message.error('Gagal mengambil nomor urut terakhir');
+    }
+  };
 
   const fetchSuratKeluar = async () => {
     try {
@@ -55,19 +94,9 @@ const DetailSuratKeluarUPA: React.FC = () => {
     }
   };
 
-  // const fetchLatestNumber = async () => {
-  //   try {
-  //     const axios = new AxiosService();
-  //     const response = await axios.get('/v1/pengajuan/latest-number');
-  //     setLatestNumber(response.data.latest_number);
-  //   } catch (error) {
-  //     message.error('Gagal mengambil nomor surat terakhir');
-  //   }
-  // };
-
   useEffect(() => {
     fetchSuratKeluar();
-    // fetchLatestNumber();
+    // fetchLatestCounter();
   }, []);
 
   const handleAssignNumber = async (values: any) => {
@@ -76,11 +105,11 @@ const DetailSuratKeluarUPA: React.FC = () => {
       const axios = new AxiosService();
       await axios.patch(`/v1/pengajuan/surat-keluar/${id}/giveNoSurat`, {
         nomorSurat: values.nomor_surat,
-        keterangan: values.keterangan
+        keterangan: values.keterangan,
+        counter: currentCounter // Send the current counter to update on backend
       });
 
       message.success('Nomor surat berhasil ditetapkan');
-      // history.push('/surat-keluar/upa');
     } catch (error) {
       message.error('Gagal menetapkan nomor surat');
     } finally {
@@ -107,15 +136,6 @@ const DetailSuratKeluarUPA: React.FC = () => {
         </Col>
       </Row>
       <Divider />
-
-      {latestNumber && (
-        <Alert
-          message={`Nomor Surat Terakhir: ${latestNumber}`}
-          type="info"
-          showIcon
-          className="mb-4"
-        />
-      )}
 
       <Card className="mb-6">
         <Descriptions
@@ -146,6 +166,48 @@ const DetailSuratKeluarUPA: React.FC = () => {
         </Button>
       </Card>
 
+      <Card title="Form Pemberian Nomor Surat">
+        <Form form={form} layout="vertical" onFinish={handleAssignNumber}>
+          <Row gutter={16}>
+            <Col span={24} lg={12}>
+              <Form.Item
+                name="nomor_surat"
+                label="Nomor Surat"
+                tooltip="Format: XXXX/UN7.F8/AK/I/2025"
+                rules={[{ required: true, message: 'Masukkan nomor surat' }]}
+              >
+                <Input
+                  prefix={<FileTextOutlined />}
+                  placeholder="Contoh: 0001/UN7.F8/AK/I/2025"
+                  suffix={
+                    <Tooltip title="Generate nomor otomatis">
+                      <Button
+                        type="text"
+                        icon={<ReloadOutlined />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          generateSuratNumber();
+                        }}
+                      />
+                    </Tooltip>
+                  }
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item name="keterangan" label="Keterangan (opsional)">
+            <TextArea rows={4} placeholder="Tambahkan keterangan jika diperlukan" />
+          </Form.Item>
+
+          <Form.Item>
+            <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
+              Simpan Nomor Surat
+            </Button>
+          </Form.Item>
+        </Form>
+      </Card>
+
       <Modal
         title="Preview Surat Keluar"
         visible={previewVisible}
@@ -163,36 +225,6 @@ const DetailSuratKeluarUPA: React.FC = () => {
           </PDFViewer>
         )}
       </Modal>
-
-      <Card title="Form Pemberian Nomor Surat">
-        <Form form={form} layout="vertical" onFinish={handleAssignNumber}>
-          <Row gutter={16}>
-            <Col span={24} lg={12}>
-              <Form.Item
-                name="nomor_surat"
-                label="Nomor Surat"
-                tooltip="XXXX/UN7.F8/AK/I/2025"
-                rules={[{ required: true, message: 'Masukkan nomor surat' }]}
-              >
-                <Input prefix={<FileTextOutlined />} placeholder="Contoh: XXXX/UN7.F8/AK/I/2025" />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item name="keterangan" label="Keterangan (opsional)">
-            <TextArea rows={4} placeholder="Tambahkan keterangan jika diperlukan" />
-          </Form.Item>
-
-          <Form.Item
-          >
-            <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
-              Simpan Nomor Surat
-            </Button>
-          </Form.Item>
-        </Form>
-      </Card>
-
-
 
       <Modal
         title="Riwayat Surat"

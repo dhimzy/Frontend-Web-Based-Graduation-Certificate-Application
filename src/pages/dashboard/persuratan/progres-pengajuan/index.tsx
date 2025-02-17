@@ -1,5 +1,6 @@
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SendComment from '@/pages/components/SendComment';
 import { getStatusTag } from '@/pages/components/StatusTag';
@@ -131,17 +132,11 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       </Row>
       <Divider />
 
-      <Card >
-        <Steps direction='vertical' current={getCurrentStep()}>
-          <Step title="Pengajuan" description="Pengajuan Berkas AK15" />
-          <Step title="Verifikasi" description="Verifikasi Berkas AK15 oleh Supervisor Akademik" />
-          <Step title="Pembuatan" description="Pembuatan Surat Pengantar oleh Petugas Akademik" />
-          <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Supervisor Akademik" />
-          <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Manajer Tata Usaha" />
-          <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
-          <Step title="Penomoran" description="Pemberian Nomor Surat Pengantar oleh UPA" />
-          <Step title="Selesai" description="Surat Dapat Diunduh" />
-        </Steps>
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep()}
+          progresses={suratMasuk?.progresses}
+        />
       </Card>
 
       <Card style={{ marginTop: 5 }}>
@@ -186,7 +181,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
 
         </Descriptions>
       </Card>
-      <Card title="Isi Agenda" style={{ marginTop: 5 }}>
+      <Card title="Data Surat" style={{ marginTop: 5 }}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Detail Surat
         </Button>

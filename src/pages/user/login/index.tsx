@@ -16,9 +16,9 @@ import {
   ProFormText,
 } from '@ant-design/pro-components';
 import { FormattedMessage, Helmet, SelectLang, useIntl, useModel } from '@umijs/max';
-import { Alert, message, Tabs } from 'antd';
+import { Alert, message, Tabs, Button, Divider } from 'antd';
 import { createStyles } from 'antd-style';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Settings from '../../../../config/defaultSettings';
 import { Card } from 'antd/es';
@@ -60,13 +60,24 @@ const useStyles = createStyles(({ token }) => {
       alignItems: 'center',
       backgroundColor: '#f0f2f5',
       '@media screen and (max-width: 768px)': {
-        backgroundSize: '100% 50vh', // Makes background image take half height on mobile
+        backgroundSize: '100% 50vh',
         backgroundPosition: 'top center',
       },
       '@media screen and (min-width: 769px)': {
-        backgroundSize: 'contain', // Keeps original sizing for desktop
+        backgroundSize: 'contain',
       }
     },
+    ssoButton: {
+      width: '100%',
+      height: '40px',
+      fontSize: '16px',
+      fontWeight: 500,
+      marginBottom: '24px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px',
+    }
   };
 });
 
@@ -110,9 +121,36 @@ const LoginMessage: React.FC<{
 const Login: React.FC = () => {
   const [userLoginState, setUserLoginState] = useState<API.LoginResult>({});
   const [type, setType] = useState<string>('account');
-  const { initialState, setInitialState } = useModel('@@initialState');
+  const { initialState , refresh, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
   const intl = useIntl();
+
+  useEffect(() => {
+    // Check for token in URL
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+
+    if (token) {
+      // Set the token and refresh state
+      document.cookie = `auth=${token}; path=/; secure; samesite=none`;
+      refresh().then(() => {
+        history.push('/');
+      });
+    }
+  }, []);
+
+  const handleSSOLogin = () => {
+    // Replace this URL with your actual SSO endpoint
+    const ssoUrl = `http://localhost:5173/sso/`
+    const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
+    const redirectUri = `http://localhost:8000/`;
+
+    // Construct the SSO URL with query parameters
+    const ssoLoginUrl = `${ssoUrl}/?client_id=${clientId}&redirect_uri=${redirectUri}`;
+
+    // Redirect to SSO login page
+    window.location.href = ssoLoginUrl;
+  }
 
   const fetchUserInfo = async () => {
     const userInfo = await initialState?.fetchUserInfo?.();
@@ -233,6 +271,23 @@ const Login: React.FC = () => {
             await handleSubmit(values as API.LoginParams);
           }}
         >
+          <Button
+            type="primary"
+            className={styles.ssoButton}
+            onClick={handleSSOLogin}
+          >
+            <img
+              src="/logo_undip.png"
+              alt="UNDIP SSO"
+              style={{ width: '24px' }}
+            />
+            Login dengan SSO UNDIP
+          </Button>
+
+          <Divider style={{ margin: '24px 0' }}>
+            <span style={{ color: '#666', padding: '0 8px' }}>atau</span>
+          </Divider>
+
           {status === 'error' && loginType === 'account' && (
             <LoginMessage
               content={"Akun tidak ditemukan!"}

@@ -7,13 +7,14 @@ const Footer: React.FC = () => {
     <DefaultFooter
       style={{
         background: 'none',
+        color: '#ffffff',
       }}
       copyright="Copyright 2025"
       links={[
         {
-          key: 'Ant Design Pro',
+          key: 'UP2TI FSM UNDIP',
           title: 'UP2TI FSM UNDIP',
-          href: 'https://pro.ant.design',
+          href: '#',
           blankTarget: true,
         },
         // {
