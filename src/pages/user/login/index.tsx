@@ -15,7 +15,7 @@ import {
   ProFormCheckbox,
   ProFormText,
 } from '@ant-design/pro-components';
-import { FormattedMessage, Helmet, SelectLang, useIntl, useModel } from '@umijs/max';
+import { FormattedMessage, Helmet, history, SelectLang, useIntl, useModel } from '@umijs/max';
 import { Alert, message, Tabs, Button, Divider } from 'antd';
 import { createStyles } from 'antd-style';
 import React, { useEffect, useState } from 'react';
@@ -121,7 +121,7 @@ const LoginMessage: React.FC<{
 const Login: React.FC = () => {
   const [userLoginState, setUserLoginState] = useState<API.LoginResult>({});
   const [type, setType] = useState<string>('account');
-  const { initialState , refresh, setInitialState } = useModel('@@initialState');
+  const { initialState, refresh, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
   const intl = useIntl();
 
@@ -143,7 +143,7 @@ const Login: React.FC = () => {
     // Replace this URL with your actual SSO endpoint
     const ssoUrl = `http://localhost:5173/sso/`
     const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
-    const redirectUri = `http://localhost:8000/`;
+    const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app/`;
 
     // Construct the SSO URL with query parameters
     const ssoLoginUrl = `${ssoUrl}/?client_id=${clientId}&redirect_uri=${redirectUri}`;
@@ -170,8 +170,6 @@ const Login: React.FC = () => {
       const msg = await api.login({ ...values, type });
 
       if (msg.status === 200) {
-        document.cookie = `auth=${msg.data.data}; path=/; domain=.run.app; secure; samesite=none; max-age=${7 * 86400}`;
-
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: 'pages.login.success',
           defaultMessage: '登录成功！',
@@ -180,10 +178,12 @@ const Login: React.FC = () => {
         await fetchUserInfo();
 
         const urlParams = new URL(window.location.href).searchParams;
-        window.location.href = urlParams.get('redirect') || '/';
+        const redirectPath = urlParams.get('redirect') || '/';
+        await fetchUserInfo();
+        setUserLoginState(msg);
+        history.push(redirectPath);
         return;
       }
-      setUserLoginState(msg);
     } catch (error) {
       console.log(error);
       const defaultLoginFailureMessage = intl.formatMessage({

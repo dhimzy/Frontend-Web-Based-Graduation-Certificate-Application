@@ -38,7 +38,7 @@ const Settings: ProLayoutProps & {
   colorWeak: false,
   title: '',
   splitMenus: false,
-  pwa: false,
+  pwa: true,
   logo: '/images/logo-fsm.png',
   iconfontUrl: '',
   token: getThemeTokens('light'),
