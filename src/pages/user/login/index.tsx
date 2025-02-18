@@ -141,9 +141,9 @@ const Login: React.FC = () => {
 
   const handleSSOLogin = () => {
     // Replace this URL with your actual SSO endpoint
-    const ssoUrl = `http://localhost:5173/sso/`
+    const ssoUrl = `https://apps-fsm.undip.ac.id/sso/`
     const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
-    const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app/`;
+    const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app`;
 
     // Construct the SSO URL with query parameters
     const ssoLoginUrl = `${ssoUrl}/?client_id=${clientId}&redirect_uri=${redirectUri}`;

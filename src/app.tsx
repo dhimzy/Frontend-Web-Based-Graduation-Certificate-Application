@@ -32,24 +32,12 @@ export async function getInitialState(): Promise<{
       if (token) {
         // Try multiple cookie setting approaches
         try {
-          // Approach 1: Basic cookie setting
-          document.cookie = `auth=${token}`;
-          console.log('Tried basic cookie setting');
-
-          // Approach 2: More permissive settings
-          document.cookie = `auth=${token}; path=/`;
-          console.log('Tried with path');
-
           // Approach 3: Development-friendly settings
           if (window.location.hostname === 'localhost') {
             document.cookie = `auth=${token}; path=/; samesite=lax`;
           } else {
             document.cookie = `auth=${token}; path=/; secure; samesite=lax`;
           }
-          console.log('Tried with security settings');
-
-          // Debug: Log all cookies
-          console.log('Current cookies:', document.cookie);
 
           // Verify cookie was set
           const cookies = document.cookie.split(';');
@@ -79,10 +67,16 @@ export async function getInitialState(): Promise<{
           'Content-Type': 'application/json',
         }
       });
-
-      console.log('API response:', response.data);
-      const data = response.data as { data: API.CurrentUser };
-      return data.data;
+      if (response.status === 200) {
+        await fetchUserInfo();
+        const urlParams = new URL(window.location.href).searchParams;
+        const redirect = urlParams.get('redirect') || '/';
+        history.push(redirect);
+        return response.data;
+      } else {
+        history.push('/user/login');
+        return undefined;
+      }
     } catch (error) {
       console.error('Error in fetchUserInfo:', error);
       history.push('/user/login');
