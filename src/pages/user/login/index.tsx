@@ -22,6 +22,7 @@ import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Settings from '../../../../config/defaultSettings';
 import { Card } from 'antd/es';
+import { AxiosService } from '@/utils/axios';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -124,20 +125,6 @@ const Login: React.FC = () => {
   const { initialState, refresh, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
   const intl = useIntl();
-
-  useEffect(() => {
-    // Check for token in URL
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-
-    if (token) {
-      // Set the token and refresh state
-      document.cookie = `auth=${token}; path=/; secure; samesite=none`;
-      refresh().then(() => {
-        history.push('/');
-      });
-    }
-  }, []);
 
   const handleSSOLogin = () => {
     // Replace this URL with your actual SSO endpoint

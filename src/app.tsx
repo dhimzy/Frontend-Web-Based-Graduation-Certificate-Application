@@ -57,6 +57,8 @@ export async function getInitialState(): Promise<{
 
         // Remove token from URL regardless of cookie success
         history.replace(window.location.pathname);
+      }else{
+        console.log('No token found in URL');
       }
 
       const axios = new AxiosService();
@@ -67,19 +69,17 @@ export async function getInitialState(): Promise<{
           'Content-Type': 'application/json',
         }
       });
+
       if (response.status === 200) {
-        await fetchUserInfo();
-        const urlParams = new URL(window.location.href).searchParams;
-        const redirect = urlParams.get('redirect') || '/';
-        history.push(redirect);
-        return response.data;
+        console.log('Ambil lagi donk:', response.data.data);
+        return response.data.data as API.CurrentUser;
       } else {
-        history.push('/user/login');
+        history.push(loginPath);
         return undefined;
       }
     } catch (error) {
       console.error('Error in fetchUserInfo:', error);
-      history.push('/user/login');
+      history.push(loginPath);
       return undefined;
     }
   };
@@ -118,6 +118,7 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     onPageChange: () => {
       const { location } = history;
       // 如果没有登录，重定向到 login
+      console.log(initialState?.currentUser);
       if (!initialState?.currentUser && location.pathname !== loginPath) {
         if (location.pathname === trackingPath) {
         } else {
