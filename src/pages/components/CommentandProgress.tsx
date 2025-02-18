@@ -3,6 +3,7 @@ import { Card, Timeline, Button, Divider, Tag, Row, Col } from 'antd';
 import { UserOutlined, CalendarOutlined } from '@ant-design/icons';
 import SendComment from './SendComment'; // Your existing SendComment component
 import { formatTanggal } from './FormatTanggalUmumIndo';
+import { getStatusTag } from './StatusTag';
 
 // Comments Component
 export const CommentsSection = ({ comments = [], id, komentator, type }) => {
@@ -71,7 +72,7 @@ export const ProgressSection = ({ progresses = [] }) => {
       <Timeline>
         {displayedProgress.map((progress) => (
           <Timeline.Item
-            color={progress.status === 'DITOLAK' ? 'red' : 'blue'}
+            color={progress.status === 'DITOLAK' ? 'red' : 'green'}
             key={progress.id}
           >
             <p>
@@ -83,9 +84,7 @@ export const ProgressSection = ({ progresses = [] }) => {
             </p>
             <p>
               Status:{' '}
-              <Tag color={progress.status === 'DITOLAK' ? 'error' : 'processing'}>
-                {progress.status}
-              </Tag>
+              {getStatusTag(progress.status)}
             </p>
             <p>Catatan: {progress.keterangan}</p>
           </Timeline.Item>

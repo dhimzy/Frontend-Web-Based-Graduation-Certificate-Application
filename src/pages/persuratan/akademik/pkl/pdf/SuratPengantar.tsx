@@ -246,7 +246,7 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
   const isApproved = hasWakilDekanApproval(formData?.Progress);
   let trackingUrl = "";
   if(isApproved) {
-    trackingUrl = `https://frontend-service-911067633228.asia-southeast2.run.app/tracking/${formData?.surat_masuk.id}`;
+    trackingUrl = `https://localhost:3000/tracking/${formData?.surat_masuk.id}`;
   }
 
   return (<Document>
