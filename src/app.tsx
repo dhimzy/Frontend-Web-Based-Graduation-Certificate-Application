@@ -28,40 +28,18 @@ export async function getInitialState(): Promise<{
       // Check for token in URL
       const params = new URLSearchParams(window.location.search);
       const token = params.get('token');
+      const axios = new AxiosService();
 
       if (token) {
-        // Try multiple cookie setting approaches
-        try {
-          // Approach 3: Development-friendly settings
-          if (window.location.hostname === 'localhost') {
-            document.cookie = `auth=${token}; path=/; samesite=lax`;
-          } else {
-            document.cookie = `auth=${token}; path=/; secure; samesite=lax`;
-          }
 
-          // Verify cookie was set
-          const cookies = document.cookie.split(';');
-          const authCookie = cookies.find(cookie => cookie.trim().startsWith('auth='));
+        const result = await axios.get(`/auth/callback?token=${token}`);
+        console.log('Token found in URL:', result);
 
-          if (!authCookie) {
-            console.log('Cookie verification failed. Available cookies:', cookies);
-            console.log('Cookie setting permission:', navigator.cookieEnabled);
-            console.log('Protocol:', window.location.protocol);
-            console.log('Hostname:', window.location.hostname);
-          } else {
-            console.log('Cookie set successfully:', authCookie);
-          }
-        } catch (cookieError) {
-          console.error('Cookie setting error details:', cookieError);
-        }
-
-        // Remove token from URL regardless of cookie success
         history.replace(window.location.pathname);
       }else{
         console.log('No token found in URL');
       }
 
-      const axios = new AxiosService();
       // Add credentials and explicit content type
       const response = await axios.get('/currentUser', {
         withCredentials: true,
@@ -70,8 +48,9 @@ export async function getInitialState(): Promise<{
         }
       });
 
+      console.log('Response', response)
+
       if (response.status === 200) {
-        console.log('Ambil lagi donk:', response.data.data);
         return response.data.data as API.CurrentUser;
       } else {
         history.push(loginPath);

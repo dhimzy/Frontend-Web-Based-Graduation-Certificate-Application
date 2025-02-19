@@ -166,7 +166,6 @@ const Login: React.FC = () => {
 
         const urlParams = new URL(window.location.href).searchParams;
         const redirectPath = urlParams.get('redirect') || '/';
-        await fetchUserInfo();
         setUserLoginState(msg);
         history.push(redirectPath);
         return;
