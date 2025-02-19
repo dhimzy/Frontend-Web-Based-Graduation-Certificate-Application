@@ -99,7 +99,8 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       // 如果没有登录，重定向到 login
       console.log(initialState?.currentUser);
       if (!initialState?.currentUser && location.pathname !== loginPath) {
-        if (location.pathname === trackingPath) {
+        const isTrackingPath = /^\/tracking(\/\d+)?$/.test(location.pathname);
+        if (isTrackingPath) {
         } else {
           history.push(loginPath);
         }

@@ -33,9 +33,9 @@ export default [
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
-        name: 'Pengajuan PKL, Survey, Penelitian',
+        name: 'Surat Pengantar',
         icon: 'TeamOutlined',
-        toolbar: 'Pengajuan PKL, Survey, Penelitian',
+        toolbar: 'Pengajuan Surat Pengantar PKL, Survey,dan Penelitian',
         component: './persuratan/akademik/pkl',
       },
       {
@@ -88,13 +88,13 @@ export default [
     routes: [
       {
         path: '/surat/surat-masuk',
-        name: 'surat masuk',
+        name: 'Surat Masuk',
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-masuk',
       },
       {
         path: '/surat/surat-keluar',
-        name: 'surat keluar',
+        name: 'Surat Keluar',
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-keluar',
       },

@@ -4,7 +4,7 @@ import { AxiosService } from '@/utils/axios';
 import { PaginationParams, SuratMasuk } from '@/utils/data';
 import { SearchOutlined } from '@ant-design/icons';
 import { Link, useAccess } from '@umijs/max';
-import { Button, Card, Input, Space, Table, message } from 'antd';
+import { Button, Card, DatePicker, Input, Space, Table, message } from 'antd';
 import { useEffect, useState } from 'react';
 
 interface TableFilters {
@@ -166,7 +166,38 @@ const SuratMasukPage = () => {
       title: 'Tanggal Masuk',
       dataIndex: 'updatedAt',
       key: 'tanggal_pengajuan',
-      render: (tanggal: string) => formatTanggal(tanggal)
+      render: (tanggal: string) => formatTanggal(tanggal),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker.RangePicker
+            value={selectedKeys[0]}
+            onChange={(dates) => {
+              setSelectedKeys(dates ? [dates] : []);
+            }}
+            style={{ marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+            >
+              Filter
+            </Button>
+            <Button onClick={clearFilters} size="small">
+              Reset
+            </Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value: any, record) => {
+        if (!value || !value[0] || !value[1]) return true;
+        const recordDate = new Date(record.updatedAt);
+        const startDate = new Date(value[0]);
+        const endDate = new Date(value[1]);
+        return recordDate >= startDate && recordDate <= endDate;
+      },
     },
     {
       title: 'Aksi',
