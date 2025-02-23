@@ -316,7 +316,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);

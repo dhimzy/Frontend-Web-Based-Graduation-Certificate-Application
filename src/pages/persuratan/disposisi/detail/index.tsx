@@ -20,11 +20,12 @@ import {
   Typography,
 } from 'antd';
 import moment from 'moment';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
+import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline';
@@ -38,10 +39,10 @@ import {
   Underline as UnderlineIcon
 } from 'lucide-react';
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
 import { ResponsiveSpace } from '../../surat-masuk/detail';
 
 const { Title } = Typography;
-const { TextArea } = Input;
 
 interface DispositionDetail {
   id: number;
@@ -124,7 +125,6 @@ const SuratKeluarCreate: React.FC = () => {
     },
   });
 
-
   const handleCancelPDF = () => {
     setIsModalPDFVisible2(false);
   };
@@ -149,12 +149,9 @@ const SuratKeluarCreate: React.FC = () => {
     }
   };
 
-
-
   const fetchSigners = async () => {
     try {
       const axios = new AxiosService();
-      // masih bisa berubah
       const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7] });
       setSigners(response.data.data);
     } catch (error) {
@@ -167,22 +164,35 @@ const SuratKeluarCreate: React.FC = () => {
     fetchSigners();
   }, []);
 
-
-
   const handleSubmit = async (values: any) => {
     try {
       setLoading(true);
       const axios = new AxiosService();
-
-      await axios.post('/v1/pengajuan/surat-keluar', {
-        ...values,
-        id_disposisi: dispositionDetail?.id,
-        id_surat_masuk: suratMasukDetail?.id,
-        tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
-      });
-
+    
+      if (suratMasukDetail?.tipe_suratId === 'srb') {
+        await axios.post('/v1/pengajuan/surat-keluar', {
+          ...values,
+          id_disposisi: dispositionDetail?.id,
+          id_surat_masuk: suratMasukDetail?.id,
+          tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
+          lampiran: '-',
+          hal: '-',
+          tujuan_surat: '-',
+          tembusan: ['-'],
+          isi_surat: values.isi_surat,
+          pemberi_tanda_tangan: values.pemberi_tanda_tangan
+        });
+      } else {
+        // Handle kasus non-SRB seperti sebelumnya
+        await axios.post('/v1/pengajuan/surat-keluar', {
+          ...values,
+          id_disposisi: dispositionDetail?.id,
+          id_surat_masuk: suratMasukDetail?.id,
+          tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD')
+        });
+      }
+  
       message.success('Surat keluar berhasil dibuat');
-      // history.push('/surat-keluar');
     } catch (error) {
       message.error('Gagal membuat surat keluar');
     } finally {
@@ -190,46 +200,84 @@ const SuratKeluarCreate: React.FC = () => {
     }
   };
 
-
   const isiSuratDefault = (pengatar_untuk: string, jenjang: string, prodi: string, departemen: string, nama: string, nim: string, judul: string,) => {
-
     return `<p>Sehubungan dengan kegiatan ${nama} mahasiswa Program Studi ${jenjang} ${prodi} Departemen ${departemen} Fakultas Sains dan Matematika Universitas Diponegoro tersebut di bawah ini:</p>
-  <br/>
-  <p>
-  Nama&nbsp;&nbsp;:&nbsp;&nbsp; ${nama}<br/>
-  NIM&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp; ${nim}<br/>
-  Judul&nbsp;&nbsp&nbsp;:&nbsp;&nbsp; ${judul}
-  </p>
-  <br>
-  <p>dengan ini mohon diizinkan bagi mahasiswa tersebut untuk melaksanakan ${pengatar_untuk} di Instansi Saudara. Segala persyaratan dan konsekuensi yang ada menjadi tanggung jawab mahasiswa yang bersangkutan.</p>
-  <br>
-  <p>Atas perhatian Saudara kami ucapkan terimakasih.</p>`;
+    <br/>
+    <p>
+    Nama&nbsp;&nbsp;:&nbsp;&nbsp; ${nama}<br/>
+    NIM&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp; ${nim}<br/>
+    Judul&nbsp;&nbsp&nbsp;:&nbsp;&nbsp; ${judul}
+    </p>
+    <br>
+    <p>dengan ini mohon diizinkan bagi mahasiswa tersebut untuk melaksanakan ${pengatar_untuk} di Instansi Saudara. Segala persyaratan dan konsekuensi yang ada menjadi tanggung jawab mahasiswa yang bersangkutan.</p>
+    <br>
+    <p>Atas perhatian Saudara kami ucapkan terimakasih.</p>`;
+  }
+  
+  const isiSuratRekomendasiBeasiswa = (nama: string, nim: string, tempat_lahir: string, tanggal_lahir: string, kontak: string, tahun_akademik: string, Departemen: string, semester: string, IPK: string, IPS: string, nama_beasiswa: string) => {
+      const tahunAkademik = detailData.tahun_akademik;
+      let formattedTahunAkademik = 'N/A';
+      if (Array.isArray(tahunAkademik) && tahunAkademik.length === 2) {
+        const [startDate, endDate] = tahunAkademik;
+        const startYear = moment(startDate).year();
+        const endYear = moment(endDate).year();
+        formattedTahunAkademik = `${startYear}/${endYear}`;
+      }
+    return `<p>Dekan Fakultas Sains dan Matematika Universitas Diponegoro dengan ini menerangkan: </p>
+    <p>
+        Nama&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${nama}<br/>
+        NIM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${nim}<br/>
+        Tempat/Tgl Lahir&nbsp;&nbsp;&nbsp;: ${tempat_lahir}, ${tanggal_lahir}<br/>
+        No HP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${kontak}<br/>
+    </p>
+    <p>Pada tahun akademik ${formattedTahunAkademik} terdaftar sebagai mahasiswa Fakultas Sains dan Matematika Universitas Diponegoro</p>
+    <p>
+        Jurusan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${Departemen}<br/>
+        Semester&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${semester}<br/>
+        IPK&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${IPK}<br/>
+        IPS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${IPS}<br/>
+    </p>
+    <p>
+    Surat rekomendasi ini dibuat untuk keperluan : Pengajuan Beasiswa ${nama_beasiswa}<br/>
+    Serta menerangkan bahwa mahasiswa yang bersangkutan:<br/>
+    </p>
+    <p>
+    - Tidak sedang mengajukan atau menerima beasiswa dari instansi lain<br/>
+    - Berstatus aktif kuliah<br/>
+    - Berkelakuan baik<br/>
+    </p>
+    <p>Demikian untuk diketahui dan dipergunakan sebagaimana mestinya.</p>`;
   }
 
   useEffect(() => {
     if (editor && detailData) {
-      const defaultContent = isiSuratDefault(
-        detailData.pengatar_untuk,
-        detailData.jenjang,
-        detailData.Prodi,
-        detailData.Departemen,
-        detailData.nama,
-        detailData.nim,
-        detailData.judul
-      );
+      const defaultContent = suratMasukDetail?.tipe_suratId === 'srb' 
+        ? isiSuratRekomendasiBeasiswa(
+            detailData.nama,
+            detailData.nim,
+            detailData.tempat_lahir,
+            detailData.tanggal_lahir,
+            detailData.kontak,
+            detailData.tahun_akademik,
+            detailData.Departemen,
+            detailData.semester,
+            detailData.IPK,
+            detailData.IPS,
+            detailData.nama_beasiswa
+          )
+        : isiSuratDefault(
+            detailData.pengatar_untuk,
+            detailData.jenjang,
+            detailData.Prodi,
+            detailData.Departemen,
+            detailData.nama,
+            detailData.nim,
+            detailData.judul
+          );
       editor.commands.setContent(defaultContent);
       form.setFieldValue('isi_surat', defaultContent);
     }
   }, [editor, detailData]);
-
-  const tagRender = (props: any) => {
-    const { label, closable, onClose } = props;
-    return (
-      <Tag closable={closable} onClose={onClose} style={{ marginRight: 3 }}>
-        {label}
-      </Tag>
-    );
-  };
 
   const showModal = () => {
     setIsModalVisible(true);
@@ -263,10 +311,13 @@ const SuratKeluarCreate: React.FC = () => {
     'link', 'image', 'video',
   ];
 
+  const isSRB = suratMasukDetail?.tipe_suratId === 'srb';
 
   return (
     <div className="p-6">
-      <Title level={3}>Buat Surat Keluar - PKL</Title>
+      <Title level={3}>
+        {isSRB ? 'Buat Surat Keluar - Rekomendasi Beasiswa' : 'Buat Surat Keluar - PKL'}
+      </Title>
       <Divider />
 
       {/* Disposition Info */}
@@ -282,7 +333,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Descriptions.Item>
           <Descriptions.Item label="Lampiran" span={2}>
             {suratMasukDetail?.lampirans?.map((lampiran) => {
-              const fileName = lampiran.link_lampiran.split('/').pop(); // Extract file name from URL
+              const fileName = lampiran.link_lampiran.split('/').pop();
               return (
                 <div key={lampiran.id} style={{ marginBottom: '8px' }}>
                   <a href={lampiran.link_lampiran} target="_blank" rel="noreferrer">
@@ -294,7 +345,8 @@ const SuratKeluarCreate: React.FC = () => {
           </Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card title="preview surat">
+
+      <Card title="Preview Surat" style={{marginTop: 5}}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Data
         </Button>
@@ -306,23 +358,38 @@ const SuratKeluarCreate: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} /> }
+          {detailData && isSRB ? (
+            <SRBDetailDescriptions detailData={detailData} />
+          ) : (
+            <AK15DetailDescriptions detailData={detailData} />
+          )}
         </Modal>
       </Card>
 
       {/* Outgoing Letter Form */}
-      {detailData && <Card title="Form Surat Keluar">
-        <Form form={form} layout="vertical" onFinish={handleSubmit}
+      {detailData && <Card title="Form Surat Keluar" style={{marginTop: 5}}>
+        <Form 
+          form={form} 
+          layout="vertical" 
+          onFinish={handleSubmit}
           initialValues={{
-            hal: "Permohonan Izin " + detailData.pengatar_untuk,
-            tujuan_surat: `Yth. ${detailData.tujuan_surat}<br/>${detailData.jabatan}<br/>${detailData.instansi}<br/>${detailData.alamat_instansi}`,
-            lampiran: `-`,
-            tanggal_surat: detailData ? moment(new Date()) : null,
-            isi_surat: isiSuratDefault(detailData.pengatar_untuk, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
+            ...(isSRB ? {
+              hal: "Pengajuan Surat Rekomendasi Beasiswa",
+              tujuan_surat: `-`,
+              lampiran: `-`,
+              tanggal_surat: moment(new Date()),
+              tembusan: [`-`],
+            } : {
+              hal: "Permohonan Izin " + detailData.pengatar_untuk,
+              tujuan_surat: `Yth. ${detailData.tujuan_surat}<br/>${detailData.jabatan}<br/>${detailData.instansi}<br/>${detailData.alamat_instansi}`,
+              lampiran: `-`,
+              tanggal_surat: moment(new Date()),
+              tembusan: [`Ketua Departemen ${detailData.Prodi} FSM Undip`]
+            })
           }}
         >
           <Row gutter={16}>
-            <Col span={12}>
+            <Col span={isSRB ? 24 : 12}>
               <Form.Item
                 name="tanggal_surat"
                 label="Tanggal Surat"
@@ -331,59 +398,62 @@ const SuratKeluarCreate: React.FC = () => {
                 <DatePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>
-            <Col span={12}>
-              <Form.Item name="lampiran" label="Lampiran">
-                <Input placeholder="Masukkan jumlah lampiran" />
-              </Form.Item>
-            </Col>
+            
+            {!isSRB && (
+              <>
+                <Col span={12}>
+                  <Form.Item name="lampiran" label="Lampiran">
+                    <Input placeholder="Masukkan jumlah lampiran" />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item
+                    name="hal"
+                    label="Hal"
+                    rules={[{ required: true, message: 'Masukkan perihal surat' }]}
+                  >
+                    <Input placeholder="Masukkan perihal surat" />
+                  </Form.Item>
+                </Col>
+
+                <Col span={24}>
+                  <Form.Item
+                    name="tujuan_surat"
+                    label="Tujuan Surat"
+                    rules={[{ required: true, message: 'Masukkan minimal satu tujuan' }]}
+                  >
+                    <ReactQuill modules={modules}
+                      formats={formats} theme="snow" style={{ height: '150px', marginBottom: '50px' }} />
+                  </Form.Item>
+                </Col>
+              </>
+            )}
           </Row>
-
-          <Row gutter={16}>
-
-            <Col span={24}>
-              <Form.Item
-                name="hal"
-                label="Hal"
-                rules={[{ required: true, message: 'Masukkan perihal surat' }]}
-              >
-                <Input placeholder="Masukkan perihal surat" />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item
-            name="tujuan_surat"
-            label="Tujuan Surat"
-            rules={[{ required: true, message: 'Masukkan minimal satu tujuan' }]}
-          >
-            <ReactQuill modules={modules}
-              formats={formats} theme="snow" style={{ height: '150px', marginBottom: '50px' }} />
-          </Form.Item>
 
           <Form.Item
             name="isi_surat"
             label="Isi Surat"
-            rules={[
-              {
-                required: true,
-                message: 'Masukkan isi surat'
-              }
-            ]}
+            rules={[{ required: true, message: 'Masukkan isi surat' }]}
           >
-           <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '5px' }}>
+            <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '5px' }}>
               <MenuBar editor={editor} />
               <EditorContent editor={editor} />
             </div>
           </Form.Item>
 
-          <Form.Item name="tembusan" label="Tembusan" initialValue={[`Ketua Departemen ${detailData.Prodi} FSM Undip`]}>
-            <Select
-              mode="tags"
-              placeholder="Masukkan tembusan surat"
-              tagRender={tagRender}
-              tokenSeparators={[',']}
-            />
-          </Form.Item>
+          {!isSRB && (
+            <Form.Item 
+              name="tembusan" 
+              label="Tembusan"
+            >
+              <Select
+                mode="tags"
+                placeholder="Masukkan tembusan surat"
+                tokenSeparators={[',']}
+              />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="pemberi_tanda_tangan"
@@ -400,7 +470,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Form.Item>
 
           <Modal
-            title="Surat Pengantar Hasil AK.15"
+            title={isSRB ? "Surat Rekomendasi Beasiswa" : "Surat Pengantar Hasil AK.15"}
             open={isModalPDFloadVisible}
             onCancel={handleCancelPDF}
             width={1000}
@@ -408,15 +478,24 @@ const SuratKeluarCreate: React.FC = () => {
           >
             {detailData && (
               <PDFViewer width="100%" height="1000px">
-                <SuratPengantarAK15 formData={previewFormData} dataTambahan={detailData} />
+                {isSRB ? (
+                  <SuratRekomendasiBeasiswa formData={previewFormData} dataTambahan={detailData} />
+                ) : (
+                  <SuratPengantarAK15 formData={previewFormData} dataTambahan={detailData} />
+                )}
               </PDFViewer>
             )}
           </Modal>
 
           <Form.Item>
             <ResponsiveSpace size="middle">
-              <Button type="primary" icon={<EyeOutlined />} loading={loading} onClick={showModalPDF} >
-                Preview Hasil Surat Pengantar
+              <Button 
+                type="primary" 
+                icon={<EyeOutlined />} 
+                loading={loading} 
+                onClick={showModalPDF}
+              >
+                Preview {isSRB ? 'Surat Rekomendasi Beasiswa' : 'Surat Pengantar'}
               </Button>
               <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
                 Simpan
@@ -426,10 +505,8 @@ const SuratKeluarCreate: React.FC = () => {
               </Button>
             </ResponsiveSpace>
           </Form.Item>
-
         </Form>
-      </Card>
-      }
+      </Card>}
     </div>
   );
 };

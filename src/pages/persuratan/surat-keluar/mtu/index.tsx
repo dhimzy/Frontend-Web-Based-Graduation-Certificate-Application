@@ -25,6 +25,7 @@ import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { ResponsiveSpace } from '../../surat-masuk/detail';
+import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 
 const { Title } = Typography;
 
@@ -156,6 +157,7 @@ const SuratKeluarVerification: React.FC = () => {
     setValueToSend(value); // Store the value to be sent
     setIsModalVisible(true); // Show the modal
   };
+  console.log("Data surat keluar:", suratKeluar);
 
 
 
@@ -185,11 +187,10 @@ const SuratKeluarVerification: React.FC = () => {
       }
 
       {!access.isPetugasAka &&
-        <Card title="Form Verifikasi">
+        <Card title="Form Verifikasi" style={{ marginTop: 5 }}>
           <Form
             form={form}
             layout="vertical"
-            onFinish={(values) => handleVerify('DISETUJUI', values)}
           >
             <Form.Item
               name="forward_to"
@@ -270,13 +271,17 @@ const SuratKeluarVerification: React.FC = () => {
         ]}
       >
         {suratKeluar && (
-          <PDFViewer width="100%" height="1000px">
-            <SuratPengantarAK15 formData={suratKeluar} />
-          </PDFViewer>
-        )}
-      </Modal>
+            <PDFViewer width="100%" height="1000px">
+              {suratKeluar?.surat_masuk?.tipe_suratId === "srb" ? (
+                <SuratRekomendasiBeasiswa formData={suratKeluar} />
+              ) : (
+                <SuratPengantarAK15 formData={suratKeluar} />
+              )}
+            </PDFViewer>
+          )}
+        </Modal>
       {/* Komentar dan Progress */}
-      {suratKeluar && <Row gutter={16}>
+      {suratKeluar && <Row gutter={16} style={{ marginTop: 5 }}>
         <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={suratKeluar?.Komentar}

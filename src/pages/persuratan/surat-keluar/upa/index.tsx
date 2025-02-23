@@ -29,6 +29,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -152,20 +153,21 @@ const DetailSuratKeluarUPA: React.FC = () => {
         onCancel={() => setPreviewVisible(false)}
         width={800}
         footer={[
-          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
-            Cetak
-          </Button>,
           <Button key="close" onClick={() => setPreviewVisible(false)}>
             Tutup
           </Button>,
         ]}
       >
         {suratKeluar && (
-          <PDFViewer width="100%" height="1000px">
-            <SuratPengantarAK15 formData={suratKeluar} />
-          </PDFViewer>
-        )}
-      </Modal>
+            <PDFViewer width="100%" height="1000px">
+              {suratKeluar?.surat_masuk?.tipe_suratId === "srb" ? (
+                <SuratRekomendasiBeasiswa formData={suratKeluar} />
+              ) : (
+                <SuratPengantarAK15 formData={suratKeluar} />
+              )}
+            </PDFViewer>
+          )}
+        </Modal>
 
       <Card title="Form Pemberian Nomor Surat">
         <Form form={form} layout="vertical" onFinish={handleAssignNumber}>
