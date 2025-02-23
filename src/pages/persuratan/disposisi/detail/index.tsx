@@ -345,12 +345,8 @@ const SuratKeluarCreate: React.FC = () => {
           </Descriptions.Item>
         </Descriptions>
       </Card>
-<<<<<<< HEAD
 
       <Card title="Preview Surat" style={{marginTop: 5}}>
-=======
-      <Card title="preview surat" style={{marginTop: 5}}>
->>>>>>> origin/penyesuaian-sebelum-sidang
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Data
         </Button>
@@ -371,16 +367,8 @@ const SuratKeluarCreate: React.FC = () => {
       </Card>
 
       {/* Outgoing Letter Form */}
-<<<<<<< HEAD
-      {detailData && <Card title="Form Surat Keluar" style={{marginTop: 5}}>
-        <Form 
-          form={form} 
-          layout="vertical" 
-          onFinish={handleSubmit}
-=======
       {detailData && <Card title="Form Surat Keluar"  style={{marginTop: 5}}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}
->>>>>>> origin/penyesuaian-sebelum-sidang
           initialValues={{
             ...(isSRB ? {
               hal: "Pengajuan Surat Rekomendasi Beasiswa",
