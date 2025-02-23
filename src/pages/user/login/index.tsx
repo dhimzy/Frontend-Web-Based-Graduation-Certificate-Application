@@ -15,12 +15,13 @@ import {
   ProFormCheckbox,
   ProFormText,
 } from '@ant-design/pro-components';
-import { FormattedMessage, Helmet, SelectLang, useIntl, useModel } from '@umijs/max';
-import { Alert, message, Tabs } from 'antd';
+import { FormattedMessage, Helmet, history, SelectLang, useIntl, useModel } from '@umijs/max';
+import { Alert, message, Tabs, Button, Divider } from 'antd';
 import { createStyles } from 'antd-style';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Settings from '../../../../config/defaultSettings';
+import { Card } from 'antd/es';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -51,10 +52,32 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      // backgroundImage:
-      //   "url('https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/V-_oS6r-i7wAAAAAAAAAAAAAFl94AQBr')",
-      backgroundSize: '100% 100%',
+      backgroundImage: "url('/images/450.jpg')",
+      backgroundSize: 'contain',
+      backgroundPosition: 'top',
+      backgroundRepeat: 'no-repeat',
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: '#f0f2f5',
+      '@media screen and (max-width: 768px)': {
+        backgroundSize: '100% 50vh',
+        backgroundPosition: 'top center',
+      },
+      '@media screen and (min-width: 769px)': {
+        backgroundSize: 'contain',
+      }
     },
+    ssoButton: {
+      width: '100%',
+      height: '40px',
+      fontSize: '16px',
+      fontWeight: 500,
+      marginBottom: '24px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: '8px',
+    }
   };
 });
 
@@ -98,9 +121,36 @@ const LoginMessage: React.FC<{
 const Login: React.FC = () => {
   const [userLoginState, setUserLoginState] = useState<API.LoginResult>({});
   const [type, setType] = useState<string>('account');
-  const { initialState, setInitialState } = useModel('@@initialState');
+  const { initialState, refresh, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
   const intl = useIntl();
+
+  useEffect(() => {
+    // Check for token in URL
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+
+    if (token) {
+      // Set the token and refresh state
+      document.cookie = `auth=${token}; path=/; secure; samesite=none`;
+      refresh().then(() => {
+        history.push('/');
+      });
+    }
+  }, []);
+
+  const handleSSOLogin = () => {
+    // Replace this URL with your actual SSO endpoint
+    const ssoUrl = `http://localhost:5173/sso/`
+    const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
+    const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app/`;
+
+    // Construct the SSO URL with query parameters
+    const ssoLoginUrl = `${ssoUrl}/?client_id=${clientId}&redirect_uri=${redirectUri}`;
+
+    // Redirect to SSO login page
+    window.location.href = ssoLoginUrl;
+  }
 
   const fetchUserInfo = async () => {
     const userInfo = await initialState?.fetchUserInfo?.();
@@ -120,8 +170,6 @@ const Login: React.FC = () => {
       const msg = await api.login({ ...values, type });
 
       if (msg.status === 200) {
-        document.cookie = `auth=${msg.data.data}; path=/; domain=.run.app; secure; samesite=none; max-age=${7 * 86400}`;
-
         const defaultLoginSuccessMessage = intl.formatMessage({
           id: 'pages.login.success',
           defaultMessage: '登录成功！',
@@ -130,10 +178,12 @@ const Login: React.FC = () => {
         await fetchUserInfo();
 
         const urlParams = new URL(window.location.href).searchParams;
-        window.location.href = urlParams.get('redirect') || '/';
+        const redirectPath = urlParams.get('redirect') || '/';
+        await fetchUserInfo();
+        setUserLoginState(msg);
+        history.push(redirectPath);
         return;
       }
-      setUserLoginState(msg);
     } catch (error) {
       console.log(error);
       const defaultLoginFailureMessage = intl.formatMessage({
@@ -147,40 +197,71 @@ const Login: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <Helmet>
-        <title>
-          {intl.formatMessage({
-            id: 'menu.login',
-            defaultMessage: '登录页',
-          })}
-          - {Settings.title}
-        </title>
-      </Helmet>
-      <div
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginBottom: '32px',
+        width: '100%'
+      }}>
+        <img
+          src="/images/logo-fsm.png"
+          alt="logo"
+          style={{
+            width: '20%',
+            maxWidth: '200px',
+            marginBottom: '16px'
+          }}
+        />
+        <h1 style={
+          {
+            fontSize: '3vh',
+            margin: 0,
+            fontWeight: 'bold',
+            textAlign: 'center',
+            marginBottom: '16px',
+            color: '#fff'
+          }
+        }>
+          SELAMAT DATANG DI PERSURATAN MAHASISWA FSM UNDIP
+        </h1>
+        <p
+          style={{
+            fontSize: '1.5vh',
+            margin: 0,
+            fontWeight: 'bold',
+            textAlign: 'center',
+            marginBottom: '16px',
+            color: '#fff'
+          }}
+        >
+          Aplikasi Persuratan Akademik bagi Mahasiswa Fakultas Sains dan Matematika
+        </p>
+      </div>
+      <Card
         style={{
-          flex: '1',
-          padding: '32px 0',
+          width: '100%',
+          maxWidth: '500px',
+          height: '60%',
+          borderRadius: '8px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+          justifyContent: 'center',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'center', }}>
-          <img style={{ width: '10vh', marginBottom: '20px' }} src="/logo_undip.png" alt="logo" />
-        </div>
         <LoginForm
           contentStyle={{
-            minHeight: '50vw',
-            minWidth: '30vw',
-            maxWidth: '75vw',
+            padding: '24px 0',
           }}
           title={
-            <div style={{ textAlign: 'center', marginTop: 30, marginBottom: '10px' }}>
-              <p style={{fontSize: '3vh'}}>
-                Selamat Datang<br />di Persuratan Mahasiswa FSM Undip
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <p style={{ fontSize: '3vh', margin: 0 }}>
+                SIGN IN
               </p>
             </div>
           }
           subTitle={
-            <div style={{ marginTop: 50, fontSize: '14px', color: '#666' }}>
-              Silahkan Login
+            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666', marginBottom: '24px' }}>
+              Masukkan Email dan Password Anda
             </div>
           }
           initialValues={{
@@ -190,6 +271,23 @@ const Login: React.FC = () => {
             await handleSubmit(values as API.LoginParams);
           }}
         >
+          <Button
+            type="primary"
+            className={styles.ssoButton}
+            onClick={handleSSOLogin}
+          >
+            <img
+              src="/logo_undip.png"
+              alt="UNDIP SSO"
+              style={{ width: '24px' }}
+            />
+            Login dengan SSO UNDIP
+          </Button>
+
+          <Divider style={{ margin: '24px 0' }}>
+            <span style={{ color: '#666', padding: '0 8px' }}>atau</span>
+          </Divider>
+
           {status === 'error' && loginType === 'account' && (
             <LoginMessage
               content={"Akun tidak ditemukan!"}
@@ -238,7 +336,7 @@ const Login: React.FC = () => {
             </>
           )}
         </LoginForm>
-      </div>
+      </Card>
       <Footer />
     </div>
   );

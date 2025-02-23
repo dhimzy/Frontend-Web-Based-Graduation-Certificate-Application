@@ -1,6 +1,7 @@
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SendComment from '@/pages/components/SendComment';
 import { getStatusTag } from '@/pages/components/StatusTag';
@@ -157,6 +158,10 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
             <Step title="Selesai" description="Surat Dapat Diunduh" />
           </Steps>
         ) : null}
+        <EnhancedSteps
+          currentStep={getCurrentStep()}
+          progresses={suratMasuk?.progresses}
+        />
       </Card>
 
       <Card style={{ marginTop: 5 }}>
@@ -208,7 +213,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           </Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card title="Isi Agenda" style={{ marginTop: 5 }}>
+      <Card title="Data Surat" style={{ marginTop: 5 }}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Detail Surat
         </Button>

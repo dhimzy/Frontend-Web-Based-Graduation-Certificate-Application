@@ -269,8 +269,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const proposalUploadProps: UploadProps = {
     name: 'file',
     maxCount: 1,
-    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -295,13 +296,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        console.log(info.file.response)
-
-        if (info.file.response.status === 200) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -315,8 +311,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -341,11 +337,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -360,8 +353,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileSignedDocument,
-    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -381,16 +374,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       return true;
     },
     onChange(info) {
-      console.log(info)
       if (info.file.status !== 'uploading') {
-        console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setSignedLampiran(info.file.response.data.location);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response) {
-          setSignedLampiran(info.file.response.data.location);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -461,10 +449,20 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     if (!existingApplication) {
 
       return (
-        <Button type="primary" onClick={() => {
-          handleNext()
-          form?.submit()
-        }}>
+        <Button
+          type="primary"
+          onClick={async () => {
+            // Validate form before proceeding
+            try {
+              await form?.validateFields();
+              form?.submit();
+              handleNext();
+            } catch (error) {
+              // Form validation failed
+              console.error('Form validation failed:', error);
+            }
+          }}
+        >
           Selanjutnya
         </Button>
       );
@@ -484,12 +482,12 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   return (
     // >
     <PageContainer
-      style={{ width: '90%' }}
+      style={{ width: '100%' }}
     >
       <StepsForm
         current={current}
         onCurrentChange={setCurrent}
-        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '80%' }}
+        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '100%' }}
         submitter={{
           render: (props, dom) => {
             if (props.step === 1) {
@@ -508,7 +506,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',  // Full width on mobile
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',  // Full width on mobile
             padding: '0 8px',
             margin: '0'  // Add some padding
           }}
@@ -1249,7 +1247,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         <StepsForm.StepForm
           title="Submit Lampiran"
           style={{
-            maxWidth: '80%',  // Full width on mobile
+            maxWidth: '100%',  // Full width on mobile
             padding: '0 8px',
             margin: '0'  // Add some padding
           }}
@@ -1264,9 +1262,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 })
 
                 if (result.status == 201) {
-                  message.success("Pengajuan PKl Berhasil diserahkan ke Fakultas")
+                  message.success("Pengajuan Berhasil diserahkan ke Fakultas")
                 } else {
-                  message.error("Pengajuan PKl Gagal diserahkan ke Fakultas")
+                  message.error("Pengajuan Gagal diserahkan ke Fakultas")
                 }
               } catch (err) {
                 console.log(err)
@@ -1284,7 +1282,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             className="mb-6"
           />
 
-          <Card title="Data Preview" className="mb-6">
+          <Card title="Data Preview" style={{marginTop: 5}}>
             <Row gutter={16}>
               <Col>
                 <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
@@ -1323,7 +1321,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             </Modal>
           </Card>
 
-          <Card title="Document Actions" className="mb-6">
+          <Card title="Alur Dokumen" style={{marginTop: 5}}>
             <Row gutter={[16, 16]} justify="center">
               <Col>
                 <Space direction="vertical" align="center">
@@ -1348,7 +1346,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             </Row>
           </Card>
 
-          <Card title="Unggah Dokumen yang Ditandatangani">
+          <Card title="Unggah Dokumen yang Ditandatangani" style={{marginTop: 5}}>
             <Alert
               message="Persyaratan Dokumen"
               description="Pastikan semua tanda tangan yang diperlukan telah lengkap sebelum mengunggah. Hanya file PDF yang diterima."
@@ -1376,10 +1374,10 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         </StepsForm.StepForm>
         <StepsForm.StepForm
           title=
-          "Sedang diproses Fakultas"
+          "Diproses Fakultas"
 
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',
             margin: '0 auto',
             padding: '24px'
           }}
@@ -1407,9 +1405,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               type="default"
               icon={<EyeOutlined />}
               size="large"
-              onClick={handleDetailPage}
+              onClick={() => {
+                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+              }}
             >
-              Lihat Progress
+              Lihat Detail
             </Button>
           </Card>
 
