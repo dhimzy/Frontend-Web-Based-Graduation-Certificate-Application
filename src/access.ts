@@ -20,9 +20,11 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('wakil dekan 2') ||
       roles.includes('supervisor akademik') ||
       roles.includes('manajer tu') ||
-      roles.includes('upa'),
+      roles.includes('upa') ||
+      roles.includes('sekretaris kadep') ||
+      roles.includes('kadep'),
     canProcess: roles.includes('petugas akademik'),
-    canVerif: roles.includes('petugas tu') || roles.includes('manajer tu'),
+    canVerif: roles.includes('petugas tu') || roles.includes('manajer tu') || roles.includes('sekretaris kadep'),
     canVerifSuratKeluar: roles.includes('supervisor akademik') || roles.includes('manajer tu') || roles.includes('petugas akademik'),
     canDisposisi:
       roles.includes('dekan') ||
