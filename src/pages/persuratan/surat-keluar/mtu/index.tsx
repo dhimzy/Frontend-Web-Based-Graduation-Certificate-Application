@@ -185,11 +185,10 @@ const SuratKeluarVerification: React.FC = () => {
       }
 
       {!access.isPetugasAka &&
-        <Card title="Form Verifikasi">
+        <Card title="Form Verifikasi" style={{ marginTop: 5 }}>
           <Form
             form={form}
             layout="vertical"
-            onFinish={(values) => handleVerify('DISETUJUI', values)}
           >
             <Form.Item
               name="forward_to"
@@ -276,7 +275,7 @@ const SuratKeluarVerification: React.FC = () => {
         )}
       </Modal>
       {/* Komentar dan Progress */}
-      {suratKeluar && <Row gutter={16}>
+      {suratKeluar && <Row gutter={16} style={{ marginTop: 5 }}>
         <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={suratKeluar?.Komentar}

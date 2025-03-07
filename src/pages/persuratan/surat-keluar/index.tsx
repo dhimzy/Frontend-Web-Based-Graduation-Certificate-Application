@@ -2,13 +2,15 @@ import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { SuratData } from '@/services/persuratan/api';
 import { AxiosService } from '@/utils/axios';
-import { PaginationParams } from '@/utils/data';
+import { PaginationParams, SuratKeluar } from '@/utils/data';
+import { SearchOutlined } from '@ant-design/icons';
 import { Link, useAccess, useModel } from '@umijs/max';
-import { Table, Tag } from 'antd';
+import { Button, Card, DatePicker, Input, Space, Table, Tag } from 'antd';
 import { useEffect, useState } from 'react';
 
-const SuratKeluar = () => {
-  const [data, setData] = useState<SuratData[]>([]);
+const SuratKeluarPage = () => {
+  const [data, setData] = useState<SuratKeluar[]>([]);
+  const [history, setHistory] = useState<SuratKeluar[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { initialState } = useModel('@@initialState');
   const access = useAccess();
@@ -17,6 +19,7 @@ const SuratKeluar = () => {
     size: 5,
   });
   const [total, setTotal] = useState(0);
+  const [totalHistory, setTotalHistory] = useState(0);
 
   const getLink = (id: string) => {
     if (access.canVerifSuratKeluar) {
@@ -40,24 +43,126 @@ const SuratKeluar = () => {
         (pagination.page - 1) * pagination.size + index + 1,
     },
     {
+      title: 'Pengirim',
+      dataIndex: ['surat_masuk', 'mahasiswa', 'user', 'name'],
+      key: 'pengirim',
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Cari pengirim"
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button onClick={() => confirm()} type="primary" icon={<SearchOutlined />}>
+              Cari
+            </Button>
+            <Button onClick={() => clearFilters()}>Reset</Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value: string, record) =>
+        record.surat_masuk.mahasiswa.user.name.toLowerCase().includes(value.toLowerCase()),
+    },
+    {
+      title: 'Surat',
+      dataIndex: ['tipe_surat', 'nama_surat'],
+      key: 'tipe_surat',
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Cari tipe surat"
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button onClick={() => confirm()} type="primary" icon={<SearchOutlined />}>
+              Cari
+            </Button>
+            <Button onClick={() => clearFilters()}>Reset</Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value: string, record) =>
+        record.tipe_surat.nama_surat.toLowerCase().includes(value.toLowerCase()),
+    },
+    {
       title: 'Hal',
       dataIndex: 'hal',
       key: 'hal',
-      render: (hal: string) => {
-        return <p>{hal}</p>;
-      },
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <Input
+            placeholder="Cari hal"
+            value={selectedKeys[0]}
+            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
+            onPressEnter={() => confirm()}
+            style={{ width: 188, marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button onClick={() => confirm()} type="primary" icon={<SearchOutlined />}>
+              Cari
+            </Button>
+            <Button onClick={() => clearFilters()}>Reset</Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value: string, record) =>
+        record.hal.toLowerCase().includes(value.toLowerCase()),
     },
     {
       title: 'Tanggal Dibuat',
       dataIndex: 'createdAt',
       key: 'tanggal_surat',
-      render: (tanggal: string) => formatTanggal(tanggal)
+      render: (tanggal: string) => formatTanggal(tanggal),
+      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+        <div style={{ padding: 8 }}>
+          <DatePicker.RangePicker
+            value={selectedKeys[0]}
+            onChange={(dates) => {
+              setSelectedKeys(dates ? [dates] : []);
+            }}
+            style={{ marginBottom: 8, display: 'block' }}
+          />
+          <Space>
+            <Button
+              type="primary"
+              onClick={() => confirm()}
+              icon={<SearchOutlined />}
+              size="small"
+            >
+              Filter
+            </Button>
+            <Button onClick={clearFilters} size="small">
+              Reset
+            </Button>
+          </Space>
+        </div>
+      ),
+      onFilter: (value: any, record) => {
+        if (!value || !value[0] || !value[1]) return true;
+        const recordDate = new Date(record.createdAt);
+        const startDate = new Date(value[0]);
+        const endDate = new Date(value[1]);
+        return recordDate >= startDate && recordDate <= endDate;
+      },
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => getStatusTag(status),
+      filters: [
+        { text: 'Disetujui', value: 'diterima' },
+        { text: 'Ditolak', value: 'ditolak' },
+        { text: 'Diproses', value: 'diproses' },
+        { text: 'Belum Diproses', value: 'belum_diproses' },
+      ],
+      onFilter: (value: string, record) => record.status === value,
     },
     {
       title: 'Aksi',
@@ -105,9 +210,23 @@ const SuratKeluar = () => {
           },
         },
       );
-      console.log(response);
+
+      const responseHistory = await axios.post<any>(
+        `/v1/pengajuan/surat-keluar/history/role`,
+        {
+          role: role,
+        },
+        {
+          params: {
+            page: params.page,
+            size: params.size,
+          },
+        },
+      );
+      setHistory(responseHistory.data.data);
       setData(response.data.data);
-      setTotal(response.data.totalItems);
+      setTotal(response.data.total);
+      setTotalHistory(response.data.total);
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -127,21 +246,47 @@ const SuratKeluar = () => {
   };
 
   return (
-    <Table
-      dataSource={data}
-      columns={columns}
-      loading={isLoading}
-      rowKey="id"
-      pagination={{
-        total: total,
-        pageSize: pagination.size,
-        current: pagination.page,
-        showSizeChanger: true,
-        showTotal: (total) => `Total ${total} items`,
-      }}
-      onChange={handleTableChange}
-    />
+    <>
+      <Card
+        title="Antrean Verifikasi Surat Keluar"
+        style={{ marginBottom: 5 }}
+      >
+        <Table
+          dataSource={data}
+          columns={columns}
+          loading={isLoading}
+          rowKey="id"
+          pagination={{
+            total: total,
+            pageSize: pagination.size,
+            current: pagination.page,
+            showSizeChanger: true,
+            showTotal: (total) => `Total ${total} items`,
+          }}
+          onChange={handleTableChange}
+        />
+      </Card>
+      <Card
+        title="Daftar Surat Keluar"
+        style={{ marginBottom: 5 }}
+      >
+        <Table
+          dataSource={history}
+          columns={columns}
+          loading={isLoading}
+          rowKey="id"
+          pagination={{
+            total: totalHistory,
+            pageSize: pagination.size,
+            current: pagination.page,
+            showSizeChanger: true,
+            showTotal: (total) => `Total ${total} items`,
+          }}
+          onChange={handleTableChange}
+        />
+      </Card>
+    </>
   );
 };
 
-export default SuratKeluar;
+export default SuratKeluarPage;

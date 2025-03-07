@@ -8,6 +8,8 @@ import defaultSettings from '../config/defaultSettings';
 import { errorConfig } from './requestErrorConfig';
 import { API } from './services/persuratan/api';
 import { Page403 } from './pages/components/403';
+import ThemeSwitcher from './components/RightContent/ThemeSwitcher';
+import { AxiosService } from './utils/axios';
 const isDev = process.env.NODE_ENV === 'production';
 const loginPath = '/user/login';
 const trackingPath = '/tracking';
@@ -23,13 +25,42 @@ export async function getInitialState(): Promise<{
 }> {
   const fetchUserInfo = async () => {
     try {
-      const api = new API();
-      const msg = await api.currentUser();
-      return msg.data.data;
+      // Check for token in URL
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('token');
+      const axios = new AxiosService();
+
+      if (token) {
+
+        const result = await axios.get(`/auth/callback?token=${token}`);
+        console.log('Token found in URL:', result);
+
+        history.replace(window.location.pathname);
+      }else{
+        console.log('No token found in URL');
+      }
+
+      // Add credentials and explicit content type
+      const response = await axios.get('/currentUser', {
+        withCredentials: true,
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      console.log('Response', response)
+
+      if (response.status === 200) {
+        return response.data.data as API.CurrentUser;
+      } else {
+        history.push(loginPath);
+        return undefined;
+      }
     } catch (error) {
+      console.error('Error in fetchUserInfo:', error);
       history.push(loginPath);
+      return undefined;
     }
-    return undefined;
   };
   // 如果不是登录页面，执行
   const { location } = history;
@@ -49,8 +80,9 @@ export async function getInitialState(): Promise<{
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
 export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) => {
+
   return {
-    // actionsRender: () => [<Question key="doc" />, <SelectLang key="SelectLang" />],
+    actionsRender: () => [<ThemeSwitcher key="theme" />],
     avatarProps: {
       src: initialState?.currentUser?.avatar,
       title: <AvatarName />,
@@ -58,16 +90,16 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
         return <AvatarDropdown>{avatarChildren}</AvatarDropdown>;
       },
     },
-  //  waterMarkProps: {
+    //  waterMarkProps: {
     //  content: initialState?.currentUser?.name,
     //},
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
-      // 如果没有登录，重定向到 login
       if (!initialState?.currentUser && location.pathname !== loginPath) {
-        if(location.pathname === trackingPath){
-        }else{
+        const isTrackingPath = /^\/tracking(\/\d+)?$/.test(location.pathname);
+        if (isTrackingPath) {
+        } else {
           history.push(loginPath);
         }
       }
@@ -95,9 +127,14 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     links: [],
     menuHeaderRender: undefined,
     // 自定义 403 页面
-    unAccessible: <Page403/>,
+    unAccessible: <Page403 />,
     // 增加一个 loading 的状态
-    childrenRender: undefined,
+    childrenRender: (children) => {
+      if (initialState?.loading) {
+        return <div style={{ textAlign: 'center' }}>Loading...</div>;
+      }
+      return children;
+    },
     ...initialState?.settings,
   };
 };

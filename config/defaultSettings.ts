@@ -1,5 +1,26 @@
 import { ProLayoutProps } from '@ant-design/pro-components';
-import React from 'react';
+
+const getThemeTokens = (theme: 'light' | 'dark') => ({
+  light: {
+    header: {
+      colorBgHeader: '#0079BD',
+    },
+    sider: {
+      colorMenuBackground: '#FFFFFF',
+    },
+    bgLayout: "#ECEEF6",
+
+  },
+  dark: {
+    header: {
+      colorBgHeader: '#0079BD',
+    },
+    sider: {
+      colorMenuBackground: '#fff',
+    },
+    bgLayout: '#eddeca',
+  },
+})[theme];
 
 /**
  * @name Settings
@@ -15,15 +36,12 @@ const Settings: ProLayoutProps & {
   fixedHeader: true,
   fixSiderbar: true,
   colorWeak: false,
-  title: 'Fakultas Sains dan Matematika / Universitas Diponegoro',
-  pwa: false,
-  logo: '/logo_undip.png',
+  title: '',
+  splitMenus: false,
+  pwa: true,
+  logo: '/images/logo-fsm.png',
   iconfontUrl: '',
-  token: {
-    header: {
-      colorBgHeader: '#FFFFFF', // Warna putih untuk header utama
-    },
-  },
+  token: getThemeTokens('light'),
   // headerContentRender: (props, defaultDom) => (
   //   React.createElement(
   //     React.Fragment,

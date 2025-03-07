@@ -29,5 +29,9 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('supervisor akademik') ||
       roles.includes('wakil dekan 1') ||
       roles.includes('wakil dekan 2'),
+    isPartofProdi: roles.includes('prodi') || roles.includes('dosen pembimbing') || roles.includes('dosen koordinator'),
+    isProdi : roles.includes('prodi'),
+    isDospem : roles.includes('dosen pembimbing'),
+    isDosenKoordinator : roles.includes('dosen koordinator'),
   };
 }
