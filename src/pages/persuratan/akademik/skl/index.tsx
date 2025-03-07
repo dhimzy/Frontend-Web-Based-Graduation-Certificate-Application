@@ -28,6 +28,7 @@ import { generatePDF } from '@/helper/helper';
 import { Viewer } from '@pdfme/ui';
 import { SuratMasuk } from '@/utils/data';
 import AK08 from './pdf';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 
 type InternalNamePath = (string | number)[];
 
@@ -41,15 +42,15 @@ interface DetailData {
 
   departemen?: string;
   tanggal_lulus?: string;
-  IPK?: string;
+  ipk?: string;
 
-  prodi?: string;
-  jenjang?: string;
+  // prodi?: string;
+  // jenjang?: string;
 
-  tanggal?: string;
-  bulan?: string;
-  tahun?: string;
-  ktm?: string;
+  // tanggal?: string;
+  // bulan?: string;
+  // tahun?: string;
+  // ktm?: string;
 
   nama_ketua_departemen?: string;
   nip_ketua_departemen?: string;
@@ -63,17 +64,17 @@ const fieldLabels = {
   alamat: 'Alamat',
   kontak: 'Kontak',
 
-  departemen: 'Departemen/Program Studi',
+  departemen: 'Departemen',
   tanggal_lulus: 'Tanggal Lulus',
-  IPK: 'IPK',
+  ipk: 'IPK',
 
-  prodi: 'Prodi',
-  jenjang: 'Jenjang',
+  // prodi: 'Prodi',
+  // jenjang: 'Jenjang',
 
-  tanggal: 'Tanggal',
-  bulan: 'Bulan',
-  tahun: 'Tahun',
-  ktm: 'KTM',
+  // tanggal: 'Tanggal',
+  // bulan: 'Bulan',
+  // tahun: 'Tahun',
+  // ktm: 'KTM',
 
   nama_ketua_departemen: 'Nama Ketua Departemen',
   nip_ketua_departemen: 'NIP Ketua Departemen',
@@ -135,7 +136,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         // Data Akademik
         departemen: parsedInfo.departemen || '',
         tanggal_lulus: parsedInfo.tanggal_lulus || '',
-        ipk: parsedInfo.IPK || '',
+        ipk: parsedInfo.ipk || '',
 
         // Data Lanjutan
         nama_ketua_departemen: parsedInfo.nama_ketua_departemen || '',
@@ -169,38 +170,36 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   const checkExistingApplication = async () => {
     try {
       const axios = new AxiosService();
+      const getMahasiswa = await axios.get('/v1/role/mahasiswa');
       // Replace '12345' with actual NIM from user context/session
-      const response = await axios.get('/v1/pengajuan/pemohon/24060121120011');
+      if (getMahasiswa) {
+        const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
+        const result = response.data.data.find(
+          (app) => app.tipe_suratId === 'ak8' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
+        );
 
-      const result = response.data.data.find(
-        (app) => app.tipe_suratId === 'ak8' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
-      );
+        setExistingApplication(result);
+        if (result) {
 
+          const existMappedSurat = result as SuratMasuk;
 
+          if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
+            setCurrent(1)
+          } else {
+            setCurrent(2)
+          }
 
+          const mappedFormData = mapExistingApplicationToForm(result);
+          if (mappedFormData) {
+            setDetailData(mappedFormData);
+            console.log(mappedFormData);
+            // Set the form values using formRef
+            formRef.current?.setFieldsValue(mappedFormData);
 
-      setExistingApplication(result);
-      if (result) {
-
-        const existMappedSurat = result as SuratMasuk;
-
-        if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
-          setCurrent(1)
-        } else {
-          setCurrent(2)
-        }
-
-        const mappedFormData = mapExistingApplicationToForm(result);
-        if (mappedFormData) {
-          setDetailData(mappedFormData);
-          console.log(mappedFormData);
-          // Set the form values using formRef
-          formRef.current?.setFieldsValue(mappedFormData);
-
-          // If there are existing attachments, set them
-          if (result.listLampiran) {
-            const attachments = result.listLampiran.split(',');
-            setListLampiran(attachments);
+            // If there are existing attachments, set them
+            if (result.listLampiran) {
+              const attachments = result.listLampiran.split(',');
+              setListLampiran(attachments);
 
             // Map existing attachments to file lists if needed
             attachments.forEach((attachment) => {
@@ -246,8 +245,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               }
             });
           }
-
-
+        }
         }
       }
     } catch (error) {
@@ -750,7 +748,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 <Col lg={10} md={12} sm={24}>
                   <ProFormSelect
                     label={fieldLabels.departemen}
-                    name="Departemen/Program Studi"
+                    name="departemen"
                     tooltip="Telah dinyatakan lulus ujian Sarjana pada Departemen/Program Studi"
                     rules={[
                       {
@@ -790,7 +788,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 <Col lg={6} md={12} sm={24}>
                   <ProFormDatePicker
                     label={fieldLabels.tanggal_lulus}
-                    name="tanggal lulus"
+                    name="tanggal_lulus"
                     tooltip="Tanggal bahwa Anda dinyatakan telah lulus"
                     rules={[
                       {
@@ -803,7 +801,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 </Col>
                 <Col lg={6} md={12} sm={24}>
                   <ProFormText
-                    label={fieldLabels.IPK}
+                    label={fieldLabels.ipk}
                     name="ipk"
                     tooltip="Tuliskan IPK anda sesuai yang tertera di Transkrip Terbaik pada akun SIAP"
                     rules={[
@@ -1009,28 +1007,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 width={1000}
                 footer={null}
               >
-                {detailData && (
-                  <Space direction="vertical" style={{ width: '100%' }}>
-                    <Card title="Data Mahasiswa">
-                      <Descriptions column={2}>
-                        <Descriptions.Item label="Nama">{detailData.nama}</Descriptions.Item>
-                        <Descriptions.Item label="NIM">{detailData.nim}</Descriptions.Item>
-                        <Descriptions.Item label="Tempat Lahir">{detailData.tempat_lahir}</Descriptions.Item>
-                        <Descriptions.Item label="Tanggal Lahir">{detailData.tanggal_lahir}</Descriptions.Item>
-                        <Descriptions.Item label="Alamat">{detailData.alamat}</Descriptions.Item>
-                        <Descriptions.Item label="Kontak">{detailData.kontak}</Descriptions.Item>
-                      </Descriptions>
-                    </Card>
-
-                    <Card title="Data Akademik">
-                      <Descriptions column={2}>
-                        <Descriptions.Item label="Departemen">{detailData.departemen}</Descriptions.Item>
-                        <Descriptions.Item label="Tanggal Lulus">{detailData.tanggal_lulus}</Descriptions.Item>
-                        <Descriptions.Item label="IPK">{detailData.IPK}</Descriptions.Item>
-                      </Descriptions>
-                    </Card>
-                  </Space>
-                )}
+                {detailData && <AK8DetailDescriptions detailData={detailData}/>}
               </Modal>
             </Card>
 
