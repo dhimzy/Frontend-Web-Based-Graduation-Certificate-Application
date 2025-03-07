@@ -59,6 +59,13 @@ export default [
     ],
   },
   {
+    path: '/antrean-surat',
+    name: 'Antrean Surat',
+    icon: 'BookOutlined',
+    access: 'isPartofProdi',
+    component: './prodi',
+  },
+  {
     path: '/disposisi',
     name: 'Disposisi',
     icon: 'BookOutlined',

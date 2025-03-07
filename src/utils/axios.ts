@@ -8,7 +8,7 @@ export class AxiosService {
     this.axiosInstance = axios.create({
       // baseURL: 'https://backend-service-911067633228.asia-southeast2.run.app',
       baseURL: 'http://localhost:8080',
-      timeout: 1000,
+      timeout: 10000,
       headers: { 'Content-Type': 'application/json' },
       withCredentials: true
     });

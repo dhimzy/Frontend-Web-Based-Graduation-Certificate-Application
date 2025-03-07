@@ -96,8 +96,6 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
-      // 如果没有登录，重定向到 login
-      console.log(initialState?.currentUser);
       if (!initialState?.currentUser && location.pathname !== loginPath) {
         const isTrackingPath = /^\/tracking(\/\d+)?$/.test(location.pathname);
         if (isTrackingPath) {
