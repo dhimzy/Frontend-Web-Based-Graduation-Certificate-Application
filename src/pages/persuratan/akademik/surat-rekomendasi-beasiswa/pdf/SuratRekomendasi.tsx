@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { Page, Text, View, Document, StyleSheet, Image, Svg, Rect, } from '@react-pdf/renderer';
-import logo from '@/images/logo_undip.png'
+import { Page, Text, View, Document, StyleSheet, Image, Svg, Rect } from '@react-pdf/renderer';
+import logo from '@/images/logo_undip.png';
 import { getMatrix } from "qr-code-generator-lib";
 
 interface QRProps {
@@ -18,14 +18,16 @@ enum EcLevels {
   H = 3,
 }
 
-//  Create styles
+// Create styles
 const styles = StyleSheet.create({
   header: {
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: 5,
+    paddingBottom: 5,
   },
+  // Remove the headerLine style since we don't want that border anymore
   combineLogoHeader: {
     display: 'flex',
     flexDirection: 'row',
@@ -43,14 +45,17 @@ const styles = StyleSheet.create({
   headerTextSmall: {
     fontSize: 7,
     textAlign: 'right',
+    color: '#003f87', // Changed to match the blue color
   },
   headerText: {
     fontSize: 12,
     textAlign: 'left',
     marginBottom: 2,
+    color: '#003f87', // Blue color for the header text
+    fontFamily: 'Times-Bold',
   },
   page: {
-    padding: '58.85pt 55.35pt 36pt 36pt',
+    padding: '45pt 55.35pt 36pt 36pt', // Reduced top padding to fit everything on one page
     fontFamily: 'Times-Roman',
     fontSize: 12,
   },
@@ -74,11 +79,11 @@ const styles = StyleSheet.create({
   },
   studentInfo: {
     marginLeft: '49.65pt',
-    marginTop: 20,
-    marginBottom: 20,
+    marginTop: 15, // Reduced from 20 to 15
+    marginBottom: 15, // Reduced from 20 to 15
   },
   signature: {
-    marginTop: 40,
+    marginTop: 30, // Reduced from 40 to 30
     marginLeft: '270.7pt',
     position: 'relative'
   },
@@ -92,13 +97,12 @@ const styles = StyleSheet.create({
   footer: {
     marginTop: 20,
     marginLeft: '49.5pt',
-
   },
   underline: {
     textDecoration: 'underline',
   },
   label: {
-    width: 60,
+    width: 120,
   },
   colon: {
     width: 5,
@@ -121,7 +125,36 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
   },
-
+  documentTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 10,
+    fontFamily: 'Times-Bold',
+    textDecoration: 'underline', // Added underline here
+  },
+  documentSubtitle: {
+    fontSize: 12,
+    textAlign: 'center',
+    marginBottom: 30, // Reduced from 40 to 30
+    fontFamily: 'Times-Roman',
+  },
+  studentInfoRow: {
+    flexDirection: 'row',
+    marginBottom: 5,
+  },
+  studentInfoItem: {
+    flexDirection: 'row',
+    marginBottom: 6, // Reduced from 8 to 6
+    marginLeft: 30,
+  },
+  explanatoryParagraph: {
+    marginTop: 8, // Reduced from 10 to 8
+    marginBottom: 15, // Reduced from 20 to 15
+    textAlign: 'justify',
+    marginLeft: 30,
+    marginRight: 30,
+  }
 });
 
 const QR = ({
@@ -146,8 +179,6 @@ const QR = ({
             y={y * factor}
             width={1 * factor}
             height={1 * factor}
-            // gives better visual result then cell & <Rect .../>
-            // due to rounding errors with factor
             fill={cell ? foreground : background}
           />
         ))
@@ -220,26 +251,12 @@ const HTMLToPDFParser = (htmlContent: string) => {
   }
 };
 
-
 const hasWakilDekanApproval = (progress) => {
   return progress?.some(p =>
     p.role.nama === "wakil dekan 1" &&
     p.status === "DISETUJUI"
   );
 };
-
-
-
-const QRCodeComponent = ({ value }) => (
-  <View style={styles.qrCode}>
-      <QRCode
-        value={value}
-        size={50}
-        level="L"
-        viewBox="0 0 50 50"
-      />
-  </View>
-);
 
 // Create Document Component
 const SuratRekomendasiBeasiswa = ({ formData = {}, dataTambahan = {} }) => {
@@ -249,64 +266,70 @@ const SuratRekomendasiBeasiswa = ({ formData = {}, dataTambahan = {} }) => {
     trackingUrl = `http://localhost:8000/tracking/${formData?.surat_masuk.id}`;
   }
 
-  return (<Document>
-    <Page size="A4" style={styles.page}>
-      <View style={styles.header}>
-        <View style={styles.combineLogoHeader}>
-          <Image
-            style={styles.logo}
-            src={logo} // Replace with the path to your logo image
-          />
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Header Section */}
+        <View style={styles.header}>
+          <View style={styles.combineLogoHeader}>
+            <Image
+              style={styles.logo}
+              src={logo}
+            />
+            <View style={styles.column}>
+              <Text style={styles.headerText}>KEMENTERIAN PENDIDIKAN TINGGI,</Text>
+              <Text style={styles.headerText}>SAINS, DAN TEKNOLOGI</Text>
+              <Text style={styles.headerText}>UNIVERSITAS DIPONEGORO</Text>
+              <Text style={styles.headerText}>FAKULTAS SAINS DAN MATEMATIKA</Text>
+            </View>
+          </View>
           <View style={styles.column}>
-            <Text style={styles.headerText}>KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</Text>
-            <Text style={styles.headerText}>UNIVERSITAS DIPONEGORO</Text>
-            <Text style={styles.headerText}>FAKULTAS SAINS DAN MATEMATIKA</Text>
+            <Text style={styles.headerTextSmall}>Jalan Prof. Jacub Rais</Text>
+            <Text style={styles.headerTextSmall}>Kampus Universitas Diponegoro</Text>
+            <Text style={styles.headerTextSmall}>Tembalang, Semarang, Kode Pos 50275</Text>
+            <Text style={styles.headerTextSmall}>Telp (024) 7474754 Fax (024) 76480690</Text>
+            <Text style={styles.headerTextSmall}>Laman: www.fsm.undip.ac.id</Text>
+            <Text style={styles.headerTextSmall}>Pos-el: fsm@undip.ac.id</Text>
           </View>
         </View>
-        <View style={styles.column}>
-          <Text style={styles.headerTextSmall}>Jalan Prof. Jacub Rais</Text>
-          <Text style={styles.headerTextSmall}>Kampus Universitas Diponegoro</Text>
-          <Text style={styles.headerTextSmall}>Tembalang, Semarang, Kode Pos 50275</Text>
-          <Text style={styles.headerTextSmall}>Telp (024) 7474754 Fax (024) 76480690</Text>
-          <Text style={styles.headerTextSmall}>Laman: www.fsm.undip.ac.id</Text>
-          <Text style={styles.headerTextSmall}>Pos-el: fsm@undip.ac.id</Text>
+        
+        {/* Removed the horizontal line */}
+        
+        {/* Document Title - Bold, Centered, and now Underlined */}
+        <View style={{ marginBottom: 20, marginTop: 30 }}>
+          <Text style={styles.documentTitle}>S U R A T - R E K O M E N D A S I</Text>
+          <Text style={styles.documentSubtitle}>Nomor: {formData?.nomor_surat}</Text>
         </View>
-      </View>
 
-      <View style={{ marginBottom: 24 }}>
-        <View style={styles.headerInfo}>
-          <Text style={styles.label}>Nomor</Text>
-          <Text style={styles.colon}>:</Text>
-          <Text style={styles.value}>{formData?.nomor_surat}</Text>
+        {/* Custom HTML Content */}
+        <View>
+          {formData?.isi_surat && HTMLToPDFParser(formData.isi_surat)}
         </View>
-      </View>
-      <View>
-        {formData?.isi_surat && HTMLToPDFParser(formData.isi_surat)}
-      </View>
 
-      <View style={styles.signature}>
-        <Text>a.n. Dekan,</Text>
-        <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
-        {isApproved ? (
-          <>
-          <Text>{'\n\n\n\n'}</Text>
-          <Image
-            source={require('./signature-wd1.png')}
-            style={styles.signatureImage}
-          />
-          </>
-        ) : (
+        {/* Signature */}
+        <View style={styles.signature}>
+          <Text>a.n. Dekan,</Text>
+          <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
+          {isApproved ? (
+            <>
+            <Text>{'\n\n\n'}</Text>
+            <Image
+              source={require('./signature-wd1.png')}
+              style={styles.signatureImage}
+            />
+            </>
+          ) : (
+            <Text>{'\n\n'}</Text>
+          )}
           <Text>{'\n\n'}</Text>
-        )}
-        <Text>{'\n\n'}</Text>
-        <Text style={styles.underline}>Dr. Ngadiwiyana, S.Si., M.Si.</Text>
-        <Text>NIP. 196906201999031002</Text>
-      </View>
-      {isApproved && (
-          <QR url={trackingUrl} />
-        )}
-    </Page>
-  </Document >
+          <Text style={styles.underline}>Dr. Ngadiwiyana, S.Si., M.Si.</Text>
+          <Text>NIP. 196906201999031002</Text>
+        </View>
+        {isApproved && (
+            <QR url={trackingUrl} />
+          )}
+      </Page>
+    </Document>
   );
 }
 

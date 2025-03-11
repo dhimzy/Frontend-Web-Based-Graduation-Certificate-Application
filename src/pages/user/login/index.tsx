@@ -141,7 +141,7 @@ const Login: React.FC = () => {
 
   const handleSSOLogin = () => {
     // Replace this URL with your actual SSO endpoint
-    const ssoUrl = `http://localhost:5173/sso/`
+    const ssoUrl = `https://apps-fsm.undip.ac.id/sso/`
     const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
     const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app/`;
 
@@ -201,8 +201,9 @@ const Login: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        marginBottom: '32px',
-        width: '100%'
+        marginBottom: '24px',
+        width: '100%',
+        marginTop: '100px' // Add some top margin to position it properly
       }}>
         <img
           src="/images/logo-fsm.png"
@@ -210,7 +211,7 @@ const Login: React.FC = () => {
           style={{
             width: '20%',
             maxWidth: '200px',
-            marginBottom: '16px'
+            marginBottom: '16px',
           }}
         />
         <h1 style={
@@ -242,25 +243,25 @@ const Login: React.FC = () => {
         style={{
           width: '100%',
           maxWidth: '500px',
-          height: '60%',
           borderRadius: '8px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-          justifyContent: 'center',
+          marginBottom: '10px',
+          //padding: '8px 20px',
         }}
       >
         <LoginForm
           contentStyle={{
-            padding: '24px 0',
+            padding: '0',
           }}
           title={
-            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-              <p style={{ fontSize: '3vh', margin: 0 }}>
+            <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+              <p style={{ fontSize: '24px', margin: 0, fontWeight: 'bold' }}>
                 SIGN IN
               </p>
             </div>
           }
           subTitle={
-            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666', marginBottom: '24px' }}>
+            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666', marginBottom: '12px' }}>
               Masukkan Email dan Password Anda
             </div>
           }
@@ -275,6 +276,10 @@ const Login: React.FC = () => {
             type="primary"
             className={styles.ssoButton}
             onClick={handleSSOLogin}
+            style={{
+              marginBottom: '12px',
+              height: '40px',
+            }}
           >
             <img
               src="/logo_undip.png"
@@ -284,7 +289,7 @@ const Login: React.FC = () => {
             Login dengan SSO UNDIP
           </Button>
 
-          <Divider style={{ margin: '24px 0' }}>
+          <Divider style={{ margin: '12px 0' }}>
             <span style={{ color: '#666', padding: '0 8px' }}>atau</span>
           </Divider>
 
@@ -314,6 +319,7 @@ const Login: React.FC = () => {
                   },
                 ]}
               />
+              <div style={{ height: '8px' }}></div>
               <ProFormText.Password
                 name="password"
                 fieldProps={{

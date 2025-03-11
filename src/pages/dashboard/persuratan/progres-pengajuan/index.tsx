@@ -6,6 +6,7 @@ import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SendComment from '@/pages/components/SendComment';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import SuratPengantarAK15 from '@/pages/persuratan/akademik/pkl/pdf/SuratPengantar';
+import SuratRekomendasiBeasiswa from '@/pages/persuratan/akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
 import {
@@ -35,8 +36,7 @@ import {
   Typography,
 } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'umi';
-import SuratRekomendasiBeasiswa from '@/pages/persuratan/akademik/surat-rekomendasi-beasiswa';
+import { useParams } from '@umijs/max';
 
 const { Title, Text, Paragraph } = Typography;
 const { Step } = Steps;
@@ -82,34 +82,34 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
 
   const getCurrentStep = () => {
     if (!suratMasuk) return 0;
-    if (suratMasuk.status === 'DISETUJUI_PEMOHON') {
-      return 0;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
-      return 1;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
-      return 2;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
-      return 3;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
-      return 4;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
-      return 5;
-    } else if (suratMasuk.status === 'PENOMORAN') {
-      return 6;
-    } else if (suratMasuk.status === 'DISETUJUI') {
-      return 7;
-    } else if (suratMasuk.status === 'DITOLAK') {
-      const lastProgress = suratMasuk?.progresses[0];
-      if (lastProgress?.roleId === 2) {
+      if (suratMasuk.status === 'DISETUJUI_PEMOHON') {
+        return 0;
+      } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
         return 1;
-      } else if (lastProgress?.roleId === 8) {
+      } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+        return 2;
+      } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+        return 3;
+      } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
         return 4;
+      } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
+        return 5;
+      } else if (suratMasuk.status === 'PENOMORAN') {
+        return 6;
+      } else if (suratMasuk.status === 'DISETUJUI') {
+        return 7;
+      } else if (suratMasuk.status === 'DITOLAK') {
+        const lastProgress = suratMasuk?.progresses[0];
+        if (lastProgress?.roleId === 2) { // Academic supervisor role
+          return 1;
+        } else if (lastProgress?.roleId === 8) { // Manager role
+          return 4;
+        } else {
+          return 0;
+        }
       } else {
         return 0;
       }
-    } else {
-      return 0;
-    }
   };
 
   const showModal = () => setIsModalVisible(true);
@@ -135,32 +135,10 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
       <Divider />
 
       <Card>
-        {suratMasuk?.tipe_suratId === 'ak15' ? (
-          <Steps direction='vertical' current={getCurrentStep()}>
-            <Step title="Pengajuan" description="Pengajuan Berkas AK15" />
-            <Step title="Verifikasi" description="Verifikasi Berkas AK15 oleh Supervisor Akademik" />
-            <Step title="Pembuatan" description="Pembuatan Surat Pengantar oleh Petugas Akademik" />
-            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Supervisor Akademik" />
-            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Manajer Tata Usaha" />
-            <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
-            <Step title="Penomoran" description="Pemberian Nomor Surat Pengantar oleh UPA" />
-            <Step title="Selesai" description="Surat Dapat Diunduh" />
-          </Steps>
-        ) : suratMasuk?.tipe_suratId === 'srb' ? (
-          <Steps direction='vertical' current={getCurrentStep()}>
-            <Step title="Pengajuan" description="Pengajuan Form Rekomendasi Beasiswa" />
-            <Step title="Verifikasi" description="Verifikasi Form Rekomendasi Beasiswa oleh Supervisor Akademik" />
-            <Step title="Pembuatan" description="Pembuatan Surat Rekomendasi Beasiswa oleh Petugas Akademik" />
-            <Step title="Verifikasi" description="Verifikasi Surat Rekomendasi Beasiswa oleh Supervisor Akademik" />
-            <Step title="Verifikasi" description="Verifikasi Surat Rekomendasi Beasiswa oleh Manajer Tata Usaha" />
-            <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
-            <Step title="Penomoran" description="Pemberian Nomor Surat Rekomendasi Beasiswa oleh UPA" />
-            <Step title="Selesai" description="Surat Dapat Diunduh" />
-          </Steps>
-        ) : null}
-        <EnhancedSteps
-          currentStep={getCurrentStep()}
-          progresses={suratMasuk?.progresses}
+        <EnhancedSteps 
+          currentStep={getCurrentStep()} 
+          progresses={suratMasuk?.progresses} 
+          tipeSurat={suratMasuk?.tipe_suratId}
         />
       </Card>
 
@@ -181,7 +159,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           }
         >
           <Descriptions.Item label="NIM">{suratMasuk?.mahasiswa?.nim}</Descriptions.Item>
-          <Descriptions.Item label={suratMasuk?.tipe_suratId === 'ak15' ? "Nama" : "Nama"}>
+          <Descriptions.Item label="Nama">
             {suratMasuk?.tipe_suratId === 'ak15' ? suratMasuk?.mahasiswa?.user.name : detailData?.nama}
           </Descriptions.Item>
           
@@ -235,7 +213,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
 
       {suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].status === 'DISETUJUI' && (
         <Card
-          title="Surat Pengantar PKL"
+          title={suratMasuk?.tipe_suratId === "srb" ? "Surat Rekomendasi Beasiswa" : "Surat Pengantar PKL"}
           style={{ marginTop: 5 }}
         >
           <Descriptions bordered column={1}>
@@ -245,24 +223,23 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
             <Descriptions.Item label="Nomor Surat">
               {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1].nomor_surat || 'Belum diberi nomor'}
             </Descriptions.Item>
-            <Descriptions.Item label="Surat Pengantar">
+            <Descriptions.Item label={suratMasuk?.tipe_suratId === "srb" ? "Surat Rekomendasi Beasiswa" : "Surat Pengantar"}>
               <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewSuratPengantar(true)}>
                 Preview PDF
               </Button>
               <Divider></Divider>
-              <Button type="primary" icon={<FileDoneOutlined />}
-              >
-              <PDFDownloadLink
-                document={
-                  suratMasuk?.tipe_suratId === "srb" ? (
-                    <SuratRekomendasiBeasiswa formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
-                  ) : (
-                    <SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
-                  )
-                }
-                fileName={suratMasuk?.tipe_suratId === "srb" ? "surat-rekomendasi-beasiswa.pdf" : "surat-pengantar.pdf"}
-              >
-                  Unduh Surat Pengantar
+              <Button type="primary" icon={<FileDoneOutlined />}>
+                <PDFDownloadLink
+                  document={
+                    suratMasuk?.tipe_suratId === "srb" ? (
+                      <SuratRekomendasiBeasiswa formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
+                    ) : (
+                      <SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
+                    )
+                  }
+                  fileName={suratMasuk?.tipe_suratId === "srb" ? "surat-rekomendasi-beasiswa.pdf" : "surat-pengantar.pdf"}
+                >
+                  {suratMasuk?.tipe_suratId === "srb" ? "Unduh Surat Rekomendasi Beasiswa" : "Unduh Surat Pengantar"}
                 </PDFDownloadLink>
               </Button>
             </Descriptions.Item>
@@ -270,30 +247,32 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         </Card>
       )}
 
-      {suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && <Modal
-        title="Preview Surat Keluar"
-        visible={previewSuratPengantar}
-        onCancel={() => setPreviewSuratPengantar(false)}
-        width={800}
-        footer={[
-          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
-            Cetak
-          </Button>,
-          <Button key="close" onClick={() => setPreviewSuratPengantar(false)}>
-            Tutup
-          </Button>,
-        ]}
-      >
-        {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && (
-          <PDFViewer width="100%" height="1000px">
-            {suratMasuk?.tipe_suratId === "srb" ? (
-              <SuratRekomendasiBeasiswa formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
-            ) : (
-              <SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
-            )}
-          </PDFViewer>
-        )}
-      </Modal>}
+      {suratMasuk?.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && (
+        <Modal
+          title={suratMasuk?.tipe_suratId === "srb" ? "Preview Surat Rekomendasi Beasiswa" : "Preview Surat Pengantar"}
+          visible={previewSuratPengantar}
+          onCancel={() => setPreviewSuratPengantar(false)}
+          width={800}
+          footer={[
+            <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
+              Cetak
+            </Button>,
+            <Button key="close" onClick={() => setPreviewSuratPengantar(false)}>
+              Tutup
+            </Button>,
+          ]}
+        >
+          {suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1] && (
+            <PDFViewer width="100%" height="1000px">
+              {suratMasuk?.tipe_suratId === "srb" ? (
+                <SuratRekomendasiBeasiswa formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
+              ) : (
+                <SuratPengantarAK15 formData={suratMasuk.SuratKeluar[suratMasuk?.SuratKeluar.length - 1]} />
+              )}
+            </PDFViewer>
+          )}
+        </Modal>
+      )}
 
       {/* History */}
       <Row gutter={16} style={{ marginTop: 5 }}>

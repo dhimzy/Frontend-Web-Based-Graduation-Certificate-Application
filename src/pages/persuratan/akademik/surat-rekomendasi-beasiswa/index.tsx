@@ -7,6 +7,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
 import { SuratMasuk } from '@/utils/data';
 import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
+import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
+import { generatePDF } from '@/helper/helper';
+import PDFStatusViewer from '@/components/PDF/viewer';
 
 type InternalNamePath = (string | number)[];
 

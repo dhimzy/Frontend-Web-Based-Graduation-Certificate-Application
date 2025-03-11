@@ -27,72 +27,159 @@ const stepStyles = {
   }
 };
 
-const EnhancedSteps = ({ currentStep, progresses = [] }) => {
-  const [selectedProgress, setSelectedProgress] = useState(null);
+interface Progress {
+  roleId: number;
+  status: string;
+  createdAt: string;
+  keterangan?: string;
+  user?: {
+    name: string;
+  };
+}
+
+interface Step {
+  title: string;
+  description: string;
+  status: string;
+  roleId: number;
+}
+
+interface EnhancedStepsProps {
+  currentStep: number;
+  progresses?: Progress[];
+  tipeSurat?: string;
+}
+
+const EnhancedSteps: React.FC<EnhancedStepsProps> = ({ currentStep, progresses = [], tipeSurat }) => {
+  const [selectedProgress, setSelectedProgress] = useState<Progress | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const steps = [
-    {
-      title: "Mahasiswa",
-      description: "Pengajuan Berkas AK15",
-      status: 'DISETUJUI_PEMOHON',
-      roleId: 1
-    },
-    {
-      title: "Supervisor Akademik",
-      description: "Verifikasi Berkas AK15 oleh Supervisor Akademik",
-      status : 'DISETUJUI_SUPERVISOR_AKADEMIK',
-      roleId: 2
-    },
-    {
-      title: "Petugas Akademik",
-      description: "Pembuatan Surat Pengantar oleh Petugas Akademik",
-      status: 'DISETUJUI',
-      roleId: 9
-    },
-    {
-      title: "Supervisor Akademik",
-      description: "Verifikasi Surat Pengantar oleh Supervisor Akademik",
-      status: 'DISETUJUI',
-      roleId: 2
-    },
-    {
-      title: "Manajer TU",
-      description: "Verifikasi Surat Pengantar oleh Manajer Tata Usaha",
-      status: 'DISETUJUI',
-      roleId: 8
-    },
-    {
-      title: "Wakil Dekan I",
-      description: "Persetujuan Wakil Dekan I",
-      status: 'DISETUJUI',
-      roleId: 6
-    },
-    {
-      title: "UPA",
-      description: "Pemberian Nomor Surat Pengantar oleh UPA",
-      status: 'DISETUJUI',
-      roleId: 10
-    },
-    {
-      title: "Mahasiswa",
-      description: "Surat Dapat Diunduh",
-      roleId: 1
+  const getSteps = (): Step[] => {
+    switch (tipeSurat) {
+      case 'ak15':
+        return [
+          {
+            title: "Mahasiswa",
+            description: "Pengajuan Berkas AK15",
+            status: 'DISETUJUI_PEMOHON',
+            roleId: 1
+          },
+          {
+            title: "Supervisor Akademik",
+            description: "Verifikasi Berkas AK15 oleh Supervisor Akademik",
+            status: 'DISETUJUI_SUPERVISOR_AKADEMIK',
+            roleId: 2
+          },
+          {
+            title: "Petugas Akademik",
+            description: "Pembuatan Surat Pengantar oleh Petugas Akademik",
+            status: 'DISETUJUI',
+            roleId: 9
+          },
+          {
+            title: "Supervisor Akademik", 
+            description: "Verifikasi Surat Pengantar oleh Supervisor Akademik",
+            status: 'DISETUJUI',
+            roleId: 2
+          },
+          {
+            title: "Manajer TU",
+            description: "Verifikasi Surat Pengantar oleh Manajer Tata Usaha",
+            status: 'DISETUJUI',
+            roleId: 8
+          },
+          {
+            title: "Wakil Dekan I",
+            description: "Persetujuan Wakil Dekan I",
+            status: 'DISETUJUI',
+            roleId: 6
+          },
+          {
+            title: "UPA",
+            description: "Pemberian Nomor Surat Pengantar oleh UPA",
+            status: 'DISETUJUI',
+            roleId: 10
+          },
+          {
+            title: "Mahasiswa",
+            description: "Surat Dapat Diunduh",
+            roleId: 1
+          }
+        ];
+      
+      case 'srb':
+        return [
+          {
+            title: "Mahasiswa",
+            description: "Pengajuan Form Rekomendasi Beasiswa",
+            status: 'DISETUJUI_PEMOHON',
+            roleId: 1
+          },
+          {
+            title: "Supervisor Akademik",
+            description: "Verifikasi Pengajuan Rekomendasi Beasiswa oleh Supervisor Akademik",
+            status: 'DISETUJUI_SUPERVISOR_AKADEMIK',
+            roleId: 2
+          },
+          {
+            title: "Petugas Akademik",
+            description: "Pembuatan Surat Rekomendasi Beasiswa oleh Petugas Akademik",
+            status: 'DISETUJUI',
+            roleId: 9
+          },
+          {
+            title: "Supervisor Akademik",
+            description: "Verifikasi Surat Rekomendasi Beasiswa oleh Supervisor Akademik",
+            status: 'DISETUJUI',
+            roleId: 2
+          },
+          {
+            title: "Manajer TU",
+            description: "Verifikasi Surat Rekomendasi Beasiswa oleh Manajer Tata Usaha",
+            status: 'DISETUJUI',
+            roleId: 8
+          },
+          {
+            title: "Wakil Dekan I",
+            description: "Persetujuan Wakil Dekan I",
+            status: 'DISETUJUI',
+            roleId: 6
+          },
+          {
+            title: "UPA",
+            description: "Pemberian Nomor Surat Rekomendasi Beasiswa oleh UPA",
+            status: 'DISETUJUI',
+            roleId: 10
+          },
+          {
+            title: "Mahasiswa",
+            description: "Surat Dapat Diunduh",
+            roleId: 1
+          }
+        ];
+      
+      default:
+        return [];
     }
-  ];
+  };
 
-  const getProgressForStep = (step) => {
+  const getProgressForStep = (step: Step): Progress | undefined => {
     return progresses?.find(p =>
       p.roleId === step.roleId &&
       p.status === step.status &&
-      (p.status === 'DISETUJUI' || p.status === 'DITOLAK' || p.status === 'DISETUJUI_PEMOHON' || p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK')
+      (p.status === 'DISETUJUI' || 
+       p.status === 'DITOLAK' || 
+       p.status === 'DISETUJUI_PEMOHON' || 
+       p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK')
     );
   };
 
-  const showProgressDetail = (progress) => {
+  const showProgressDetail = (progress: Progress) => {
     setSelectedProgress(progress);
     setIsModalVisible(true);
   };
+
+  const steps = getSteps();
 
   return (
     <div>
