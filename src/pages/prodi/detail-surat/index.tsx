@@ -110,20 +110,13 @@ const DetailSuratProdi: React.FC = () => {
     try {
       const reason = await form.validateFields(['note']);
 
-      let role = 0;
-
-      // masih bisa berubah
-      if (access.isSpvAka) {
-        role = 2;
-      } else if (access.isKtu) {
-        role = 8;
-      }
-
       const axios = new AxiosService();
       const result = await axios.patch<any>(`/v1/pengajuan/${id}/changeStatus`, {
-        status: 'DITOLAK',
-        role: role,
-        keterangan: reason.note
+        status: 'REVISI',
+        role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : 0,
+        roleTujuan: 1,
+        keterangan: reason.note,
+        nip: access.isDospem ? detailData.nip_dosen_koordinator : access.isDosenKoordinator ? detailData.nip_kaprodi : ''
       });
 
       if (result) {

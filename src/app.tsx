@@ -82,10 +82,13 @@ export async function getInitialState(): Promise<{
 export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) => {
 
   return {
-    actionsRender: () => [<ThemeSwitcher key="theme" />],
+    // actionsRender: () => [<ThemeSwitcher key="theme" />],
+    rightContentRender: () => [],
     avatarProps: {
       src: initialState?.currentUser?.avatar,
-      title: <AvatarName />,
+      title: (
+        <span className="avatar-name-desktop"><AvatarName /></span>
+      ),
       render: (_, avatarChildren) => {
         return <AvatarDropdown>{avatarChildren}</AvatarDropdown>;
       },

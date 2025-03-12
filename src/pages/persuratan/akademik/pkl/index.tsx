@@ -93,6 +93,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const [fileSignedDocument, setFileSignedDocument] = useState<UploadFile[]>([]);
   const [listLampiran, setListLampiran] = useState<string[]>([]);
   const [existingApplication, setExistingApplication] = useState<SuratMasuk>();
+  const [isRevisionNeeded, setIsRevisionNeeded] = useState(false);
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -221,19 +222,38 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
       if (getMahasiswa) {
         const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
-        const result = response.data.data.find(
-          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING','MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR','MENUNGGU_VERIFIKASI_KAPRODI', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK','SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU','SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1','PENOMORAN'].includes(app.status),
+
+        // Check for applications that need revision or are in process
+        const pendingApp = response.data.data.find(
+          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING', 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR', 'MENUNGGU_VERIFIKASI_KAPRODI', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'PENOMORAN'].includes(app.status),
         );
 
+        // Check for applications that need revision
+        const revisionApp = response.data.data.find(
+          (app) => app.tipe_suratId === 'ak15' && app.status === 'REVISI',
+        );
+
+        // Prioritize revision application if it exists
+        const result = revisionApp || pendingApp;
         setExistingApplication(result);
+
+        // Set revision flag if the application needs revision
+        if (revisionApp) {
+          setIsRevisionNeeded(true);
+        }
+
         if (result) {
-          setCurrent(1)
+          // If revision needed, stay on form page (step 0), otherwise go to step 1
+          setCurrent(revisionApp ? 0 : 1);
+
           const mappedFormData = mapExistingApplicationToForm(result);
           if (mappedFormData) {
             setDetailData(mappedFormData);
             console.log(mappedFormData);
-            // Set the form values using formRef
-            formRef.current?.setFieldsValue(mappedFormData);
+            // Set the form values using formRef after component is mounted
+            setTimeout(() => {
+              formRef.current?.setFieldsValue(mappedFormData);
+            }, 0);
 
             // If there are existing attachments, set them
             if (result.listLampiran) {
@@ -264,13 +284,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 }
               });
             }
-
-
           }
         }
       }
-
-
     } catch (error) {
       console.log(error);
       message.error('Failed to check existing applications');
@@ -291,7 +307,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
 
     method: 'post',
     fileList: fileProposal,
@@ -333,7 +349,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -369,44 +385,47 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     },
   };
 
+  const handleNext = () => {
+    setCurrent(current + 1);
+  };
 
-  const documentTandaTanganProps: UploadProps = {
-    name: 'file',
-    maxCount: 1,
-    fileList: fileSignedDocument,
-    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
-    method: 'post',
-    beforeUpload: (file) => {
-      const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
-      const isLt5M = file.size / 1024 / 1024 < 5;
 
-      if (!isValidType) {
-        message.error('You can only upload JPG/PNG/PDF files!');
-        return Upload.LIST_IGNORE;
+  const handleSubmitForm = async (values: Record<string, any>) => {
+    try {
+      const formData = new FormData();
+      formData.append('tipe_suratId', 'ak15');
+      formData.append('information', JSON.stringify(values));
+      formData.append('listLampiran', listLampiran.toString());
+
+      const axios = new AxiosService();
+      let response;
+
+      // If revision needed, use PUT to update existing application
+      if (isRevisionNeeded && existingApplication?.id) {
+        response = await axios.patch(`/v1/pengajuan/${existingApplication.id}`, formData);
+        message.success('Form resubmitted successfully');
+      } else {
+        // Otherwise, create new application
+        response = await axios.post('/v1/pengajuan', formData);
+        message.success('Form submitted successfully');
       }
 
-      if (!isLt5M) {
-        message.error('File must be smaller than 5MB!');
-        return Upload.LIST_IGNORE;
+      if (!response?.status) {
+        throw new Error('Submission failed');
       }
 
-      setFileSignedDocument([file]);
-      return true;
-    },
-    onChange(info) {
-      if (info.file.status !== 'uploading') {
-      }
-      if (info.file.status === 'done') {
-        setSignedLampiran(info.file.response.data.location);
-        message.success(`${info.file.name} file uploaded successfully`);
-      } else if (info.file.status === 'error') {
-        message.error(`${info.file.name} file upload failed.`);
-      }
-    },
-    onRemove: () => {
-      setFileSignedDocument([]);
-    },
+      // Reset form state
+      setFileProposal([]);
+      setFileKTM([]);
+      setListLampiran([]);
+
+      // Move to next step
+      handleNext();
+
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      message.error('Failed to submit form');
+    }
   };
 
   const onFinish = async (values: Record<string, any>) => {
@@ -441,26 +460,6 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     );
   }
 
-  const showModalPDF = () => {
-    setIsModalPDFVisible2(true);
-  };
-
-  const showModal = () => {
-    setIsModalVisible(true);
-  };
-
-  const handleCancelPDF = () => {
-    setIsModalPDFVisible2(false);
-  };
-
-  const handleCancel = () => {
-    setIsModalVisible(false);
-  };
-
-  const handleNext = () => {
-    setCurrent(current + 1);
-  };
-
   const handleSelectDosenPembimbing = (value, option) => {
     formRef.current?.setFieldsValue({
       nip_dosen_pembimbing: option?.value,
@@ -483,36 +482,52 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   };
 
   const CustomSubmitter = ({ form, onSubmit }: any) => {
-    if (!existingApplication) {
-
+    // If revision needed, show the "Kirim Ulang" button
+    if (isRevisionNeeded) {
       return (
         <Button
           type="primary"
           onClick={async () => {
-            // Validate form before proceeding
             try {
               await form?.validateFields();
               form?.submit();
-              handleNext();
             } catch (error) {
-              // Form validation failed
               console.error('Form validation failed:', error);
             }
           }}
         >
-          Selanjutnya
+          Kirim Ulang
         </Button>
       );
     }
 
-    // Custom submitter for existing applications
+    // If there's an existing application but not needing revision
+    if (existingApplication && !isRevisionNeeded) {
+      return (
+        <Space>
+          <Button type="primary" onClick={handleNext}>
+            Ke Halaman Selanjutnya
+          </Button>
+        </Space>
+      );
+    }
+
+    // New application
     return (
-      <Space>
-        <Button type="primary" onClick={handleNext}>
-          Ke Halaman Selanjutnya
-        </Button>
-        <Button onClick={() => form?.submit()}>Kirim Ulang</Button>
-      </Space>
+      <Button
+        type="primary"
+        onClick={async () => {
+          try {
+            await form?.validateFields();
+            form?.submit();
+            handleNext();
+          } catch (error) {
+            console.error('Form validation failed:', error);
+          }
+        }}
+      >
+        Selanjutnya
+      </Button>
     );
   };
 
@@ -536,11 +551,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           },
         }}
       >
-        <StepsForm.StepForm<StepDataType>
+       <StepsForm.StepForm<StepDataType>
           formRef={formRef}
           title="Isi Form PKL"
           initialValues={stepData}
-          onFinish={onFinish}
+          onFinish={handleSubmitForm}
           onFinishFailed={onFinishFailed}
           style={{
             maxWidth: window.innerWidth > 768 ? '100%' : '100%',  // Full width on mobile
@@ -548,6 +563,41 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             margin: '0'  // Add some padding
           }}
         >
+          {isRevisionNeeded && (
+            <Card style={{ marginBottom: '16px' }} bordered={false}>
+              <div style={{
+                backgroundColor: '#FFFBEB',
+                padding: '16px',
+                borderRadius: '6px',
+                borderLeft: '4px solid #FBBF24'
+              }}>
+                <div style={{ display: 'flex' }}>
+                  <div style={{ flexShrink: 0 }}>
+                    <svg style={{ height: '20px', width: '20px', color: '#FBBF24' }} viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div style={{ marginLeft: '12px' }}>
+                    <h3 style={{
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      color: '#92400E'
+                    }}>Perlu Direvisi</h3>
+                    <div style={{
+                      marginTop: '8px',
+                      fontSize: '14px',
+                      color: '#B45309'
+                    }}>
+                      <p>Pengajuan surat Anda perlu diperbaiki. Silakan periksa kembali data yang Anda masukkan dan kirim ulang formulir.</p>
+                      {existingApplication?.keterangan_surat && (
+                        <p style={{ marginTop: '8px', fontWeight: 500 }}>Catatan revisi: {existingApplication.keterangan_surat}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
           <p>
             Yth. Mahasiswa
             <br />
