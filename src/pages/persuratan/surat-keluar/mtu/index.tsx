@@ -59,7 +59,7 @@ const SuratKeluarVerification: React.FC = () => {
   const fetchRoles = async () => {
     try {
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7, 8, 2, 9] });
+      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7, 8, 2, 9] });
       setRoles(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil daftar peran');
@@ -198,7 +198,7 @@ const SuratKeluarVerification: React.FC = () => {
               <Select placeholder="Pilih peran penerima" mode="multiple" optionFilterProp="children">
                 {roles &&
                   roles.map((role) => (
-                    <Select.Option key={role.uuid} value={role.HakAkses[0].roleRef.id}>
+                    <Select.Option key={role.uuid} value={role.HakAkses[0].role}>
                       {role.name} - {role.Pegawai.jabatan}
                     </Select.Option>
                   ))

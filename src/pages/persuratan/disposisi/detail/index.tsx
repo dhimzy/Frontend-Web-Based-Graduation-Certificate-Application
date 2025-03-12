@@ -155,7 +155,7 @@ const SuratKeluarCreate: React.FC = () => {
     try {
       const axios = new AxiosService();
       // masih bisa berubah
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7] });
+      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7] });
       setSigners(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil data penanda tangan');

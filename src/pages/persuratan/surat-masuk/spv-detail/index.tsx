@@ -57,7 +57,7 @@ const SuratDetailSupervisor: React.FC = () => {
       setData(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      const responseDaftarPetugas = await axios.get<any>(`/v1/pengajuan/petugas/9`);
+      const responseDaftarPetugas = await axios.get<any>(`/v1/pegawai/9`);
       const mapping = responseDaftarPetugas.data.data.map((item: any) => {
         return {
           uuid: item.uuid,

@@ -27,14 +27,32 @@ const stepStyles = {
   }
 };
 
-const EnhancedSteps = ({ currentStep, progresses = [] }) => {
+const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [] }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const steps = [
+  const Ak15Steps = [
     {
       title: "Mahasiswa",
       description: "Pengajuan Berkas AK15",
+      status: 'DISETUJUI_PEMOHON',
+      roleId: 1
+    },
+    {
+      title: "Dosen Pembimbing",
+      description: "Verifikasi Laporan",
+      status: 'DISETUJUI_PEMOHON',
+      roleId: 1
+    },
+    {
+      title: "Dosen Penguji",
+      description: "Verifikasi Laporan",
+      status: 'DISETUJUI_PEMOHON',
+      roleId: 1
+    },
+    {
+      title: "Ketua Prodi",
+      description: "Verifikasi Laporan",
       status: 'DISETUJUI_PEMOHON',
       roleId: 1
     },
@@ -99,10 +117,9 @@ const EnhancedSteps = ({ currentStep, progresses = [] }) => {
       <div style={stepStyles.scrollContainer}>
         <div style={stepStyles.stepsWrapper}>
           <Steps current={currentStep}>
-            {steps.map((step, index) => {
+            {(tipeSurat === 'ak15' ? Ak15Steps : []).map((step, index) => {
               const progress = getProgressForStep(step);
               const hasProgress = !!progress;
-
               return (
                 <Step
                   key={index}
