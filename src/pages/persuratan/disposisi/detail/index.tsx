@@ -155,7 +155,7 @@ const SuratKeluarCreate: React.FC = () => {
     try {
       const axios = new AxiosService();
       // masih bisa berubah
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7] });
+      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7] });
       setSigners(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil data penanda tangan');
@@ -294,7 +294,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Descriptions.Item>
         </Descriptions>
       </Card>
-      <Card title="preview surat">
+      <Card title="preview surat" style={{marginTop: 5}}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Data
         </Button>
@@ -311,7 +311,7 @@ const SuratKeluarCreate: React.FC = () => {
       </Card>
 
       {/* Outgoing Letter Form */}
-      {detailData && <Card title="Form Surat Keluar">
+      {detailData && <Card title="Form Surat Keluar"  style={{marginTop: 5}}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}
           initialValues={{
             hal: "Permohonan Izin " + detailData.pengatar_untuk,

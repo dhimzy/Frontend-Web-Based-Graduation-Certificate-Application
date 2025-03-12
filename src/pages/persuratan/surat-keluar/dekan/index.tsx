@@ -136,42 +136,10 @@ const DetailSuratKeluarDekan: React.FC = () => {
     <div className="p-6">
       <Row justify="space-between" align="middle" className="mb-4">
         <Col>
-          <Title level={3}>Detail Surat Keluar</Title>
+          <Title level={3}>Penerbitan Surat</Title>
         </Col>
       </Row>
       <Divider />
-
-      {suratKeluar && <Card className="mb-6">
-        <Descriptions
-          column={1}
-          bordered
-          title={<Space>Status Surat {getStatusTag(suratKeluar?.status || '')}</Space>}
-        >
-          <Descriptions.Item label="Nomor Surat">
-            {suratKeluar?.nomor_surat}
-          </Descriptions.Item>
-          <Descriptions.Item label="Tanggal Surat">{ formatTanggal(suratKeluar?.tanggal_surat)}</Descriptions.Item>
-          <Descriptions.Item label="Perihal">
-            {suratKeluar?.hal}
-          </Descriptions.Item>
-          <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
-          <Descriptions.Item label="Tembusan">
-            {suratKeluar?.tembusan?.join(', ')}
-          </Descriptions.Item>
-          <Descriptions.Item label="Penandatangan">
-            {suratKeluar?.pemberi_ttd.jabatan}
-          </Descriptions.Item>
-          <Descriptions.Item label="Tujuan Surat">
-            <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>}
-
-      <Card title="Preview Isi Surat" className="mb-6">
-        <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewPDF(true)}>
-          Preview Surat Pengantar
-        </Button>
-      </Card>
 
       <Card title="Tindakan">
         <Form
@@ -206,15 +174,44 @@ const DetailSuratKeluarDekan: React.FC = () => {
         </Form>
       </Card>
 
+      <Card title="Preview Isi Surat" style={{marginTop: 5}}>
+        <Button type="primary" icon={<EyeOutlined />} onClick={() => setPreviewPDF(true)}>
+          Preview Surat Pengantar
+        </Button>
+      </Card>
+
+      {suratKeluar && <Card style={{marginTop: 5}}>
+        <Descriptions
+          column={1}
+          bordered
+          title={<Space>Status Surat {getStatusTag(suratKeluar?.status || '')}</Space>}
+        >
+          <Descriptions.Item label="Nomor Surat">
+            {suratKeluar?.nomor_surat}
+          </Descriptions.Item>
+          <Descriptions.Item label="Tanggal Surat">{ formatTanggal(suratKeluar?.tanggal_surat)}</Descriptions.Item>
+          <Descriptions.Item label="Perihal">
+            {suratKeluar?.hal}
+          </Descriptions.Item>
+          <Descriptions.Item label="Lampiran">{suratKeluar?.lampiran}</Descriptions.Item>
+          <Descriptions.Item label="Tembusan">
+            {suratKeluar?.tembusan?.join(', ')}
+          </Descriptions.Item>
+          <Descriptions.Item label="Penandatangan">
+            {suratKeluar?.pemberi_ttd.jabatan}
+          </Descriptions.Item>
+          <Descriptions.Item label="Tujuan Surat">
+            <div dangerouslySetInnerHTML={{ __html: suratKeluar?.tujuan_surat || '' }} />
+          </Descriptions.Item>
+        </Descriptions>
+      </Card>}
+
       <Modal
         title="Preview Surat Keluar"
         visible={previewVisible}
         onCancel={() => setPreviewVisible(false)}
         width={800}
         footer={[
-          <Button key="print" icon={<PrinterOutlined />} onClick={() => window.print()}>
-            Cetak
-          </Button>,
           <Button key="close" onClick={() => setPreviewVisible(false)}>
             Tutup
           </Button>,
@@ -242,7 +239,7 @@ const DetailSuratKeluarDekan: React.FC = () => {
         )}
       </Modal>
       {/* Komentar dan Progress */}
-      {suratKeluar && <Row gutter={16}>
+      {suratKeluar && <Row gutter={16} style={{marginTop: 5}}>
         <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={suratKeluar?.Komentar}

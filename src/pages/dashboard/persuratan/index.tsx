@@ -3,9 +3,8 @@ import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
 import { PaginationParams } from '@/utils/data';
 import { GridContent } from '@ant-design/pro-components';
-import { render } from '@testing-library/react';
-import { Link } from '@umijs/max';
-import { Card, Col, Row, Table } from 'antd';
+import { Link, useAccess } from '@umijs/max';
+import { Card, Table } from 'antd';
 import type { FC } from 'react';
 import { useEffect, useState } from 'react';
 
@@ -33,12 +32,15 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
   userId = '24060121120005', // Default value, should be passed as prop in production
 }) => {
   const [data, setData] = useState<SuratData[]>([]);
+  const [dataDasbor, setDataDasbor] = useState<any>([]);
+  const [dataDasborSuratKeluar, setDataDasborSuratKeluar] = useState<any>([]);
   const [isLoading, setIsLoading] = useState(loading);
   const [pagination, setPagination] = useState<PaginationParams>({
     page: 1,
     size: 5,
   });
   const [total, setTotal] = useState(0);
+  const access = useAccess();
 
   const columns = [
     {
@@ -75,12 +77,34 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     },
   ];
 
+  const dashboardColumns = [
+    {
+      title: 'No',
+      render: (_: any, __: any, index: number) => index + 1,
+    },
+    {
+      title: 'Kode Surat',
+      dataIndex: ['tipe_surat', 'id'],
+      key: 'kode_surat',
+    },
+    {
+      title: 'Jenis Surat',
+      dataIndex: 'nama_surat',
+      key: 'nama_surat',
+    },
+    {
+      title: 'Jumlah Pengajuan',
+      dataIndex: 'jumlah',
+      key: 'jumlah',
+    },
+  ];
+
   const fetchData = async (params: PaginationParams) => {
     try {
       setIsLoading(true);
 
       const axios = new AxiosService();
-      const getMahasiswa = await axios.get('/v1/role/mahasiswa');
+      const getMahasiswa: any = await axios.get('/v1/role/mahasiswa');
       // Replace '12345' with actual NIM from user context/session
       if (getMahasiswa) {
         const response = await axios.get<ApiResponse>(
@@ -103,8 +127,34 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     }
   };
 
+  const fetchDataDasbor = async () => {
+    try {
+      setIsLoading(true);
+
+      // get by role
+      const axios = new AxiosService();
+      const getPetugas: any = await axios.get('/v1/role/petugas');
+
+      if (getPetugas) {
+        const response = await axios.get(`/v1/pengajuan/dasbor/${getPetugas.data.data.user.HakAkses[0].role}`);
+        setDataDasbor(response.data.data);
+
+        const responseSuratKeluar = await axios.get(`/v1/pengajuan/dasbor/surat-keluar/${getPetugas.data.data.user.HakAkses[0].role}`);
+        setDataDasborSuratKeluar(responseSuratKeluar.data.data);
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchData(pagination);
+    if (access.isPemohon) {
+      fetchData(pagination);
+    } else {
+      fetchDataDasbor();
+    }
   }, [pagination.page, pagination.size, userId]);
 
   const handleTableChange = (paginate: any) => {
@@ -115,24 +165,51 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
   };
 
   return (
-    <GridContent>
-      <Card>
-        <Table
-          dataSource={data}
-          columns={columns}
-          loading={isLoading}
-          rowKey="id"
-          pagination={{
-            total: total,
-            pageSize: pagination.size,
-            current: pagination.page,
-            showSizeChanger: true,
-            showTotal: (total) => `Total ${total} items`,
-          }}
-          onChange={handleTableChange}
-        />
-      </Card>
-    </GridContent>
+    <>
+      {access.isPemohon ? (
+        <GridContent>
+          <Card title="Daftar Pengajuan Surat">
+            <Table
+              dataSource={data}
+              columns={columns}
+              loading={isLoading}
+              rowKey="id"
+              pagination={{
+                total: total,
+                pageSize: pagination.size,
+                current: pagination.page,
+                showSizeChanger: true,
+                showTotal: (total) => `Total ${total} items`,
+              }}
+              onChange={handleTableChange}
+            />
+          </Card>
+        </GridContent>
+      ) : (
+        <GridContent style={{ gap: 24 }}>
+          <Card title="Daftar Antrean Surat Masuk" style={{marginBottom: 5}}>
+            <Table
+              dataSource={dataDasbor}
+              columns={dashboardColumns}
+              loading={isLoading}
+              rowKey={(record) => record.tipe_surat.id}
+              pagination={false}
+              onChange={handleTableChange}
+            />
+          </Card>
+          <Card title="Daftar Antrean Surat Keluar">
+            <Table
+              dataSource={dataDasborSuratKeluar}
+              columns={dashboardColumns}
+              loading={isLoading}
+              rowKey={(record) => record.tipe_surat.id}
+              pagination={false}
+              onChange={handleTableChange}
+            />
+          </Card>
+        </GridContent>
+      )}
+    </>
   );
 };
 

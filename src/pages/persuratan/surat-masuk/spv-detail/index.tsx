@@ -4,7 +4,7 @@ import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
 import { SuratMasuk } from '@/utils/data';
-import { ExclamationCircleOutlined, EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, ExclamationCircleOutlined, EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
 import { useAccess } from '@umijs/max';
 import {
   Button,
@@ -45,6 +45,7 @@ const SuratDetailSupervisor: React.FC = () => {
   const [detailData, setDetailData] = useState<any>(null);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const { id } = useParams();
+  const [rejectModalVisible, setRejectModalVisible] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -56,7 +57,7 @@ const SuratDetailSupervisor: React.FC = () => {
       setData(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      const responseDaftarPetugas = await axios.get<any>(`/v1/pengajuan/petugas/9`);
+      const responseDaftarPetugas = await axios.get<any>(`/v1/pegawai/9`);
       const mapping = responseDaftarPetugas.data.data.map((item: any) => {
         return {
           uuid: item.uuid,
@@ -106,6 +107,45 @@ const SuratDetailSupervisor: React.FC = () => {
 
   };
 
+  const handleReject = async () => {
+    try {
+      const reason = await form.validateFields(['note']);
+
+      let role = 0;
+
+      // masih bisa berubah
+      if (access.isSpvAka) {
+        role = 2;
+      } else if (access.isKtu) {
+        role = 8;
+      }
+
+      const axios = new AxiosService();
+      const result = await axios.patch<any>(`/v1/pengajuan/${id}/changeStatus`, {
+        status: 'DITOLAK',
+        role: role,
+        keterangan: reason.note
+      });
+
+      if (result) {
+        message.success('Surat berhasil ditolak');
+      } else {
+        message.success('Surat gagal ditolak');
+      }
+      console.log('Rejecting letter with reason:', reason.note);
+
+      setRejectModalVisible(false);
+      form.resetFields();
+    } catch (error) {
+      if (error.errorFields) {
+        message.error('Mohon isi catatan penolakan');
+      } else {
+        message.error('Gagal menolak surat');
+        console.error('Error rejecting letter:', error);
+      }
+    }
+  };
+
   const tagRender = (props: any) => {
     const { label, value, closable, onClose } = props;
     const employee = employees.find((emp) => emp.uuid === value);
@@ -135,7 +175,7 @@ const SuratDetailSupervisor: React.FC = () => {
       <Card title="Informasi Surat" className="mb-6">
         <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
-          <Descriptions.Item label="Tanggal">{ formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
+          <Descriptions.Item label="Tanggal">{formatTanggal(data.tanggal_pengajuan)}</Descriptions.Item>
           <Descriptions.Item label="Perihal">{data.tipe_surat.nama_surat}</Descriptions.Item>
           <Descriptions.Item label="Status">
             {getStatusTag(data.status)}
@@ -156,7 +196,7 @@ const SuratDetailSupervisor: React.FC = () => {
       </Card>
 
       {/* Preview Button */}
-      <Card title="Preview Surat" className="mb-6">
+      <Card title="Preview Surat" style={{ marginTop: 5 }}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Detail Surat
         </Button>
@@ -172,7 +212,7 @@ const SuratDetailSupervisor: React.FC = () => {
         </Modal>
       </Card>
 
-      <Card title="Form Disposisi Pegawai" className="mb-6">
+      <Card title="Form Disposisi Pegawai" style={{ marginTop: 5 }}>
         <Form form={form} layout="vertical" onFinish={handleDisposition}>
           <Form.Item
             name="employees"
@@ -193,10 +233,10 @@ const SuratDetailSupervisor: React.FC = () => {
 
           <Form.Item
             name="note"
-            label="Catatan Disposisi"
-            rules={[{ required: true, message: 'Masukkan catatan disposisi' }]}
+            label="Catatan"
+            rules={[{ required: true, message: 'Masukkan catatan' }]}
           >
-            <TextArea rows={4} placeholder="Masukkan catatan atau instruksi untuk pegawai" />
+            <TextArea rows={4} placeholder="Masukkan catatan atau instruksi untuk disposisi/penolakan" />
           </Form.Item>
 
           <Form.Item>
@@ -204,14 +244,39 @@ const SuratDetailSupervisor: React.FC = () => {
               <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={isLoading}>
                 Disposisi ke Pegawai
               </Button>
+              <Button
+                danger
+                icon={<CloseCircleOutlined />}
+                onClick={() => setRejectModalVisible(true)}
+              >
+                Kembalikan ke Mahasiswa
+              </Button>
               <Button onClick={() => form.resetFields()}>Reset</Button>
             </Space>
           </Form.Item>
+
         </Form>
       </Card>
 
+      <Modal
+        title="Konfirmasi Penolakan"
+        open={rejectModalVisible}
+        onOk={handleReject}
+        onCancel={() => setRejectModalVisible(false)}
+        okText="Ya, Tolak"
+        cancelText="Batal"
+        okButtonProps={{ danger: true }}
+      >
+        <p>Apakah Anda yakin ingin menolak surat ini?</p>
+        <p>Catatan yang Anda tulis akan digunakan sebagai alasan penolakan.</p>
+      </Modal>
+
+
+
+
+
       {/* Komentar dan Progress */}
-      {data && <Row gutter={16}>
+      {data && <Row gutter={16} style={{ marginTop: 5 }}>
         <Col span={24} lg={12} md={24} sm={24}>
           <CommentsSection
             comments={data?.komentars}

@@ -11,222 +11,222 @@ const statusConfig: Record<string, StatusConfig> = {
   // General Status
   DISETUJUI: { color: 'green', text: 'Disetujui' },
   DITOLAK: { color: 'red', text: 'Ditolak' },
-  ANTREAN: { color: 'blue', text: 'Dalam Antrean' },
-  REVISI: { color: 'gold', text: 'Perlu Revisi' },
-  PENOMORAN: { color: 'purple', text: 'Proses Penomoran' },
+  ANTREAN: { color: 'orange', text: 'Dalam Antrean' },
+  REVISI: { color: 'red', text: 'Perlu Revisi' },
+  PENOMORAN: { color: 'orange', text: 'Proses Penomoran' },
   TOLAK: { color: 'red', text: 'Ditolak' },
   TERBIT: { color: 'green', text: 'Terbit' },
   MENUNGGU_LAMPIRAN_TANDA_TANGAN: { color: 'orange', text: 'Menunggu Tanda Tangan' },
 
   // Supervisor Akademik
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Supervisor Akademik',
   },
   MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Supervisor Akademik'
   },
   PERLU_DIREVISI_SUPERVISOR_AKADEMIK: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Supervisor Akademik'
   },
   DISETUJUI_SUPERVISOR_AKADEMIK: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Supervisor Akademik'
   },
   DITOLAK_SUPERVISOR_AKADEMIK: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Supervisor Akademik'
   },
 
   // Supervisor Kemahasiswaan
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_KEMAHASISWAAN: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Supervisor Kemahasiswaan'
   },
   MENUNGGU_VERIFIKASI_SUPERVISOR_KEMAHASISWAAN: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Supervisor Kemahasiswaan'
   },
   PERLU_DIREVISI_SUPERVISOR_KEMAHASISWAAN: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Supervisor Kemahasiswaan'
   },
   DISETUJUI_SUPERVISOR_KEMAHASISWAAN: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Supervisor Kemahasiswaan'
   },
   DITOLAK_SUPERVISOR_KEMAHASISWAAN: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Supervisor Kemahasiswaan'
   },
 
   // Dekan
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_DEKAN: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Dekan'
   },
   MENUNGGU_VERIFIKASI_DEKAN: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Dekan'
   },
   PERLU_DIREVISI_DEKAN: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Dekan'
   },
   DISETUJUI_DEKAN: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Dekan'
   },
   DITOLAK_DEKAN: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Dekan'
   },
 
   // Wakil Dekan 1
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Wadek 1'
   },
   MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Wadek 1'
   },
   PERLU_DIREVISI_WAKIL_DEKAN_1: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Wadek 1'
   },
   DISETUJUI_WAKIL_DEKAN_1: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Wadek 1'
   },
   DITOLAK_WAKIL_DEKAN_1: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Wadek 1'
   },
 
   // Wakil Dekan 2
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_2: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Wadek 2'
   },
   MENUNGGU_VERIFIKASI_WAKIL_DEKAN_2: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Wadek 2'
   },
   PERLU_DIREVISI_WAKIL_DEKAN_2: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Wadek 2'
   },
   DISETUJUI_WAKIL_DEKAN_2: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Wadek 2'
   },
   DITOLAK_WAKIL_DEKAN_2: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Wadek 2'
   },
 
   // Manajer TU
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Manajer TU'
   },
   MENUNGGU_VERIFIKASI_MANAJER_TU: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Manajer TU'
   },
   PERLU_DIREVISI_MANAJER_TU: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Manajer TU'
   },
   DISETUJUI_MANAJER_TU: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Manajer TU'
   },
   DITOLAK_MANAJER_TU: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Manajer TU'
   },
 
   // Petugas Akademik
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Petugas Akademik'
   },
   MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Petugas Akademik'
   },
   PERLU_DIREVISI_PETUGAS_AKADEMIK: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Petugas Akademik'
   },
   DISETUJUI_PETUGAS_AKADEMIK: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Petugas Akademik'
   },
   DITOLAK_PETUGAS_AKADEMIK: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Petugas Akademik'
   },
 
   // UPA
   SURAT_KELUAR_MENUNGGU_VERIFIKASI_UPA: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi UPA'
   },
   MENUNGGU_VERIFIKASI_UPA: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi UPA'
   },
   PERLU_DIREVISI_UPA: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi UPA'
   },
   DISETUJUI_UPA: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui UPA'
   },
   DITOLAK_UPA: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak UPA'
   },
 
   // Pemohon
   MENUNGGU_VERIFIKASI_PEMOHON: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Pemohon'
   },
   PERLU_DIREVISI_PEMOHON: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Pemohon'
   },
   DISETUJUI_PEMOHON: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Pemohon'
   },
   DITOLAK_PEMOHON: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Pemohon'
   },
 
   // Petugas TU
   MENUNGGU_VERIFIKASI_PETUGAS_TU: {
-    color: 'processing',
+    color: 'orange',
     text: 'Verifikasi Petugas TU'
   },
   PERLU_DIREVISI_PETUGAS_TU: {
-    color: 'warning',
+    color: 'orange',
     text: 'Revisi Petugas TU'
   },
   DISETUJUI_PETUGAS_TU: {
-    color: 'success',
+    color: 'green',
     text: 'Disetujui Petugas TU'
   },
   DITOLAK_PETUGAS_TU: {
-    color: 'error',
+    color: 'red',
     text: 'Ditolak Petugas TU'
   },
 };

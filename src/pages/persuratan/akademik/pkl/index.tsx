@@ -1,20 +1,14 @@
-import PDFStatusViewer from '@/components/PDF/viewer';
 import { StepDataType } from '@/pages/form/step-form/data';
 import { AxiosService } from '@/utils/axios';
-import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
-import { EyeOutlined, FilePdfOutlined, SendOutlined, UploadOutlined } from '@ant-design/icons';
+import { EyeOutlined, UploadOutlined } from '@ant-design/icons';
 import { PageContainer, ProFormDatePicker, ProFormSelect, ProFormText, StepsForm } from '@ant-design/pro-components';
 import {
-  Alert,
   Button,
   Card,
   Col,
-  Descriptions,
-  Divider,
   Form,
   FormInstance,
   message,
-  Modal,
   Row,
   Space,
   Spin,
@@ -24,11 +18,7 @@ import {
 } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
-import { generatePDF } from '@/helper/helper';
-import { Viewer } from '@pdfme/ui';
-import { SuratMasuk } from '@/utils/data';
-import AK15 from './pdf';
-import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import { Mahasiswa, SuratMasuk, User } from '@/utils/data';
 
 type InternalNamePath = (string | number)[];
 
@@ -102,14 +92,16 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   const [fileKTM, setFileKTM] = useState<UploadFile[]>([]);
   const [fileSignedDocument, setFileSignedDocument] = useState<UploadFile[]>([]);
   const [listLampiran, setListLampiran] = useState<string[]>([]);
-  const [signedLampiran, setSignedLampiran] = useState<string>('');
   const [existingApplication, setExistingApplication] = useState<SuratMasuk>();
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isModalPDFloadVisible, setIsModalPDFVisible2] = useState(false);
   const [detailData, setDetailData] = useState<DetailData>(null);
-  const [pdfData, setPdfData] = useState(null);
+  const [mahasiswa, setMahasiswa] = useState<Mahasiswa>();
+  const [daftarDosenPembimbing, setDosenPembimbing] = useState<User[]>();
+  const [daftarDosenKoordinator, setDosenKoordinator] = useState<User[]>();
+  const [daftarKaprodi, setKaprodi] = useState<User[]>();
 
   const [stepData, setStepData] = useState<StepDataType>({
     payAccount: 'ant-design@alipay.com',
@@ -120,7 +112,6 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   });
 
   const formRef = useRef<FormInstance>();
-  const [viewer, setViewer] = useState<Viewer | null>(null);
 
   const mapExistingApplicationToForm = (existingApplication: SuratMasuk | null) => {
     if (!existingApplication) {
@@ -171,46 +162,72 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     }
   };
 
-  const handleGeneratePDF = async () => {
+  const getKaprodi = async () => {
     try {
-      setLoading(true);
-      // Create a blob URL for the PDF
-      const blob = new Blob([await response.blob()], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-
-      // Open PDF in new tab
-      window.open(url, '_blank');
-
+      const axios = new AxiosService();
+      const getKaprodi = await axios.get<User>('/v1/pegawai/23');
+      if (getKaprodi) {
+        console.log(getKaprodi);
+        setKaprodi(getKaprodi.data.data);
+      }
     } catch (error) {
-      console.error('Error generating PDF:', error);
-    } finally {
-      setLoading(false);
+      console.error('Error getting kaprodi:', error);
     }
   };
 
+  const getDosenPembimbing = async () => {
+    try {
+      const axios = new AxiosService();
+      const getDosenPembimbing = await axios.get<User>('/v1/pegawai/21');
+      if (getDosenPembimbing) {
+        console.log(getDosenPembimbing);
+        setDosenPembimbing(getDosenPembimbing.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting dosen pembimbing:', error);
+    }
+  };
+
+  const getDosenKoordinator = async () => {
+    try {
+      const axios = new AxiosService();
+      const getDosenKoordinator = await axios.get<User>('/v1/pegawai/22');
+      // Replace '12345' with actual NIM from user context/session
+      if (getDosenKoordinator) {
+        setDosenKoordinator(getDosenKoordinator.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting dosen pembimbing:', error);
+    }
+  };
+
+  const getMahasiswa = async () => {
+    try {
+      const axios = new AxiosService();
+      const getMahasiswa = await axios.get<Mahasiswa>('/v1/mahasiswa');
+      // Replace '12345' with actual NIM from user context/session
+      if (getMahasiswa) {
+        setMahasiswa(getMahasiswa.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting mahasiswa:', error);
+    }
+  };
 
   const checkExistingApplication = async () => {
     try {
       const axios = new AxiosService();
       const getMahasiswa = await axios.get('/v1/role/mahasiswa');
-      // Replace '12345' with actual NIM from user context/session
+
       if (getMahasiswa) {
         const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
         const result = response.data.data.find(
-          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
+          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING','MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR','MENUNGGU_VERIFIKASI_KAPRODI', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK','SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU','SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1','PENOMORAN'].includes(app.status),
         );
 
         setExistingApplication(result);
         if (result) {
-
-          const existMappedSurat = result as SuratMasuk;
-
-          if (existMappedSurat.status === 'MENUNGGU_LAMPIRAN_TANDA_TANGAN') {
-            setCurrent(1)
-          } else {
-            setCurrent(2)
-          }
-
+          setCurrent(1)
           const mappedFormData = mapExistingApplicationToForm(result);
           if (mappedFormData) {
             setDetailData(mappedFormData);
@@ -264,13 +281,18 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
   useEffect(() => {
     checkExistingApplication();
+    getMahasiswa();
+    getDosenPembimbing();
+    getDosenKoordinator();
+    getKaprodi();
   }, []);
 
   const proposalUploadProps: UploadProps = {
     name: 'file',
     maxCount: 1,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -295,13 +317,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        console.log(info.file.response)
-
-        if (info.file.response.status === 200) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -316,7 +333,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -341,11 +358,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -361,7 +375,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileSignedDocument,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http:localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -381,16 +395,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       return true;
     },
     onChange(info) {
-      console.log(info)
       if (info.file.status !== 'uploading') {
-        console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setSignedLampiran(info.file.response.data.location);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response) {
-          setSignedLampiran(info.file.response.data.location);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -452,19 +461,45 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     setCurrent(current + 1);
   };
 
-  const handleDetailPage = () => {
-    message.info("Cek halaman dashboard progress")
-    // history.push(`/detail/${existingApplication?.id}`);
+  const handleSelectDosenPembimbing = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_dosen_pembimbing: option?.value,
+      nama_dosen_pembimbing: option?.label,
+    });
+  };
+
+  const handleSelectDosenKoordinator = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_dosen_koordinator: option?.value,
+      nama_dosen_koordinator: option?.label,
+    });
+  };
+
+  const handleSelectKaprodi = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_kaprodi: option?.value,
+      nama_kaprodi: option?.label,
+    });
   };
 
   const CustomSubmitter = ({ form, onSubmit }: any) => {
     if (!existingApplication) {
 
       return (
-        <Button type="primary" onClick={() => {
-          handleNext()
-          form?.submit()
-        }}>
+        <Button
+          type="primary"
+          onClick={async () => {
+            // Validate form before proceeding
+            try {
+              await form?.validateFields();
+              form?.submit();
+              handleNext();
+            } catch (error) {
+              // Form validation failed
+              console.error('Form validation failed:', error);
+            }
+          }}
+        >
           Selanjutnya
         </Button>
       );
@@ -484,12 +519,12 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   return (
     // >
     <PageContainer
-      style={{ width: '90%' }}
+      style={{ width: '100%' }}
     >
       <StepsForm
         current={current}
         onCurrentChange={setCurrent}
-        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '80%' }}
+        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '100%' }}
         submitter={{
           render: (props, dom) => {
             if (props.step === 1) {
@@ -508,7 +543,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',  // Full width on mobile
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',  // Full width on mobile
             padding: '0 8px',
             margin: '0'  // Add some padding
           }}
@@ -524,16 +559,9 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             1. Mahasiswa (Pemohon) mengisi lengkap formulir ini. Siapkan lampiran File Scan KTM dan
             File Proposal.
             <br />
-            2. Setelah mengisi formulir dan submit, Silahkan anda cetak hasil input di form ini.
+            2. Setelah submit formulir ini, cek berkala halaman dasbor anda, apabila telah selesai dapat di-download
             <br />
-            4. Silahkan proses Dokumen AK.015 dengan tandatangan lengkap
-            <br />
-            5. Berkas AK.015 lengkap (ttd) beserta lampirannya dikumpulkan ke Halaman selanjutnya
-            (tetap akan tersimpan)
-            <br />
-            6. Cek berkala halaman dasbor anda, apabila telah selesai dapat di-download
-            <br />
-            7. Selesai
+            3. Selesai
             <br />
             Demikian, semoga bermanfaat.
             <br />
@@ -543,6 +571,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               <Col span={24} sm={24} md={12} lg={6} >
                 <ProFormText
                   label={fieldLabels.name}
+                  initialValue={mahasiswa?.user.name}
+                  disabled={true}
                   name="nama"
                   rules={[
                     {
@@ -570,6 +600,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormText
                   label={fieldLabels.nim}
                   name="nim"
+                  initialValue={mahasiswa?.nim}
+                  disabled={true}
                   rules={[
                     {
                       required: true,
@@ -597,6 +629,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                   label={fieldLabels.semester}
                   name="semester"
                   tooltip="Anda saat ini semester berapa ?"
+                  initialValue={mahasiswa?.semester}
+                  disabled={true}
                   rules={[
                     {
                       required: true,
@@ -666,6 +700,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormSelect
                   label={fieldLabels.departemen}
                   name="Departemen"
+                  initialValue={mahasiswa?.departemen}
+                  disabled={true}
                   rules={[
                     {
                       required: true,
@@ -675,27 +711,27 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                   options={[
                     {
                       label: 'Biologi',
-                      value: 'Biologi',
+                      value: 'biologi',
                     },
                     {
                       label: 'Fisika',
-                      value: 'Fisika',
+                      value: 'fisika',
                     },
                     {
                       label: 'Informatika',
-                      value: 'Informatika',
+                      value: 'informatika',
                     },
                     {
                       label: 'Kimia',
-                      value: 'Kimia',
+                      value: 'kimia',
                     },
                     {
                       label: 'Matematika',
-                      value: 'Matematika',
+                      value: 'matematika',
                     },
                     {
                       label: 'Statistika',
-                      value: 'Statistika',
+                      value: 'statistika',
                     },
                   ]}
                   placeholder=""
@@ -707,6 +743,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormSelect
                   label={fieldLabels.prodi}
                   name="Prodi"
+                  initialValue={mahasiswa?.prodi}
+                  disabled={true}
                   rules={[
                     {
                       required: true,
@@ -716,55 +754,55 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                   options={[
                     {
                       label: 'Matematika',
-                      value: 'Matematika',
+                      value: 'matematika',
                     },
                     {
                       label: 'Biologi',
-                      value: 'Biologi',
+                      value: 'biologi',
                     },
                     {
                       label: 'Kimia',
-                      value: 'Kimia',
+                      value: 'kimia',
                     },
                     {
                       label: 'Fisika',
-                      value: 'Fisika',
+                      value: 'fisika',
                     },
                     {
                       label: 'Statistika',
-                      value: 'Statistika',
+                      value: 'statistika',
                     },
                     {
                       label: 'Informatika',
-                      value: 'Informatika',
+                      value: 'informatika',
                     },
                     {
                       label: 'Bioteknologi',
-                      value: 'Bioteknologi',
+                      value: 'bioteknologi',
                     },
                     {
                       label: 'Magister Matematika',
-                      value: 'Magister Matematika',
+                      value: 'magister matematika',
                     },
                     {
                       label: 'Magister Biologi',
-                      value: 'Magister Biologi',
+                      value: 'magister biologi',
                     },
                     {
                       label: 'Magister Kimia',
-                      value: 'Magister Kimia',
+                      value: 'magister kimia',
                     },
                     {
                       label: 'Magister Fisika',
-                      value: 'Magister Fisika',
+                      value: 'magister fisika',
                     },
                     {
                       label: 'Doktor Sains dan Matematika',
-                      value: 'Doktor Sains dan Matematika',
+                      value: 'doktor sains dan matematika',
                     },
                     {
                       label: 'Profesi Fisikawan Medik',
-                      value: 'Profesi Fisikawan Medik',
+                      value: 'profesi fisikawan medik',
                     },
                   ]}
                   placeholder="Pilih Program Studi"
@@ -787,6 +825,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 <ProFormSelect
                   label={fieldLabels.jenjang}
                   name="jenjang"
+                  initialValue={mahasiswa?.jenjang}
+                  disabled={true}
                   rules={[
                     {
                       required: true,
@@ -1005,16 +1045,23 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             </Row>
             <Row gutter={16}>
               <Col span={24} xl={6} lg={8} md={12} sm={24}>
-                <ProFormText
+                <ProFormSelect
                   label={fieldLabels.nama_dosen_pembimbing}
                   tooltip="Nama dan Gelar Lengkap"
                   name="nama_dosen_pembimbing"
+                  options={daftarDosenPembimbing?.map((dosen) => ({
+                    label: dosen.name,
+                    value: dosen.Pegawai.nip,
+                  }))}
                   rules={[
                     {
                       required: true,
                       message: 'Mohon diisi',
                     },
                   ]}
+                  fieldProps={{
+                    onChange: handleSelectDosenPembimbing
+                  }}
                   placeholder=""
                 />
               </Col>
@@ -1093,16 +1140,23 @@ const FormPKL: React.FC<Record<string, any>> = () => {
                 }}
                 sm={24}
               >
-                <ProFormText
+                <ProFormSelect
                   label={fieldLabels.nama_dosen_koordinator}
                   tooltip="Tuliskan nama lengkap dengan gelar"
                   name="nama_dosen_koordinator"
+                  options={daftarDosenKoordinator?.map((dosen) => ({
+                    label: dosen.name,
+                    value: dosen.Pegawai.nip,
+                  }))}
                   rules={[
                     {
                       required: true,
                       message: 'Mohon diisi',
                     },
                   ]}
+                  fieldProps={{
+                    onChange: handleSelectDosenKoordinator
+                  }}
                   placeholder=""
                 />
               </Col>
@@ -1135,16 +1189,23 @@ const FormPKL: React.FC<Record<string, any>> = () => {
             </Row>
             <Row gutter={16}>
               <Col span={24} xl={6} lg={8} md={24} sm={24}>
-                <ProFormText
+                <ProFormSelect
                   label={fieldLabels.nama_kaprodi}
                   tooltip="Tuliskan nama lengkap dengan Gelar Ketua Program Studi anda saat ini"
                   name="nama_kaprodi"
+                  options={daftarKaprodi?.map((dosen) => ({
+                    label: dosen.name,
+                    value: dosen.Pegawai.nip,
+                  }))}
                   rules={[
                     {
                       required: true,
                       message: 'Mohon diisi',
                     },
                   ]}
+                  fieldProps={{
+                    onChange: handleSelectKaprodi
+                  }}
                   placeholder=""
                 />
               </Col>
@@ -1247,139 +1308,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           </Card>
         </StepsForm.StepForm>
         <StepsForm.StepForm
-          title="Submit Lampiran"
-          style={{
-            maxWidth: '80%',  // Full width on mobile
-            padding: '0 8px',
-            margin: '0'  // Add some padding
-          }}
-          onFinish={async (value) => {
-            if (signedLampiran === '') {
-              message.error("Mohon masukkan dokumen yang telah ditandangani")
-            } else {
-              try {
-                const axios = new AxiosService();
-                const result = await axios.post(`/v1/pengajuan/surat-masuk/${existingApplication?.id}/lampiran`, {
-                  "link_lampiran": signedLampiran
-                })
-
-                if (result.status == 201) {
-                  message.success("Pengajuan PKl Berhasil diserahkan ke Fakultas")
-                } else {
-                  message.error("Pengajuan PKl Gagal diserahkan ke Fakultas")
-                }
-              } catch (err) {
-                console.log(err)
-              }
-            }
-
-
-          }}
-        >
-          <Alert
-            message="Intruksi Penting"
-            description="Silakan tinjau informasi Anda di bawah ini, lalu unduh, cetak, dan tandatangani formulir aplikasi surat pengantar Anda sebelum mengunggahnya."
-            type="info"
-            showIcon
-            className="mb-6"
-          />
-
-          <Card title="Data Preview" className="mb-6">
-            <Row gutter={16}>
-              <Col>
-                <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-                  Lihat Data
-                </Button>
-              </Col>
-              <Col>
-                <Button type="primary" icon={<EyeOutlined />} onClick={showModalPDF}>
-                  Lihat AK.15
-                </Button>
-              </Col>
-            </Row>
-
-            <Modal
-              title="PDF AK.15"
-              open={isModalPDFloadVisible}
-              onCancel={handleCancelPDF}
-              width={1000}
-              footer={null}
-            >
-              {detailData && (
-                <PDFViewer width="100%" height="1000px">
-                  <AK15 formData={detailData} />
-                </PDFViewer>
-              )}
-            </Modal>
-
-            <Modal
-              title="Detail Surat"
-              open={isModalVisible}
-              onCancel={handleCancel}
-              width={1000}
-              footer={null}
-            >
-              {detailData && <AK15DetailDescriptions detailData={detailData} />}
-            </Modal>
-          </Card>
-
-          <Card title="Document Actions" className="mb-6">
-            <Row gutter={[16, 16]} justify="center">
-              <Col>
-                <Space direction="vertical" align="center">
-                  <Button
-                    type="primary"
-                    icon={<FilePdfOutlined />}
-                    size="large"
-                  >
-                    <PDFDownloadLink
-                      document={<AK15 formData={detailData} />}
-                      fileName="surat-pengantar.pdf"
-                      className="text-blue-600 hover:text-blue-800 underline"
-                    >
-                      Download Form
-                    </PDFDownloadLink>
-                  </Button>
-                  <span className="text-gray-500">Langkah 1: Unduh formulir</span>
-                  <span className="text-gray-500">Langkah 2: Cetak dan tanda tangani</span>
-                  <span className="text-gray-500">Langkah 3: Unggah di sini</span>
-                </Space>
-              </Col>
-            </Row>
-          </Card>
-
-          <Card title="Unggah Dokumen yang Ditandatangani">
-            <Alert
-              message="Persyaratan Dokumen"
-              description="Pastikan semua tanda tangan yang diperlukan telah lengkap sebelum mengunggah. Hanya file PDF yang diterima."
-              type="warning"
-              showIcon
-              className="mb-4"
-            />
-
-            <Form layout="vertical">
-              <Form.Item
-                label="Unggah Dokumen yang Ditandatangani"
-                required
-                tooltip="Unggah formulir aplikasi PKL yang telah ditandatangani dalam format PDF"
-              >
-                <Upload {...documentTandaTanganProps}>
-                  <Button icon={<UploadOutlined />} size="middle">
-                    Pilih Dokumen yang Ditandatangani
-                  </Button>
-                </Upload>
-              </Form.Item>
-
-              <Divider />
-            </Form>
-          </Card>
-        </StepsForm.StepForm>
-        <StepsForm.StepForm
           title=
-          "Sedang diproses Fakultas"
+          "Sedang Diproses"
 
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',
             margin: '0 auto',
             padding: '24px'
           }}
@@ -1407,9 +1340,11 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               type="default"
               icon={<EyeOutlined />}
               size="large"
-              onClick={handleDetailPage}
+              onClick={() => {
+                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+              }}
             >
-              Lihat Progress
+              Lihat Detail
             </Button>
           </Card>
 

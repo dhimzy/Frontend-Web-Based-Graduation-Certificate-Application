@@ -15,7 +15,7 @@ export default [
     ],
   },
   {
-    path: '/tracking',
+    path: '/tracking/:id',
     layout: false,
     component: './tracking',
   },
@@ -23,7 +23,6 @@ export default [
     path: '/dashboard',
     name: 'dashboard',
     icon: 'DashboardOutlined',
-    access: 'isPemohon',
     component: './dashboard/persuratan',
   },
   {
@@ -34,9 +33,9 @@ export default [
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
-        name: 'Pengajuan PKL, Survey, Penelitian',
+        name: 'Surat Pengantar',
         icon: 'TeamOutlined',
-        toolbar: 'Pengajuan PKL, Survey, Penelitian',
+        toolbar: 'Pengajuan Surat Pengantar PKL, Survey,dan Penelitian',
         component: './persuratan/akademik/pkl',
       },
       {
@@ -58,6 +57,13 @@ export default [
         component: './persuratan/akademik/skl',
       },
     ],
+  },
+  {
+    path: '/antrean-surat',
+    name: 'Antrean Surat',
+    icon: 'BookOutlined',
+    access: 'isPartofProdi',
+    component: './prodi',
   },
   {
     path: '/disposisi',
@@ -83,19 +89,19 @@ export default [
   },
   {
     path: '/surat',
-    name: 'surat',
+    name: 'Surat',
     icon: 'ClusterOutlined',
     access: 'isPetugas',
     routes: [
       {
         path: '/surat/surat-masuk',
-        name: 'surat masuk',
+        name: 'Surat Masuk',
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-masuk',
       },
       {
         path: '/surat/surat-keluar',
-        name: 'surat keluar',
+        name: 'Surat Keluar',
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-keluar',
       },
@@ -124,6 +130,11 @@ export default [
     path: '/surat-masuk/spv/:id',
     component: './persuratan/surat-masuk/spv-detail',
     access: 'canDisposisi',
+  },
+  {
+    path: '/surat-masuk/dosen-pembimbing/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
   },
   {
     path: '/surat-keluar/petugas/:id',
