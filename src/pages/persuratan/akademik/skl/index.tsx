@@ -131,7 +131,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         tanggal_lahir: parsedInfo.tanggal_lahir || '',
         alamat: parsedInfo.alamat || '',
         kontak: parsedInfo.kontak || '',
-        
+
         // Data Akademik
         departemen: parsedInfo.departemen || '',
         tanggal_lulus: parsedInfo.tanggal_lulus || '',
@@ -271,17 +271,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       beforeUpload: (file) => {
         const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
         const isLt5M = file.size / 1024 / 1024 < 5;
-  
+
         if (!isValidType) {
           message.error('You can only upload JPG/PNG/PDF files!');
           return Upload.LIST_IGNORE;
         }
-  
+
         if (!isLt5M) {
           message.error('File must be smaller than 5MB!');
           return Upload.LIST_IGNORE;
         }
-  
+
         setFileKTM([file]);
         return true;
       },
@@ -292,7 +292,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         }
         if (info.file.status === 'done') {
           message.success(`${info.file.name} file uploaded successfully`);
-  
+
           if (info.file.response) {
             setListLampiran([...listLampiran, info.file.response.data.location]);
           }
@@ -314,17 +314,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       beforeUpload: (file) => {
         const isPDF = file.type === 'application/pdf';
         const isLt100M = file.size / 1024 / 1024 < 100;
-  
+
         if (!isPDF) {
           message.error('You can only upload PDF files!');
           return Upload.LIST_IGNORE;
         }
-  
+
         if (!isLt100M) {
           message.error('File must be smaller than 100MB!');
           return Upload.LIST_IGNORE;
         }
-  
+
         setFileBeritaAcaraKelulusan([file]);
         return true;
       },
@@ -335,7 +335,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         }
         if (info.file.status === 'done') {
           message.success(`${info.file.name} file uploaded successfully`);
-  
+
           if (info.file.response) {
             setListLampiran([...listLampiran, info.file.response.data.location]);
           }
@@ -357,17 +357,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       beforeUpload: (file) => {
         const isPDF = file.type === 'application/pdf';
         const isLt100M = file.size / 1024 / 1024 < 100;
-  
+
         if (!isPDF) {
           message.error('You can only upload PDF files!');
           return Upload.LIST_IGNORE;
         }
-  
+
         if (!isLt100M) {
           message.error('File must be smaller than 100MB!');
           return Upload.LIST_IGNORE;
         }
-  
+
         setFileBeritaAcaraUjian([file]);
         return true;
       },
@@ -378,7 +378,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         }
         if (info.file.status === 'done') {
           message.success(`${info.file.name} file uploaded successfully`);
-  
+
           if (info.file.response) {
             setListLampiran([...listLampiran, info.file.response.data.location]);
           }
@@ -400,17 +400,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       beforeUpload: (file) => {
         const isPDF = file.type === 'application/pdf';
         const isLt100M = file.size / 1024 / 1024 < 100;
-  
+
         if (!isPDF) {
           message.error('You can only upload PDF files!');
           return Upload.LIST_IGNORE;
         }
-  
+
         if (!isLt100M) {
           message.error('File must be smaller than 100MB!');
           return Upload.LIST_IGNORE;
         }
-  
+
         setFileDaftarPrestasi([file]);
         return true;
       },
@@ -421,7 +421,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         }
         if (info.file.status === 'done') {
           message.success(`${info.file.name} file uploaded successfully`);
-  
+
           if (info.file.response) {
             setListLampiran([...listLampiran, info.file.response.data.location]);
           }
@@ -443,17 +443,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       beforeUpload: (file) => {
         const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
         const isLt5M = file.size / 1024 / 1024 < 5;
-  
+
         if (!isValidType) {
           message.error('You can only upload JPG/PNG/PDF files!');
           return Upload.LIST_IGNORE;
         }
-  
+
         if (!isLt5M) {
           message.error('File must be smaller than 5MB!');
           return Upload.LIST_IGNORE;
         }
-  
+
         setFileSignedDocument([file]);
         return true;
       },
@@ -464,7 +464,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         }
         if (info.file.status === 'done') {
           message.success(`${info.file.name} file uploaded successfully`);
-  
+
           if (info.file.response) {
             setSignedLampiran(info.file.response.data.location);
           }
@@ -476,21 +476,21 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         setFileSignedDocument([]);
       },
     };
-  
+
     const onFinish = async (values: Record<string, any>) => {
       console.log(values)
       const formData = new FormData();
       formData.append('tipe_suratId', 'ak8');
       formData.append('information', JSON.stringify(values));
       formData.append('listLampiran', listLampiran.toString());
-  
+
       const axios = new AxiosService();
       const response = await axios.post('/v1/pengajuan', formData);
-  
+
       if (!response.status) {
         throw new Error('Upload failed');
       }
-  
+
       message.success('Form submitted successfully');
       setFileKTM([]);
       setFileBeritaAcaraKelulusan([]);
@@ -511,35 +511,35 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         </PageContainer>
       );
     }
-    
+
     const showModalPDF = () => {
       setIsModalPDFVisible2(true);
     };
-  
+
     const showModal = () => {
       setIsModalVisible(true);
     };
-  
+
     const handleCancelPDF = () => {
       setIsModalPDFVisible2(false);
     };
-  
+
     const handleCancel = () => {
       setIsModalVisible(false);
     };
-  
+
     const handleNext = () => {
       setCurrent(current + 1);
     };
-  
+
     const handleDetailPage = () => {
       message.info("Cek halaman dashboard progress")
       // history.push(`/detail/${existingApplication?.id}`);
     };
-  
+
     const CustomSubmitter = ({ form, onSubmit }: any) => {
       if (!existingApplication) {
-  
+
         return (
           <Button type="primary" onClick={() => {
             handleNext()
@@ -549,7 +549,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           </Button>
         );
       }
-  
+
       // Custom submitter for existing applications
       return (
         <Space>
@@ -965,7 +965,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
 
 
             }}
-        > 
+        >
             <Alert
               message="Intruksi Penting"
               description="Silakan tinjau informasi Anda di bawah ini, lalu unduh, cetak, dan tandatangani formulir surat keterangan lulus Anda sebelum mengunggahnya."
@@ -1088,7 +1088,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
             <StepsForm.StepForm
               title=
               "Sedang diproses Fakultas"
-  
+
               style={{
                 width: '100%',
                 maxWidth: '1000px',
@@ -1100,9 +1100,9 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 console.log('Form values:', values);
               }}
             >
-  
+
               <Card>
-  
+
                 <div style={{ minHeight: '200px' }}>
                   <Space
                     direction="vertical"
@@ -1114,7 +1114,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                     Pengajuan Surat Keterangan Lulus anda sedang di proses fakultas
                   </Space>
                 </div>
-  
+
                 <Button
                   type="default"
                   icon={<EyeOutlined />}
