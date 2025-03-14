@@ -307,7 +307,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
 
     method: 'post',
     fileList: fileProposal,
@@ -349,7 +349,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -428,24 +428,6 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     }
   };
 
-  const onFinish = async (values: Record<string, any>) => {
-    const formData = new FormData();
-    formData.append('tipe_suratId', 'ak15');
-    formData.append('information', JSON.stringify(values));
-    formData.append('listLampiran', listLampiran.toString());
-
-    const axios = new AxiosService();
-    const response = await axios.post('/v1/pengajuan', formData);
-
-    if (!response.status) {
-      throw new Error('Upload failed');
-    }
-
-    message.success('Form submitted successfully');
-    setFileProposal([]);
-    setFileKTM([]);
-    setListLampiran([]);
-  };
   const onFinishFailed = (errorInfo: any) => {
     setError(errorInfo.errorFields);
   };

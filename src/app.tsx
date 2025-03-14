@@ -13,6 +13,8 @@ import { AxiosService } from './utils/axios';
 const isDev = process.env.NODE_ENV === 'production';
 const loginPath = '/user/login';
 const trackingPath = '/tracking';
+import idID from './locales/id-ID';
+import { ConfigProvider } from 'antd';
 
 /**
  * @see  https://umijs.org/zh-CN/plugins/plugin-initial-state
@@ -23,6 +25,7 @@ export async function getInitialState(): Promise<{
   loading?: boolean;
   fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
 }> {
+  localStorage.setItem('umi_locale', 'id-ID');
   const fetchUserInfo = async () => {
     try {
       // Check for token in URL
@@ -36,7 +39,7 @@ export async function getInitialState(): Promise<{
         console.log('Token found in URL:', result);
 
         history.replace(window.location.pathname);
-      }else{
+      } else {
         console.log('No token found in URL');
       }
 
@@ -82,6 +85,7 @@ export async function getInitialState(): Promise<{
 export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) => {
 
   return {
+    locale: idID,
     // actionsRender: () => [<ThemeSwitcher key="theme" />],
     rightContentRender: () => [],
     avatarProps: {
@@ -136,7 +140,11 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       if (initialState?.loading) {
         return <div style={{ textAlign: 'center' }}>Loading...</div>;
       }
-      return children;
+      return <>
+        <ConfigProvider locale={{ locale: 'id-ID', ...idID }}>
+          {children}
+        </ConfigProvider>
+      </>
     },
     ...initialState?.settings,
   };
