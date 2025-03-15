@@ -6,7 +6,7 @@ import { FormattedMessage, Helmet, history, SelectLang, useIntl } from '@umijs/m
 import { Alert, message, Card } from 'antd';
 import { createStyles } from 'antd-style';
 import React, { useState } from 'react';
-import axios from 'axios';
+import { AxiosService } from '@/utils/axios';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -80,7 +80,8 @@ const Register: React.FC = () => {
 
   const handleSubmit = async (values: any) => {
     try {
-      const response = await axios.post('http://localhost:8080/v1/mahasiswa', {
+      const axios = new AxiosService();
+      const response = await axios.post('/v1/mahasiswa', {
         emailSso: values.emailSso,
         nama: values.nama,
         nim: values.nim,
