@@ -187,6 +187,7 @@ const Login: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
+        marginTop: '32px',
         marginBottom: '32px',
         width: '100%'
       }}>
@@ -228,7 +229,7 @@ const Login: React.FC = () => {
         style={{
           width: '100%',
           maxWidth: '500px',
-          height: '60%',
+          height: '100%',
           borderRadius: '8px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
           justifyContent: 'center',
@@ -236,6 +237,7 @@ const Login: React.FC = () => {
       >
         <LoginForm
           contentStyle={{
+            height: 'auto',
             padding: '24px 0',
           }}
           title={
@@ -322,6 +324,11 @@ const Login: React.FC = () => {
             </>
           )}
         </LoginForm>
+        <div style={{ textAlign: 'center', marginTop: '16px' }}>
+          <a href="/user/register">
+           Baru Pertama Kali Kesini? Daftar disini
+          </a>
+        </div>
       </Card>
       <Footer />
     </div>

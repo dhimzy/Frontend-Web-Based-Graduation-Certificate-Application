@@ -24,16 +24,26 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('sekretaris kadep') ||
       roles.includes('kadep'),
     canProcess: roles.includes('petugas akademik'),
-    canVerif: roles.includes('petugas tu') || roles.includes('manajer tu') || roles.includes('sekretaris kadep'),
-    canVerifSuratKeluar: roles.includes('supervisor akademik') || roles.includes('manajer tu') || roles.includes('petugas akademik'),
+    canVerif:
+      roles.includes('petugas tu') ||
+      roles.includes('manajer tu'),
+    canVerifSuratKeluar:
+      roles.includes('supervisor akademik') ||
+      roles.includes('manajer tu') ||
+      roles.includes('petugas akademik'),
     canDisposisi:
       roles.includes('dekan') ||
       roles.includes('supervisor akademik') ||
       roles.includes('wakil dekan 1') ||
       roles.includes('wakil dekan 2'),
-    isPartofProdi: roles.includes('prodi') || roles.includes('dosen pembimbing') || roles.includes('dosen koordinator'),
+    isPartofProdi:
+      roles.includes('prodi') ||
+      roles.includes('dosen pembimbing') ||
+      roles.includes('dosen koordinator') ||
+      roles.includes('ketua prodi'),
     isProdi : roles.includes('prodi'),
     isDospem : roles.includes('dosen pembimbing'),
+    isKaprodi : roles.includes('ketua prodi'),
     isDosenKoordinator : roles.includes('dosen koordinator'),
   };
 }

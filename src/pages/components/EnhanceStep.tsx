@@ -35,7 +35,7 @@ interface StepData {
   roleId: number;
 }
 
-const EnhancedSteps = ({ currentStep, progresses = [], tipeSuratId }) => {
+const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeSuratId }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
@@ -188,10 +188,9 @@ const EnhancedSteps = ({ currentStep, progresses = [], tipeSuratId }) => {
       <div style={stepStyles.scrollContainer}>
         <div style={stepStyles.stepsWrapper}>
           <Steps current={currentStep}>
-            {steps.map((step, index) => {
+            {(tipeSurat === 'ak15' ? Ak15Steps : []).map((step, index) => {
               const progress = getProgressForStep(step);
               const hasProgress = !!progress;
-
               return (
                 <Step
                   key={index}

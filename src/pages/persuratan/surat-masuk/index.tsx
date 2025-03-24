@@ -419,7 +419,7 @@ const SuratMasukPage = () => {
   const fetchRoles = async () => {
     try {
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7, 8, 2, 9] });
+      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7, 8, 2, 9] });
       setRoles(response.data.data);
     } catch (error) {
       console.log(error)

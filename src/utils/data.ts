@@ -25,6 +25,7 @@ export interface Pegawai {
   nip: string;
   uuid: string;
   jabatan: string;
+  prodi: string
   createdAt: string;
   updatedAt: string | null;
   deletedAt: string | null;
@@ -84,9 +85,27 @@ interface Komentar {
   id_surat_keluar: number | null;
 }
 
+export interface User {
+  uuid: string;
+  name: string;
+  email: string;
+  HakAkses: HakAkses[];
+  Pegawai: Pegawai;
+  createdAt: string;
+  updatedAt: string | null;
+  deletedAt: string | null;
+}
+
 export interface Mahasiswa {
   nim: string;
+  nama: string;
+  prodi: string;
+  departemen: string;
+  tahunMasuk: string;
+  jenjang: string;
+  semester: number;
   uuid: string;
+  user: User;
   createdAt: string;
   updatedAt: string | null;
   deletedAt: string | null;

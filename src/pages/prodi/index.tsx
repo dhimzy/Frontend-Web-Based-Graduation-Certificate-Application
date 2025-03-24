@@ -604,4 +604,8 @@ const DaftarAntreanProdi = () => {
   );
 };
 
+<<<<<<< HEAD
 export default DaftarAntreanProdi;
+=======
+export default DaftarAntreanProdi;
+>>>>>>> main

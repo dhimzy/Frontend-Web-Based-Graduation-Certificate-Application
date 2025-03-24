@@ -12,6 +12,11 @@ export default [
         path: '/user/login',
         component: './user/login',
       },
+      {
+        name: 'register',
+        path: '/user/register',
+        component: './user/register',
+      }
     ],
   },
   {
@@ -89,7 +94,7 @@ export default [
   },
   {
     path: '/surat',
-    name: 'surat',
+    name: 'Surat',
     icon: 'ClusterOutlined',
     access: 'isPetugas',
     routes: [
@@ -130,6 +135,11 @@ export default [
     path: '/surat-masuk/spv/:id',
     component: './persuratan/surat-masuk/spv-detail',
     access: 'canDisposisi',
+  },
+  {
+    path: '/surat-masuk/dosen-pembimbing/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
   },
   {
     path: '/surat-keluar/petugas/:id',

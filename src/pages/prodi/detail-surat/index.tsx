@@ -293,4 +293,8 @@ const DetailSuratProdi: React.FC = () => {
   );
 };
 
+<<<<<<< HEAD
 export default DetailSuratProdi;
+=======
+export default DetailSuratProdi;
+>>>>>>> main

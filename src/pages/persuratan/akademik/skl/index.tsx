@@ -104,6 +104,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         tanggal_lahir: parsedInfo.tanggal_lahir || '',
         alamat: parsedInfo.alamat || '',
         kontak: parsedInfo.kontak || '',
+
+        // Data Akademik
         departemen: parsedInfo.departemen || '',
         tanggal_lulus: parsedInfo.tanggal_lulus || '',
         ipk: parsedInfo.ipk || '',
@@ -367,6 +369,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       formData.append('tipe_suratId', 'ak8');
       formData.append('information', JSON.stringify(values));
       formData.append('listLampiran', listLampiran.toString());
+
 
       const axios = new AxiosService();
       const response = await axios.post('/v1/pengajuan', formData);
