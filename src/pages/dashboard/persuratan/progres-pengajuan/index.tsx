@@ -81,37 +81,51 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
     fetchSuratMasuk();
   }, []);
 
-  const getCurrentStep = () => {
-    if (!suratMasuk) return 0;
-    if (suratMasuk.status === 'DISETUJUI_PEMOHON') {
-      return 0;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
-      return 1;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
-      return 2;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
-      return 3;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
-      return 4;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
-      return 5;
-    } else if (suratMasuk.status === 'PENOMORAN') {
-      return 6;
-    } else if (suratMasuk.status === 'DISETUJUI') {
-      return 7;
-    } else if (suratMasuk.status === 'DITOLAK') {
-      const lastProgress = suratMasuk?.progresses[0];
-      if (lastProgress?.roleId === 2) {
-        return 1;
-      } else if (lastProgress?.roleId === 8) {
-        return 4;
-      } else {
-        return 0;
-      }
-    } else {
-      return 0;
-    }
-  };
+const getCurrentStep = () => {
+  if (!suratMasuk) return 0;
+
+  // ====== ALUR AK15 (Pengantar PKL) ======
+  if (suratMasuk.status === 'DISETUJUI_PEMOHON') {
+    return 1;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING') {
+    return 2;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KAPRODI') {
+    return 3;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+    return 4;
+  } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+    return 5;
+  } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
+    return 6;
+  } else if (suratMasuk.status === 'DITOLAK') {
+    return -1;
+  }
+
+  // ====== ALUR AK8 (Surat Keterangan Lulus) ======
+  else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP') {
+    // Tahap 1: SKL sedang menunggu verifikasi Sekretaris Kadep
+    return 1;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KADEP') {
+    // Tahap 2: SKL menunggu verifikasi Kadep
+    return 2;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU') {
+    // Tahap 3: SKL menunggu verifikasi Manajer TU
+    return 3;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+    // Tahap 4: SKL menunggu verifikasi Supervisor Akademik
+    return 4;
+  } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+    // Tahap 5: SKL menunggu verifikasi Petugas Akademik
+    return 5;
+  } else if (suratMasuk.status === 'DITOLAK') {
+    return -1;
+  }
+  // Jika tidak ada yang cocok
+  else {
+    return 0;
+  }
+};
+
 
   const showModal = () => setIsModalVisible(true);
   const handleCancel = () => setIsModalVisible(false);
@@ -129,18 +143,15 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           }
           </Title>
         </Col>
-        {/* <Col>
-          <Space>
-            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
-              Riwayat Surat Masuk
-            </Button>
-            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
-              Cetak
-            </Button>
-          </Space>
-        </Col> */}
       </Row>
       <Divider />
+
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep()}
+          progresses={suratMasuk?.progresses}
+        />
+      </Card>
 
       <Card>
         {suratMasuk?.tipe_suratId === 'ak15' ? (

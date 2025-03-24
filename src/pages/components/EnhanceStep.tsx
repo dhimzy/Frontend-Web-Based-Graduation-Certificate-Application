@@ -27,67 +27,156 @@ const stepStyles = {
   }
 };
 
-const EnhancedSteps = ({ currentStep, progresses = [] }) => {
+// Interface untuk tipe data step
+interface StepData {
+  title: string;
+  description: string;
+  status?: string;
+  roleId: number;
+}
+
+const EnhancedSteps = ({ currentStep, progresses = [], tipeSuratId }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const steps = [
-    {
-      title: "Mahasiswa",
-      description: "Pengajuan Berkas AK15",
-      status: 'DISETUJUI_PEMOHON',
-      roleId: 1
-    },
-    {
-      title: "Supervisor Akademik",
-      description: "Verifikasi Berkas AK15 oleh Supervisor Akademik",
-      status : 'DISETUJUI_SUPERVISOR_AKADEMIK',
-      roleId: 2
-    },
-    {
-      title: "Petugas Akademik",
-      description: "Pembuatan Surat Pengantar oleh Petugas Akademik",
-      status: 'DISETUJUI',
-      roleId: 9
-    },
-    {
-      title: "Supervisor Akademik",
-      description: "Verifikasi Surat Pengantar oleh Supervisor Akademik",
-      status: 'DISETUJUI',
-      roleId: 2
-    },
-    {
-      title: "Manajer TU",
-      description: "Verifikasi Surat Pengantar oleh Manajer Tata Usaha",
-      status: 'DISETUJUI',
-      roleId: 8
-    },
-    {
-      title: "Wakil Dekan I",
-      description: "Persetujuan Wakil Dekan I",
-      status: 'DISETUJUI',
-      roleId: 6
-    },
-    {
-      title: "UPA",
-      description: "Pemberian Nomor Surat Pengantar oleh UPA",
-      status: 'DISETUJUI',
-      roleId: 10
-    },
-    {
-      title: "Mahasiswa",
-      description: "Surat Dapat Diunduh",
-      roleId: 1
-    }
-  ];
+  let steps: StepData[] = [];
 
-  const getProgressForStep = (step) => {
-    return progresses?.find(p =>
-      p.roleId === step.roleId &&
-      p.status === step.status &&
-      (p.status === 'DISETUJUI' || p.status === 'DITOLAK' || p.status === 'DISETUJUI_PEMOHON' || p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK')
-    );
+  if (tipeSuratId === 'ak15') {
+    // ==== ALUR SURAT PENGANTAR PKL (AK15) ====
+    steps = [
+      {
+        title: "Mahasiswa",
+        description: "Pengajuan Berkas AK15",
+        status: 'DISETUJUI_PEMOHON',
+        roleId: 1
+      },
+      {
+        title: "Supervisor Akademik",
+        description: "Verifikasi Berkas AK15 oleh Supervisor Akademik",
+        status : 'DISETUJUI_SUPERVISOR_AKADEMIK',
+        roleId: 2
+      },
+      {
+        title: "Petugas Akademik",
+        description: "Pembuatan Surat Pengantar oleh Petugas Akademik",
+        status: 'DISETUJUI',
+        roleId: 9
+      },
+      {
+        title: "Supervisor Akademik",
+        description: "Verifikasi Surat Pengantar oleh Supervisor Akademik",
+        status: 'DISETUJUI',
+        roleId: 2
+      },
+      {
+        title: "Manajer TU",
+        description: "Verifikasi Surat Pengantar oleh Manajer Tata Usaha",
+        status: 'DISETUJUI',
+        roleId: 8
+      },
+      {
+        title: "Wakil Dekan I",
+        description: "Persetujuan Wakil Dekan I",
+        status: 'DISETUJUI',
+        roleId: 6
+      },
+      {
+        title: "UPA",
+        description: "Pemberian Nomor Surat Pengantar oleh UPA",
+        status: 'DISETUJUI',
+        roleId: 10
+      },
+      {
+        title: "Mahasiswa",
+        description: "Surat Dapat Diunduh",
+        roleId: 1
+      }
+    ];
+  } else if (tipeSuratId === 'ak8') {
+    // ==== ALUR SURAT KETERANGAN LULUS (AK8) ====
+    steps = [
+      {
+        title: "Mahasiswa",
+        description: "Pengajuan Berkas AK008",
+        status: 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
+        roleId: 1
+      },
+      {
+        title: "Sekretaris Kadep",
+        description: "Verifikasi Berkas AK008 oleh Sekretaris Kadep",
+        status: 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
+        roleId: 13
+      },
+      {
+        title: "Kadep",
+        description: "Verifikasi Berkas AK008 oleh Kadep",
+        status: 'MENUNGGU_VERIFIKASI_KADEP',
+        roleId: 14
+      },
+      {
+        title: "Manajer TU",
+        description: "Verifikasi Berkas AK008 oleh Manajer Tata Usaha",
+        status: 'MENUNGGU_VERIFIKASI_MANAJER_TU',
+        roleId: 8
+      },
+      {
+        title: "Supervisor Akademik",
+        description: "Verifikasi Berkas AK008 oleh Supervisor Akademik",
+        status: 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
+        roleId: 2
+      },
+      {
+        title: "Staff Akademik",
+        description: "SKL diproses oleh Petugas Akademik",
+        status: 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
+        roleId: 9
+      },
+      {
+        title: "Mahasiswa",
+        description: "Surat Keterangan Lulus Dapat Diunduh",
+        // Anda bisa menambahkan status "DISETUJUI" atau semacamnya
+        // untuk menandai bahwa SKL sudah selesai dan dapat diunduh
+        roleId: 1
+      }
+    ];
+  }
+
+  const getProgressForStep = (step: StepData) => {
+    // SURAT PENGANTAR PKL (AK15)
+    if (tipeSuratId === 'ak15') {
+      return progresses?.find((p) =>
+        p.roleId === step.roleId &&
+        p.status === step.status &&
+        (
+          p.status === 'DISETUJUI' ||
+          p.status === 'DITOLAK' ||
+          p.status === 'DISETUJUI_PEMOHON' ||
+          p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK'
+        )
+      );
+    } 
+    // SURAT KETERANGAN LULUS (AK8)
+    else if (tipeSuratId === 'ak8') {
+      return progresses?.find((p) =>
+        p.roleId === step.roleId &&
+        p.status === step.status &&
+        (
+          p.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP' ||
+          p.status === 'MENUNGGU_VERIFIKASI_KADEP' ||
+          p.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU' ||
+          p.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK' ||
+          p.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK'
+        )
+      );
+    } 
+    // Jika tidak ada tipe surat yang spesifik, kembalikan pencarian default
+    else {
+      return progresses?.find((p) =>
+        p.roleId === step.roleId && p.status === step.status
+      );
+    }
   };
+  
 
   const showProgressDetail = (progress) => {
     setSelectedProgress(progress);

@@ -1,5 +1,4 @@
 import PDFStatusViewer from '@/components/PDF/viewer';
-import { StepDataType } from '@/pages/form/step-form/data';
 import { AxiosService } from '@/utils/axios';
 import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
 import { EyeOutlined, FilePdfOutlined, UploadOutlined } from '@ant-design/icons';
@@ -33,7 +32,7 @@ import useStyles from '../../../form/advanced-form/style.style';
 import { generatePDF } from '@/helper/helper';
 import { Viewer } from '@pdfme/ui';
 import { SuratMasuk } from '@/utils/data';
-import AK08 from './pdf';
+import AK8 from './pdf';
 import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 
 type InternalNamePath = (string | number)[];
@@ -84,7 +83,6 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   const [fileDaftarPrestasi, setFileDaftarPrestasi] = useState<UploadFile[]>([]);
   const [fileSignedDocument, setFileSignedDocument] = useState<UploadFile[]>([]);
   const [listLampiran, setListLampiran] = useState<string[]>([]);
-  const [signedLampiran, setSignedLampiran] = useState<string>('');
   const [existingApplication, setExistingApplication] = useState<SuratMasuk>();
   const [loading, setLoading] = useState(true);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -98,7 +96,6 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       return null;
     }
     try {
-      // Parse informasi yang tersimpan
       const parsedInfo: DetailData = JSON.parse(existingApplication.information || '{}');
       const formData = {
         nama: parsedInfo.nama || '',
@@ -130,12 +127,11 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           (app) =>
             app.tipe_suratId === 'ak8' &&
             [
-              'MENUNGGU_LAMPIRAN_TANDA_TANGAN',
+              'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
+              'MENUNGGU_VERIFIKASI_KADEP',
               'MENUNGGU_VERIFIKASI_MANAJER_TU',
               'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
-              'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1',
               'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
-              'PERLU_DIREVISI_UPA',
             ].includes(app.status),
         );
         setExistingApplication(result);
@@ -345,47 +341,26 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     },
   };
 
-  const documentTandaTanganProps: UploadProps = {
-    name: 'file',
-    maxCount: 1,
-    fileList: fileSignedDocument,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
-    method: 'post',
-    beforeUpload: (file) => {
-      const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
-      const isLt5M = file.size / 1024 / 1024 < 5;
-      if (!isValidType) {
-        message.error('You can only upload JPG/PNG/PDF files!');
-        return Upload.LIST_IGNORE;
-      }
-      if (!isLt5M) {
-        message.error('File must be smaller than 5MB!');
-        return Upload.LIST_IGNORE;
-      }
-      setFileSignedDocument([file]);
-      return true;
-    },
-    onChange(info) {
-      if (info.file.status === 'done') {
-        message.success(`${info.file.name} file uploaded successfully`);
-        if (info.file.response) {
-          setSignedLampiran(info.file.response.data.location);
-        }
-      } else if (info.file.status === 'error') {
-        message.error(`${info.file.name} file upload failed.`);
-      }
-    },
-    onRemove: () => {
-      setFileSignedDocument([]);
-    },
-  };
-
   const onFinish = async (values: Record<string, any>) => {
-    if (signedLampiran === '') {
-      message.error('Mohon upload dokumen terlebih dahulu!');
-      return;
-    }
     try {
+      // Validasi apakah semua file telah diunggah
+      if (!fileKTM.length) {
+        message.error('Harap Upload File KTM');
+        return;
+      }
+      if (!fileBeritaAcaraKelulusan.length) {
+        message.error('Harap Upload File Berita Acara Kelulusan');
+        return;
+      }
+      if (!fileBeritaAcaraUjian.length) {
+        message.error('Harap Upload File Berita Acara Ujian Sarjana');
+        return;
+      }
+      if (!fileDaftarPrestasi.length) {
+        message.error('Harap Upload File Daftar Prestasi Akademik');
+        return;
+      }
+  
       setLoading(true);
       // Siapkan data form untuk pengajuan
       const formData = new FormData();
@@ -395,30 +370,44 @@ const FormSKL: React.FC<Record<string, any>> = () => {
 
       const axios = new AxiosService();
       const response = await axios.post('/v1/pengajuan', formData);
-      if (!response.status) {
-        throw new Error('Upload failed');
-      }
-      // Gunakan ID dari existingApplication bila ada, atau ID yang baru saja dibuat
-      const appId = existingApplication?.id || response.data.data.id;
-      const result = await axios.post(`/v1/pengajuan/surat-masuk/${appId}/lampiran`, {
-        link_lampiran: signedLampiran,
-      });
-      if (result.status === 201) {
-        message.success('Pengajuan SKL Berhasil diserahkan ke Fakultas');
+      if (response.status === 201) {
+        message.success('Pengajuan SKL Berhasil diserahkan ke Departemen');
+        setIsModalVisible(true);
       } else {
-        message.error('Pengajuan SKL Gagal diserahkan ke Fakultas');
+        message.error('Pengajuan SKL Gagal diserahkan ke Departemen');
       }
-    } catch (error) {
-      console.error(error);
-      message.error('Terjadi kesalahan saat submit form');
-    } finally {
-      setLoading(false);
-    }
+      } catch (error) {
+        console.error(error);
+        message.error('Terjadi kesalahan saat submit form');
+      } finally {
+        setLoading(false);
+      }
   };
 
   const onFinishFailed = (errorInfo: any) => {
     setError(errorInfo.errorFields);
   };
+
+    // Jika sudah terdapat pengajuan, tampilkan pesan informasi dan tombol untuk melihat progress
+    if (!loading && existingApplication) {
+      return (
+        <PageContainer>
+          <Card title="Pengajuan SKL Sudah Diajukan" bordered={false}>
+            <p>Anda telah melakukan pengajuan SKL. Silakan cek detail pengajuan Anda.</p>
+            <Button
+              type="default"
+              icon={<EyeOutlined />}
+              size="large"
+              onClick={() => {
+                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+              }}
+            >
+              Lihat Detail
+            </Button>
+          </Card>
+        </PageContainer>
+      );
+    }   
 
   if (loading) {
     return (
@@ -716,8 +705,21 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           </Row>
         </Card>
       </ProForm>
+      <Modal
+        open={isModalVisible}
+        title="Pengajuan Berhasil"
+        onCancel={() => setIsModalVisible(false)}
+        footer={[
+          <Button key="dashboard" type="primary" onClick={() => router.push('/dashboard')}>
+            Lihat Progress
+          </Button>,
+        ]}
+      >
+        <p>Pengajuan surat keterangan lulus Anda sedang diproses.</p>
+      </Modal>
     </PageContainer>
   );
 };
 
 export default FormSKL;
+
