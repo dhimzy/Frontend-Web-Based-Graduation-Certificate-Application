@@ -39,7 +39,7 @@ const Settings: ProLayoutProps & {
   title: '',
   splitMenus: false,
   pwa: true,
-  logo: '/images/logo-fsm.png',
+  logo: '/persuratan-mahasiswa/images/logo-fsm.png',
   iconfontUrl: '',
   token: getThemeTokens('light'),
   // headerContentRender: (props, defaultDom) => (

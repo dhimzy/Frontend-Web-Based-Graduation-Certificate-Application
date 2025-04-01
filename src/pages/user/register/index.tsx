@@ -26,7 +26,7 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      backgroundImage: "url('/images/450.jpg')",
+      backgroundImage: "url('/persuratan-mahasiswa/images/450.jpg')",
       backgroundSize: 'contain',
       backgroundPosition: 'top',
       backgroundRepeat: 'no-repeat',
@@ -206,7 +206,7 @@ const Register: React.FC = () => {
         width: '100%'
       }}>
         <img
-          src="/images/logo-fsm.png"
+          src="/persuratan-mahasiswa/images/logo-fsm.png"
           alt="logo"
           style={{
             width: '20%',
