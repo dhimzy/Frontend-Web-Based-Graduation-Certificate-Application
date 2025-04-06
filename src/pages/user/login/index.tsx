@@ -53,7 +53,7 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      backgroundImage: "url('/images/450.jpg')",
+      backgroundImage: "url('/persuratan-mahasiswa/images/450.jpg')",
       backgroundSize: 'contain',
       backgroundPosition: 'top',
       backgroundRepeat: 'no-repeat',
@@ -130,7 +130,7 @@ const Login: React.FC = () => {
     // Replace this URL with your actual SSO endpoint
     const ssoUrl = `https://apps-fsm.undip.ac.id/sso/`
     const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
-    const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app`;
+    const redirectUri = `https://apps-fsm.undip.ac.id/persuratan-mahasiswa`;
 
     // Construct the SSO URL with query parameters
     const ssoLoginUrl = `${ssoUrl}/?client_id=${clientId}&redirect_uri=${redirectUri}`;
@@ -192,7 +192,7 @@ const Login: React.FC = () => {
         width: '100%'
       }}>
         <img
-          src="/images/logo-fsm.png"
+          src="/persuratan-mahasiswa/images/logo-fsm.png"
           alt="logo"
           style={{
             width: '20%',
@@ -265,7 +265,7 @@ const Login: React.FC = () => {
             onClick={handleSSOLogin}
           >
             <img
-              src="/logo_undip.png"
+              src="/persuratan-mahasiswa/logo_undip.png"
               alt="UNDIP SSO"
               style={{ width: '24px' }}
             />

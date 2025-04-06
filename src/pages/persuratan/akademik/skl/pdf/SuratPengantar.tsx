@@ -1,6 +1,6 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image, } from '@react-pdf/renderer';
-import logo from '@/images/logo_undip.png'
+import logo from '@/persuratan-mahasiswa/images/logo_undip.png'
 
 
 
