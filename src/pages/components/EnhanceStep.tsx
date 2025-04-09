@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Steps, Button, Modal, Typography, Descriptions, Space } from 'antd';
-import { CalendarFold, Info } from 'lucide-react';
+import { CalendarFold, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatTanggal } from './FormatTanggalUmumIndo';
+import { Ak15Steps, ak8Steps, srbSteps } from '@/constant/step';
 
 const { Step } = Steps;
 const { Text } = Typography;
@@ -22,82 +23,54 @@ const stepStyles = {
   scrollContainer: {
     overflowX: 'auto'
   },
-  stepsWrapper: {
-    minWidth: window.innerWidth <= 768 ? '300px' : '2500px'
+  showPreviousButton: {
+    marginBottom: '16px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px'
   }
 };
 
 const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [] }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [showPreviousSteps, setShowPreviousSteps] = useState(false);
+  const [wrapperWidth, setWrapperWidth] = useState('auto');
 
-  const Ak15Steps = [
-    {
-      title: "Mahasiswa",
-      description: "Pengajuan Berkas AK15",
-      status: 'DISETUJUI_PEMOHON',
-      roleId: 1
-    },
-    {
-      title: "Dosen Pembimbing",
-      description: "Verifikasi Laporan",
-      status: 'DISETUJUI_PEMOHON',
-      roleId: 1
-    },
-    {
-      title: "Dosen Penguji",
-      description: "Verifikasi Laporan",
-      status: 'DISETUJUI_PEMOHON',
-      roleId: 1
-    },
-    {
-      title: "Ketua Prodi",
-      description: "Verifikasi Laporan",
-      status: 'DISETUJUI_PEMOHON',
-      roleId: 1
-    },
-    {
-      title: "Supervisor Akademik",
-      description: "Verifikasi Berkas AK15 oleh Supervisor Akademik",
-      status : 'DISETUJUI_SUPERVISOR_AKADEMIK',
-      roleId: 2
-    },
-    {
-      title: "Petugas Akademik",
-      description: "Pembuatan Surat Pengantar oleh Petugas Akademik",
-      status: 'DISETUJUI',
-      roleId: 9
-    },
-    {
-      title: "Supervisor Akademik",
-      description: "Verifikasi Surat Pengantar oleh Supervisor Akademik",
-      status: 'DISETUJUI',
-      roleId: 2
-    },
-    {
-      title: "Manajer TU",
-      description: "Verifikasi Surat Pengantar oleh Manajer Tata Usaha",
-      status: 'DISETUJUI',
-      roleId: 8
-    },
-    {
-      title: "Wakil Dekan I",
-      description: "Persetujuan Wakil Dekan I",
-      status: 'DISETUJUI',
-      roleId: 6
-    },
-    {
-      title: "UPA",
-      description: "Pemberian Nomor Surat Pengantar oleh UPA",
-      status: 'DISETUJUI',
-      roleId: 10
-    },
-    {
-      title: "Mahasiswa",
-      description: "Surat Dapat Diunduh",
-      roleId: 1
+  // Reference to the container
+  const stepsContainerRef = useRef(null);
+
+  // Determine which steps set to use
+  const allSteps = tipeSurat === 'ak15' ? Ak15Steps :
+                  tipeSurat === 'ak8' ? ak8Steps :
+                  tipeSurat === 'srb' ? srbSteps : [];
+
+  // Filter steps based on showPreviousSteps state
+  const visibleSteps = showPreviousSteps
+    ? allSteps
+    : allSteps.filter((_, index) => index >= currentStep);
+
+  // Calculate the appropriate width based on number of visible steps
+  useEffect(() => {
+    // Base width per step in pixels (you can adjust this value)
+    const baseStepWidth = 200;
+
+    // Add some padding
+    const padding = 200;
+
+    // Get container width
+    const containerWidth = stepsContainerRef.current?.offsetWidth || window.innerWidth;
+
+    // Calculate width based on number of visible steps
+    const calculatedWidth = (visibleSteps.length * baseStepWidth) + padding;
+
+    // If calculated width is less than container, use "auto", otherwise use calculated width
+    if (calculatedWidth < containerWidth) {
+      setWrapperWidth('auto');
+    } else {
+      setWrapperWidth(`${calculatedWidth}px`);
     }
-  ];
+  }, [visibleSteps.length]);
 
   const getProgressForStep = (step) => {
     return progresses?.find(p =>
@@ -114,15 +87,28 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [] }) => 
 
   return (
     <div>
-      <div style={stepStyles.scrollContainer}>
-        <div style={stepStyles.stepsWrapper}>
-          <Steps current={currentStep}>
-            {(tipeSurat === 'ak15' ? Ak15Steps : []).map((step, index) => {
+      {currentStep > 0 && (
+        <Button
+          type="link"
+          style={stepStyles.showPreviousButton}
+          onClick={() => setShowPreviousSteps(!showPreviousSteps)}
+          icon={showPreviousSteps ? <ChevronUp /> : <ChevronDown />}
+        >
+          {showPreviousSteps ? 'Hide Previous Steps' : 'Show Previous Steps'}
+        </Button>
+      )}
+
+      <div style={stepStyles.scrollContainer} ref={stepsContainerRef}>
+        <div style={{ minWidth: typeof window !== 'undefined' && window.innerWidth <= 768 ? '300px' : wrapperWidth }}>
+          <Steps current={currentStep} initial={showPreviousSteps ? 0 : currentStep}>
+            {visibleSteps.map((step, index) => {
+              const actualIndex = showPreviousSteps ? index : index + currentStep;
               const progress = getProgressForStep(step);
               const hasProgress = !!progress;
+
               return (
                 <Step
-                  key={index}
+                  key={actualIndex}
                   title={step.title}
                   description={
                     <div style={stepStyles.descriptionContainer}>
@@ -167,9 +153,6 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [] }) => 
             </Descriptions.Item>
             <Descriptions.Item label="Keterangan">
               {selectedProgress.keterangan || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Name">
-              {selectedProgress.user?.name || '-'}
             </Descriptions.Item>
           </Descriptions>
         )}
