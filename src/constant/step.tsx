@@ -26,7 +26,7 @@ export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
     } else if (suratMasuk.status === 'PENOMORAN') {
       return 10;
     } else if (suratMasuk.status === 'DISETUJUI') {
-      return 5;
+      return 12;
     } else if (suratMasuk.status === 'DITOLAK') {
       const lastProgress = suratMasuk?.progresses[0];
       if (lastProgress?.roleId === 2) {

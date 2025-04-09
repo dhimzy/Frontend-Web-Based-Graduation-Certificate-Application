@@ -94,7 +94,7 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [] }) => 
           onClick={() => setShowPreviousSteps(!showPreviousSteps)}
           icon={showPreviousSteps ? <ChevronUp /> : <ChevronDown />}
         >
-          {showPreviousSteps ? 'Hide Previous Steps' : 'Show Previous Steps'}
+          {showPreviousSteps ? 'Sembunyikan Langkah Sebelumnya' : 'Tampilkan Langkah Sebelumnya'}
         </Button>
       )}
 
