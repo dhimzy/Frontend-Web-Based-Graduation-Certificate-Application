@@ -19,6 +19,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
 import { Mahasiswa, SuratMasuk, User } from '@/utils/data';
+import PopUpPengecekKelengkapanDataMahasiswa from '@/pages/components/PopUpPengecekKelengkapanDataMahasiswa';
 
 type InternalNamePath = (string | number)[];
 
@@ -112,6 +113,17 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     receiverMode: 'alipay',
   });
 
+  // check kelengkapan data
+  const checkIncompleteData = (data) => {
+    const requiredFields = ['nim', 'departemen', 'jenjang', 'prodi', 'tahunMasuk'];
+    return requiredFields.some(field => !data[field] || data[field] === '');
+  };
+
+  const handleUpdateClick = () => {
+    window.location.href = '/persuratan-mahasiswa/mahasiswa/profile';
+    setIsModalVisible(false);
+  };
+
   const formRef = useRef<FormInstance>();
 
   const mapExistingApplicationToForm = (existingApplication: SuratMasuk | null) => {
@@ -168,7 +180,6 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       const axios = new AxiosService();
       const getKaprodi = await axios.get<User>('/v1/pegawai/23');
       if (getKaprodi) {
-        console.log(getKaprodi);
         setKaprodi(getKaprodi.data.data);
       }
     } catch (error) {
@@ -203,15 +214,34 @@ const FormPKL: React.FC<Record<string, any>> = () => {
   };
 
   const getMahasiswa = async () => {
+    setLoading(true);
     try {
       const axios = new AxiosService();
-      const getMahasiswa = await axios.get<Mahasiswa>('/v1/mahasiswa');
-      // Replace '12345' with actual NIM from user context/session
+      const getMahasiswa = await axios.get('/v1/mahasiswa');
       if (getMahasiswa) {
-        setMahasiswa(getMahasiswa.data.data);
+        const studentData = getMahasiswa.data.data;
+        setMahasiswa(studentData);
+
+        formRef.current?.setFieldsValue({
+          nim: studentData.nim,
+          departemen: studentData.departemen,
+          jenjang: studentData.jenjang,
+          prodi: studentData.prodi,
+          tahunMasuk: studentData.tahunMasuk,
+        });
+
+        // Check if any required field is missing
+        const hasIncompleteData = checkIncompleteData(studentData);
+
+        // Only show popup if data is incomplete
+        if (hasIncompleteData) {
+          setIsModalVisible(true);
+        }
       }
     } catch (error) {
       console.error('Error getting mahasiswa:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -219,70 +249,68 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     try {
       const axios = new AxiosService();
       const getMahasiswa = await axios.get('/v1/role/mahasiswa');
-
-      if (getMahasiswa) {
+      if (getMahasiswa && getMahasiswa.data.data.nim !== '') {
         const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
+        if (response) {
+          // Check for applications that need revision or are in process
+          const pendingApp = response.data.data.find(
+            (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING', 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR', 'MENUNGGU_VERIFIKASI_KAPRODI', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'PENOMORAN'].includes(app.status),
+          );
 
-        // Check for applications that need revision or are in process
-        const pendingApp = response.data.data.find(
-          (app) => app.tipe_suratId === 'ak15' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING', 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR', 'MENUNGGU_VERIFIKASI_KAPRODI', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'PENOMORAN'].includes(app.status),
-        );
+          // Check for applications that need revision
+          const revisionApp = response.data.data.find(
+            (app) => app.tipe_suratId === 'ak15' && app.status === 'REVISI',
+          );
 
-        // Check for applications that need revision
-        const revisionApp = response.data.data.find(
-          (app) => app.tipe_suratId === 'ak15' && app.status === 'REVISI',
-        );
+          // Prioritize revision application if it exists
+          const result = revisionApp || pendingApp;
+          setExistingApplication(result);
+          // Set revision flag if the application needs revision
+          if (revisionApp) {
+            setIsRevisionNeeded(true);
+          }
 
-        // Prioritize revision application if it exists
-        const result = revisionApp || pendingApp;
-        setExistingApplication(result);
+          if (result) {
+            // If revision needed, stay on form page (step 0), otherwise go to step 1
+            setCurrent(revisionApp ? 0 : 1);
 
-        // Set revision flag if the application needs revision
-        if (revisionApp) {
-          setIsRevisionNeeded(true);
-        }
+            const mappedFormData = mapExistingApplicationToForm(result);
+            if (mappedFormData) {
+              setDetailData(mappedFormData);
+              // Set the form values using formRef after component is mounted
+              setTimeout(() => {
+                formRef.current?.setFieldsValue(mappedFormData);
+              }, 0);
 
-        if (result) {
-          // If revision needed, stay on form page (step 0), otherwise go to step 1
-          setCurrent(revisionApp ? 0 : 1);
+              // If there are existing attachments, set them
+              if (result.listLampiran) {
+                const attachments = result.listLampiran.split(',');
+                setListLampiran(attachments);
 
-          const mappedFormData = mapExistingApplicationToForm(result);
-          if (mappedFormData) {
-            setDetailData(mappedFormData);
-            console.log(mappedFormData);
-            // Set the form values using formRef after component is mounted
-            setTimeout(() => {
-              formRef.current?.setFieldsValue(mappedFormData);
-            }, 0);
-
-            // If there are existing attachments, set them
-            if (result.listLampiran) {
-              const attachments = result.listLampiran.split(',');
-              setListLampiran(attachments);
-
-              // Map existing attachments to file lists if needed
-              attachments.forEach((attachment) => {
-                if (attachment.toLowerCase().includes('proposal')) {
-                  setFileProposal([
-                    {
-                      uid: '-1',
-                      name: 'Existing Proposal',
-                      status: 'done',
-                      url: attachment,
-                    },
-                  ]);
-                }
-                if (attachment.toLowerCase().includes('ktm')) {
-                  setFileKTM([
-                    {
-                      uid: '-1',
-                      name: 'Existing KTM',
-                      status: 'done',
-                      url: attachment,
-                    },
-                  ]);
-                }
-              });
+                // Map existing attachments to file lists if needed
+                attachments.forEach((attachment) => {
+                  if (attachment.toLowerCase().includes('proposal')) {
+                    setFileProposal([
+                      {
+                        uid: '-1',
+                        name: 'Existing Proposal',
+                        status: 'done',
+                        url: attachment,
+                      },
+                    ]);
+                  }
+                  if (attachment.toLowerCase().includes('ktm')) {
+                    setFileKTM([
+                      {
+                        uid: '-1',
+                        name: 'Existing KTM',
+                        status: 'done',
+                        url: attachment,
+                      },
+                    ]);
+                  }
+                });
+              }
             }
           }
         }
@@ -371,7 +399,6 @@ const FormPKL: React.FC<Record<string, any>> = () => {
       return true;
     },
     onChange(info) {
-      console.log("hey")
       if (info.file.status !== 'uploading') {
         console.log(info.file, info.fileList);
       }
@@ -535,7 +562,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
           },
         }}
       >
-       <StepsForm.StepForm<StepDataType>
+        <StepsForm.StepForm<StepDataType>
           formRef={formRef}
           title="Isi Form PKL"
           initialValues={stepData}
@@ -1375,7 +1402,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               icon={<EyeOutlined />}
               size="large"
               onClick={() => {
-                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+                window.location.href = `persuratan-mahasiswa/surat/detail-pengajuan/${existingApplication?.id}`;
               }}
             >
               Lihat Detail
@@ -1384,6 +1411,13 @@ const FormPKL: React.FC<Record<string, any>> = () => {
 
         </StepsForm.StepForm>
       </StepsForm >
+      <PopUpPengecekKelengkapanDataMahasiswa
+        mahasiswaData={mahasiswa}
+        visible={isModalVisible}
+        onClose={() => setIsModalVisible(false)}
+        onUpdate={handleUpdateClick}
+        loading={loading}
+      />
     </PageContainer >
   );
 };
