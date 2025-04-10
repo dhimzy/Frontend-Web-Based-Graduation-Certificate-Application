@@ -80,7 +80,7 @@ const Register: React.FC = () => {
 
   const handleSubmit = async (values: any) => {
     try {
-      const response = await axios.post('http://localhost:8080/v1/mahasiswa', {
+      const response = await axios.post('http://localhost:3077/v1/mahasiswa', {
         emailSso: values.emailSso,
         nama: values.nama,
         nim: values.nim,

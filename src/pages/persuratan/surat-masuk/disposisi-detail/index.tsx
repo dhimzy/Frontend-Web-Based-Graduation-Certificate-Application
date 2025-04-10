@@ -1,4 +1,5 @@
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
@@ -141,7 +142,16 @@ const SuratMasukDekanDetail: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} /> }
+          {detailData && (
+            <>
+              {data && data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data && data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
+          )}
         </Modal>
       </Card>
 

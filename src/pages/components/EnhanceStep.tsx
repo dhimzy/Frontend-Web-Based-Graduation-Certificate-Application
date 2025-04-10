@@ -35,13 +35,13 @@ interface StepData {
   roleId: number;
 }
 
-const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeSuratId }) => {
+const EnhancedSteps = ({ currentStep,  progresses = [], tipe_suratId }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   let steps: StepData[] = [];
 
-  if (tipeSuratId === 'ak15') {
+  if (tipe_suratId === 'ak15') {
     // ==== ALUR SURAT PENGANTAR PKL (AK15) ====
     steps = [
       {
@@ -92,13 +92,13 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeS
         roleId: 1
       }
     ];
-  } else if (tipeSuratId === 'ak8') {
+  } else if (tipe_suratId === 'ak8') {
     // ==== ALUR SURAT KETERANGAN LULUS (AK8) ====
     steps = [
       {
         title: "Mahasiswa",
         description: "Pengajuan Berkas AK008",
-        status: 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
+        status: 'DISETUJUI_PEMOHON',
         roleId: 1
       },
       {
@@ -133,9 +133,7 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeS
       },
       {
         title: "Mahasiswa",
-        description: "Surat Keterangan Lulus Dapat Diunduh",
-        // Anda bisa menambahkan status "DISETUJUI" atau semacamnya
-        // untuk menandai bahwa SKL sudah selesai dan dapat diunduh
+        description: "Surat Keterangan Lulus Dapat Diambil",
         roleId: 1
       }
     ];
@@ -143,7 +141,7 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeS
 
   const getProgressForStep = (step: StepData) => {
     // SURAT PENGANTAR PKL (AK15)
-    if (tipeSuratId === 'ak15') {
+    if (tipe_suratId === 'ak15') {
       return progresses?.find((p) =>
         p.roleId === step.roleId &&
         p.status === step.status &&
@@ -156,11 +154,12 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeS
       );
     } 
     // SURAT KETERANGAN LULUS (AK8)
-    else if (tipeSuratId === 'ak8') {
+    else if (tipe_suratId === 'ak8') {
       return progresses?.find((p) =>
         p.roleId === step.roleId &&
         p.status === step.status &&
         (
+          p.status === 'DISETUJUI_PEMOHON' ||
           p.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP' ||
           p.status === 'MENUNGGU_VERIFIKASI_KADEP' ||
           p.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU' ||
@@ -183,12 +182,19 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeS
     setIsModalVisible(true);
   };
 
+  let stepsToRender = [];
+  if (tipe_suratId === 'ak15') {
+    stepsToRender = steps;
+  } else if (tipe_suratId === 'ak8') {
+    stepsToRender = steps;
+  }
+
   return (
     <div>
       <div style={stepStyles.scrollContainer}>
         <div style={stepStyles.stepsWrapper}>
           <Steps current={currentStep}>
-            {(tipeSurat === 'ak15' ? Ak15Steps : []).map((step, index) => {
+            {stepsToRender.map((step, index) => {
               const progress = getProgressForStep(step);
               const hasProgress = !!progress;
               return (
@@ -247,6 +253,71 @@ const EnhancedSteps = ({ currentStep, tipeSurat = 'ak15', progresses = [], tipeS
       </Modal>
     </div>
   );
+
+  // return (
+  //   <div>
+  //     <div style={stepStyles.scrollContainer}>
+  //       <div style={stepStyles.stepsWrapper}>
+  //         <Steps current={currentStep}>
+  //           {(tipe_suratId === 'ak15' ? Ak15Steps : []).map((step, index) => {
+  //             const progress = getProgressForStep(step);
+  //             const hasProgress = !!progress;
+  //             return (
+  //               <Step
+  //                 key={index}
+  //                 title={step.title}
+  //                 description={
+  //                   <div style={stepStyles.descriptionContainer}>
+  //                     {hasProgress && (
+  //                       <Space direction="vertical" size="small">
+  //                         <div style={stepStyles.dateContainer}>
+  //                           <CalendarFold style={{ width: 14, height: 14 }} />
+  //                           <span>{formatTanggal(progress.createdAt)}</span>
+  //                         </div>
+  //                         <Button
+  //                           size="small"
+  //                           icon={<Info style={{ width: 14, height: 14 }} />}
+  //                           onClick={() => showProgressDetail(progress)}
+  //                         >
+  //                           Detail
+  //                         </Button>
+  //                       </Space>
+  //                     )}
+  //                     <Text>{step.description}</Text>
+  //                   </div>
+  //                 }
+  //               />
+  //             );
+  //           })}
+  //         </Steps>
+  //       </div>
+  //     </div>
+
+  //     <Modal
+  //       title="Detail Progress"
+  //       open={isModalVisible}
+  //       onCancel={() => setIsModalVisible(false)}
+  //       footer={null}
+  //     >
+  //       {selectedProgress && (
+  //         <Descriptions bordered column={1}>
+  //           <Descriptions.Item label="Tanggal">
+  //             {formatTanggal(selectedProgress.createdAt)}
+  //           </Descriptions.Item>
+  //           <Descriptions.Item label="Status">
+  //             {selectedProgress.status}
+  //           </Descriptions.Item>
+  //           <Descriptions.Item label="Keterangan">
+  //             {selectedProgress.keterangan || '-'}
+  //           </Descriptions.Item>
+  //           <Descriptions.Item label="Name">
+  //             {selectedProgress.user?.name || '-'}
+  //           </Descriptions.Item>
+  //         </Descriptions>
+  //       )}
+  //     </Modal>
+  //   </div>
+  // );
 };
 
 export default EnhancedSteps;

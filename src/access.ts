@@ -20,9 +20,7 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('wakil dekan 2') ||
       roles.includes('supervisor akademik') ||
       roles.includes('manajer tu') ||
-      roles.includes('upa') ||
-      roles.includes('sekretaris kadep') ||
-      roles.includes('kadep'),
+      roles.includes('upa'),
     canProcess: roles.includes('petugas akademik'),
     canVerif:
       roles.includes('petugas tu') ||
@@ -40,10 +38,17 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('prodi') ||
       roles.includes('dosen pembimbing') ||
       roles.includes('dosen koordinator') ||
-      roles.includes('ketua prodi'),
+      roles.includes('ketua prodi') ||
+      roles.includes('ketua departemen') ||
+      roles.includes('sekretaris kadep'),
     isProdi : roles.includes('prodi'),
     isDospem : roles.includes('dosen pembimbing'),
     isKaprodi : roles.includes('ketua prodi'),
     isDosenKoordinator : roles.includes('dosen koordinator'),
+    isSekreKadep : roles.includes('sekretaris kadep'),
+    // isSekreKadep: roles.some((roles) => roles.name === 'sekretaris kadep'),
+    // isSekreKadep: roles.some((roleObj) => roleObj.name === 'sekretaris kadep'),
+    isKadep : roles.includes('ketua departemen'),
+
   };
 }

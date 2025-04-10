@@ -708,18 +708,6 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           </Row>
         </Card>
       </ProForm>
-      <Modal
-        open={isModalVisible}
-        title="Pengajuan Berhasil"
-        onCancel={() => setIsModalVisible(false)}
-        footer={[
-          <Button key="dashboard" type="primary" onClick={() => router.push('/dashboard')}>
-            Lihat Progress
-          </Button>,
-        ]}
-      >
-        <p>Pengajuan surat keterangan lulus Anda sedang diproses.</p>
-      </Modal>
     </PageContainer>
   );
 };

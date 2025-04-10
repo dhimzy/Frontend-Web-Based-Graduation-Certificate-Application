@@ -25,6 +25,7 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from '@umijs/max';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -201,8 +202,8 @@ const DetailSuratProdi: React.FC = () => {
                         const axios = new AxiosService();
                         const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
                           status: 'DISETUJUI',
-                          role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : 0,
-                          roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 23 : access.isKaprodi ? 8 : 0,
+                          role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : access.isSekreKadep ? 24 : access.isKadep ? 25 : 0,
+                          roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 23 : access.isKaprodi ? 8 : access.isKadep ? 8 : 0,
                           nip: access.isDospem ? detailData.nip_dosen_koordinator : access.isDosenKoordinator ? detailData.nip_kaprodi : ''
                         });
 
@@ -248,7 +249,16 @@ const DetailSuratProdi: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+            {detailData && (
+              <>
+                {data.tipe_suratId === 'ak15' && (
+                  <AK15DetailDescriptions detailData={detailData} />
+                )}
+                {data.tipe_suratId === 'ak8' && (
+                  <AK8DetailDescriptions detailData={detailData} />
+                )}
+              </>
+            )}
         </Modal>
 
         {/* Modal for rejection reason */}
@@ -293,8 +303,4 @@ const DetailSuratProdi: React.FC = () => {
   );
 };
 
-<<<<<<< HEAD
 export default DetailSuratProdi;
-=======
-export default DetailSuratProdi;
->>>>>>> main

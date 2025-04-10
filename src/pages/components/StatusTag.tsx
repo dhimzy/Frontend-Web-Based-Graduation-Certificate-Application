@@ -229,6 +229,42 @@ const statusConfig: Record<string, StatusConfig> = {
     color: 'red',
     text: 'Ditolak Petugas TU'
   },
+
+  //Sekretaris Kadep
+  MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP: {
+    color: 'orange',
+    text: 'Verifikasi Sekretaris Kadep'
+  },
+  PERLU_DIREVISI_SEKRETARIS_KADEP: {
+    color: 'orange',
+    text: 'Revisi Sekretaris Kadep'
+  },
+  DISETUJUI_SEKRETARIS_KADEP: {
+    color: 'green',
+    text: 'Disetujui Sekretaris Kadep'
+  },
+  DITOLAK_SEKRETARIS_KADEP: {
+    color: 'red',
+    text: 'Ditolak Sekretaris Kadep'
+  },
+
+  //Ketua Departemen (Kadep)
+  MENUNGGU_VERIFIKASI_KADEP: {
+    color: 'orange',
+    text: 'Verifikasi Kadep'
+  },
+  PERLU_DIREVISI_KADEP: {
+    color: 'orange',
+    text: 'Revisi Kadep'
+  },
+  DISETUJUI_KADEP: {
+    color: 'green',
+    text: 'Disetujui Kadep'
+  },
+  DITOLAK_KADEP: {
+    color: 'red',
+    text: 'Ditolak Kadep'
+  },
 };
 
 export const getStatusTag = (status: string) => {
