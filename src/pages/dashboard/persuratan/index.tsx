@@ -106,6 +106,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       const axios = new AxiosService();
       const getMahasiswa: any = await axios.get('/v1/role/mahasiswa');
       // Replace '12345' with actual NIM from user context/session
+      console.log('getMahasiswa', getMahasiswa);
       if (getMahasiswa) {
         const response = await axios.get<ApiResponse>(
           `/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`,
@@ -116,6 +117,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
             },
           },
         );
+        console.log('response', response);
         setData(response.data.data);
         setTotal(response.data.totalItems);
       }

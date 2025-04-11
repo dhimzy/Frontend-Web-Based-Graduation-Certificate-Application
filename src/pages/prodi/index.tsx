@@ -44,7 +44,7 @@ const DaftarAntreanProdi = () => {
       return <Link to={`/surat-masuk/dosen-pembimbing/${id}`}>Detail</Link>;
     } else if (access.isDosenKoordinator){
       return <Link to={`/surat-masuk/dosen-pembimbing/${id}`}>Detail</Link>;
-    } else if (access.isSekreKadep){
+    } else if (access.isAdminDep){
       return <Link to={`/surat-masuk/sekretaris-kadep/${id}`}>Detail</Link>;
     } else if (access.isKadep){
       return <Link to={`/surat-masuk/kadep/${id}`}>Detail</Link>;
@@ -157,7 +157,7 @@ const DaftarAntreanProdi = () => {
         } catch {
           return false;
         }
-      },      
+      },
     },
     {
       title: 'Tanggal Masuk',
@@ -393,7 +393,7 @@ const DaftarAntreanProdi = () => {
       } else if (access.isKaprodi) {
         role = 23;
       }
-      else if (access.isSekreKadep) {
+      else if (access.isAdminDep) {
         role = 24;
       }
       else if (access.isKadep) {
@@ -414,7 +414,7 @@ const DaftarAntreanProdi = () => {
       );
       setData(response.data.data);
       setTotal(response.data.total);
-      
+
       console.log('Sending request to /v1/pengajuan/byuuid with role:', role, 'and params:', {
         page: params.page,
         size: params.size,
