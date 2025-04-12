@@ -1,5 +1,10 @@
 import { SuratMasuk } from "@/utils/data";
 
+export const checkIncompleteData = (data) => {
+  const requiredFields = ['nim', 'departemen', 'jenjang', 'prodi', 'tahunMasuk'];
+  return requiredFields.some(field => !data[field] || data[field] === '');
+};
+
 export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
   if (!suratMasuk) return 0;
 

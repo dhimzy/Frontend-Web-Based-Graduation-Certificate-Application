@@ -20,6 +20,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
 import { Mahasiswa, SuratMasuk, User } from '@/utils/data';
 import PopUpPengecekKelengkapanDataMahasiswa from '@/pages/components/PopUpPengecekKelengkapanDataMahasiswa';
+import { checkIncompleteData } from '@/constant/step';
 
 type InternalNamePath = (string | number)[];
 
@@ -112,12 +113,6 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     amount: '500',
     receiverMode: 'alipay',
   });
-
-  // check kelengkapan data
-  const checkIncompleteData = (data) => {
-    const requiredFields = ['nim', 'departemen', 'jenjang', 'prodi', 'tahunMasuk'];
-    return requiredFields.some(field => !data[field] || data[field] === '');
-  };
 
   const handleUpdateClick = () => {
     window.location.href = '/persuratan-mahasiswa/mahasiswa/profile';

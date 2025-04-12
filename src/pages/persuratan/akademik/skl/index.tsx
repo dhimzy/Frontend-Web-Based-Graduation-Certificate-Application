@@ -31,9 +31,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
 import { generatePDF } from '@/helper/helper';
 import { Viewer } from '@pdfme/ui';
-import { SuratMasuk } from '@/utils/data';
+import { Mahasiswa, SuratMasuk, User } from '@/utils/data';
 import AK8 from './pdf';
 import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
+import PopUpPengecekKelengkapanDataMahasiswa from '@/pages/components/PopUpPengecekKelengkapanDataMahasiswa';
+import { checkIncompleteData } from '@/constant/step';
 
 type InternalNamePath = (string | number)[];
 
@@ -88,6 +90,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isModalPDFloadVisible, setIsModalPDFloadVisible] = useState(false);
   const [detailData, setDetailData] = useState<DetailData>(null);
+  const [mahasiswa, setMahasiswa] = useState<Mahasiswa>();
+  const [daftarKetuaDepartemen, setDaftarKetuaDepartemen] = useState<User[]>();
 
   const formRef = useRef<any>();
 
@@ -199,7 +203,65 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     }
   };
 
+  const getMahasiswa = async () => {
+    setLoading(true);
+    try {
+      const axios = new AxiosService();
+      const getMahasiswa = await axios.get('/v1/mahasiswa');
+      if (getMahasiswa) {
+        const studentData = getMahasiswa.data.data;
+        setMahasiswa(studentData);
+
+        formRef.current?.setFieldsValue({
+          nim: studentData.nim,
+          departemen: studentData.departemen,
+          jenjang: studentData.jenjang,
+          prodi: studentData.prodi,
+          tahunMasuk: studentData.tahunMasuk,
+        });
+
+        // Check if any required field is missing
+        const hasIncompleteData = checkIncompleteData(studentData);
+
+        // Only show popup if data is incomplete
+        if (hasIncompleteData) {
+          setIsModalVisible(true);
+        }
+      }
+    } catch (error) {
+      console.error('Error getting mahasiswa:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdateClick = () => {
+    window.location.href = '/persuratan-mahasiswa/mahasiswa/profile';
+    setIsModalVisible(false);
+  };
+
+  const handleSelectKetuaDepartemen = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_ketua_departemen: option?.value,
+      nama_ketua_departemen: option?.label,
+    });
+  };
+
+  const getKetuaDepartemen = async () => {
+    try {
+      const axios = new AxiosService();
+      const getKadep = await axios.get<User>('/v1/pegawai/25');
+      if (getKadep) {
+        setDaftarKetuaDepartemen(getKadep.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting dosen pembimbing:', error);
+    }
+  };
+
   useEffect(() => {
+    getMahasiswa();
+    getKetuaDepartemen();
     checkExistingApplication();
   }, []);
 
@@ -379,38 +441,38 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       } else {
         message.error('Pengajuan SKL Gagal diserahkan ke Departemen');
       }
-      } catch (error) {
-        console.error(error);
-        message.error('Terjadi kesalahan saat submit form');
-      } finally {
-        setLoading(false);
-      }
+    } catch (error) {
+      console.error(error);
+      message.error('Terjadi kesalahan saat submit form');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onFinishFailed = (errorInfo: any) => {
     setError(errorInfo.errorFields);
   };
 
-    // Jika sudah terdapat pengajuan, tampilkan pesan informasi dan tombol untuk melihat progress
-    if (!loading && existingApplication) {
-      return (
-        <PageContainer>
-          <Card title="Pengajuan SKL Sudah Diajukan" bordered={false}>
-            <p>Anda telah melakukan pengajuan SKL. Silakan cek detail pengajuan Anda.</p>
-            <Button
-              type="default"
-              icon={<EyeOutlined />}
-              size="large"
-              onClick={() => {
-                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
-              }}
-            >
-              Lihat Detail
-            </Button>
-          </Card>
-        </PageContainer>
-      );
-    }
+  // Jika sudah terdapat pengajuan, tampilkan pesan informasi dan tombol untuk melihat progress
+  if (!loading && existingApplication) {
+    return (
+      <PageContainer>
+        <Card title="Pengajuan SKL Sudah Diajukan" bordered={false}>
+          <p>Anda telah melakukan pengajuan SKL. Silakan cek detail pengajuan Anda.</p>
+          <Button
+            type="default"
+            icon={<EyeOutlined />}
+            size="large"
+            onClick={() => {
+              window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+            }}
+          >
+            Lihat Detail
+          </Button>
+        </Card>
+      </PageContainer>
+    );
+  }
 
   if (loading) {
     return (
@@ -499,15 +561,18 @@ const FormSKL: React.FC<Record<string, any>> = () => {
 
         <Card title="Data Mahasiswa" className={styles.card} bordered={false}>
           <Row gutter={16}>
-            <Col lg={6} md={12} sm={24}>
+            <Col span={24} lg={6} md={12} sm={24}>
               <ProFormText
                 label={fieldLabels.name}
                 name="nama"
+                initialValue={mahasiswa?.user.name}
+                disabled={true}
                 rules={[{ required: true, message: 'Mohon diisi' }]}
                 placeholder=""
               />
             </Col>
             <Col
+              span={24}
               xl={{
                 span: 6,
                 offset: 2,
@@ -521,13 +586,17 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               sm={24}
             >
               <ProFormText
+                span={24}
                 label={fieldLabels.nim}
                 name="nim"
+                initialValue={mahasiswa?.nim}
+                disabled={true}
                 rules={[{ required: true, message: 'Mohon diisi' }]}
                 placeholder=""
               />
             </Col>
             <Col
+              span={24}
               xl={{
                 span: 8,
                 offset: 2,
@@ -549,7 +618,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
             </Col>
           </Row>
           <Row gutter={16}>
-            <Col lg={6} md={12} sm={24}>
+            <Col span={24} lg={6} md={12} sm={24}>
               <ProFormDatePicker
                 label={fieldLabels.tanggal_lahir}
                 name="tanggal_lahir"
@@ -558,6 +627,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               />
             </Col>
             <Col
+              span={24}
               xl={{
                 span: 6,
                 offset: 2,
@@ -578,7 +648,20 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 placeholder=""
               />
             </Col>
-            <Col lg={{ span: 8, offset: 2 }} md={12} sm={24}>
+            <Col
+              span={24}
+              xl={{
+                span: 8,
+                offset: 2,
+              }}
+              lg={{
+                span: 10,
+              }}
+              md={{
+                span: 24,
+              }}
+              sm={24}
+            >
               <ProFormText
                 label={fieldLabels.kontak}
                 name="kontak"
@@ -592,10 +675,12 @@ const FormSKL: React.FC<Record<string, any>> = () => {
 
         <Card title="Data Akademik" className={styles.card} bordered={false}>
           <Row gutter={24}>
-            <Col lg={10} md={12} sm={24}>
+            <Col span={24} lg={6} md={12} sm={24}>
               <ProFormSelect
                 label={fieldLabels.departemen}
                 name="departemen"
+                initialValue={mahasiswa?.departemen}
+                disabled={true}
                 tooltip="Telah dinyatakan lulus ujian Sarjana pada Departemen/Program Studi"
                 rules={[{ required: true, message: 'Mohon dipilih' }]}
                 options={[
@@ -609,7 +694,10 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 placeholder=""
               />
             </Col>
-            <Col lg={6} md={12} sm={24}>
+            <Col span={24} lg={{
+              span: 6,
+              offset: 2,
+            }} md={12} sm={24}>
               <ProFormDatePicker
                 label={fieldLabels.tanggal_lulus}
                 name="tanggal_lulus"
@@ -618,7 +706,10 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 placeholder=""
               />
             </Col>
-            <Col lg={6} md={12} sm={24}>
+            <Col span={24} lg={{
+              span: 6,
+              offset: 2,
+            }} md={12} sm={24}>
               <ProFormText
                 label={fieldLabels.ipk}
                 name="ipk"
@@ -632,19 +723,29 @@ const FormSKL: React.FC<Record<string, any>> = () => {
 
         <Card title="Data Lanjutan" className={styles.card} bordered={false}>
           <Row gutter={16}>
-            <Col lg={6} md={12} sm={24}>
-              <ProFormText
+            <Col span={24} lg={6} md={12} sm={24}>
+              <ProFormSelect
                 label={fieldLabels.nama_ketua_departemen}
                 name="nama_ketua_departemen"
                 tooltip="Nama dan Gelar Lengkap"
                 rules={[{ required: true, message: 'Mohon diisi' }]}
                 placeholder=""
+                options={daftarKetuaDepartemen?.map((dosen) => ({
+                  label: dosen.name,
+                  value: dosen.Pegawai.nip,
+                }))}
+                fieldProps={
+                  {
+                    onChange: handleSelectKetuaDepartemen
+                  }
+                }
               />
             </Col>
-            <Col lg={{ span: 8, offset: 2 }} md={12} sm={24}>
+            <Col span={24} lg={{ span: 6, offset: 2 }} md={12} sm={24}>
               <ProFormText
                 label={fieldLabels.nip_ketua_departemen}
                 name="nip_ketua_departemen"
+                disabled
                 tooltip="Silahkan lihat website Prodi Anda"
                 rules={[{ required: true, message: 'Mohon diisi' }]}
                 placeholder=""
@@ -707,6 +808,13 @@ const FormSKL: React.FC<Record<string, any>> = () => {
             </Col>
           </Row>
         </Card>
+        <PopUpPengecekKelengkapanDataMahasiswa
+          mahasiswaData={mahasiswa}
+          visible={isModalVisible}
+          onClose={() => setIsModalVisible(false)}
+          onUpdate={handleUpdateClick}
+          loading={loading}
+        />
       </ProForm>
     </PageContainer>
   );
