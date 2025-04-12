@@ -38,7 +38,7 @@ export async function getInitialState(): Promise<{
         const result = await axios.get(`/auth/callback?token=${token}`);
         console.log('Token found in URL:', result);
 
-        history.replace(window.location.pathname);
+        history.replace('/');
       } else {
         console.log('No token found in URL');
       }

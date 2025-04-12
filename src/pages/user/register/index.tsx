@@ -6,7 +6,7 @@ import { FormattedMessage, Helmet, history, SelectLang, useIntl } from '@umijs/m
 import { Alert, message, Card } from 'antd';
 import { createStyles } from 'antd-style';
 import React, { useState } from 'react';
-import axios from 'axios';
+import { AxiosService } from '@/utils/axios';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -26,7 +26,7 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      backgroundImage: "url('/images/450.jpg')",
+      backgroundImage: "url('/persuratan-mahasiswa/images/450.jpg')",
       backgroundSize: 'contain',
       backgroundPosition: 'top',
       backgroundRepeat: 'no-repeat',
@@ -80,7 +80,8 @@ const Register: React.FC = () => {
 
   const handleSubmit = async (values: any) => {
     try {
-      const response = await axios.post('http://localhost:3077/v1/mahasiswa', {
+      const axios = new AxiosService();
+      const response = await axios.post('/v1/mahasiswa', {
         emailSso: values.emailSso,
         nama: values.nama,
         nim: values.nim,
@@ -205,7 +206,7 @@ const Register: React.FC = () => {
         width: '100%'
       }}>
         <img
-          src="/images/logo-fsm.png"
+          src="/persuratan-mahasiswa/images/logo-fsm.png"
           alt="logo"
           style={{
             width: '20%',
