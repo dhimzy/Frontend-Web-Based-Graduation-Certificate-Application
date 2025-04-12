@@ -362,7 +362,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         message.error('Harap Upload File Daftar Prestasi Akademik');
         return;
       }
-  
+
       setLoading(true);
       // Siapkan data form untuk pengajuan
       const formData = new FormData();
@@ -410,7 +410,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           </Card>
         </PageContainer>
       );
-    }   
+    }
 
   if (loading) {
     return (

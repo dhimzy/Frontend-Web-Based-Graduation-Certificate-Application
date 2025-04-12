@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Steps, Button, Modal, Typography, Descriptions, Space } from 'antd';
-import { CalendarFold, Info } from 'lucide-react';
+import { CalendarFold, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatTanggal } from './FormatTanggalUmumIndo';
+import { Ak15Steps, ak8Steps, srbSteps } from '@/constant/step';
 
 const { Step } = Steps;
 const { Text } = Typography;
@@ -22,8 +23,11 @@ const stepStyles = {
   scrollContainer: {
     overflowX: 'auto'
   },
-  stepsWrapper: {
-    minWidth: window.innerWidth <= 768 ? '300px' : '2500px'
+  showPreviousButton: {
+    marginBottom: '16px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px'
   }
 };
 
@@ -35,171 +39,88 @@ interface StepData {
   roleId: number;
 }
 
-const EnhancedSteps = ({ currentStep,  progresses = [], tipe_suratId }) => {
+const EnhancedSteps = ({ currentStep, progresses = [], tipe_suratId }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [showPreviousSteps, setShowPreviousSteps] = useState(false);
+  const [wrapperWidth, setWrapperWidth] = useState('auto');
 
-  let steps: StepData[] = [];
+  console.log('current step', currentStep);
+  console.log('progresses', progresses);
+  console.log('tipe surat', tipe_suratId);
 
-  if (tipe_suratId === 'ak15') {
-    // ==== ALUR SURAT PENGANTAR PKL (AK15) ====
-    steps = [
-      {
-        title: "Mahasiswa",
-        description: "Pengajuan Berkas AK15",
-        status: 'DISETUJUI_PEMOHON',
-        roleId: 1
-      },
-      {
-        title: "Supervisor Akademik",
-        description: "Verifikasi Berkas AK15 oleh Supervisor Akademik",
-        status : 'DISETUJUI_SUPERVISOR_AKADEMIK',
-        roleId: 2
-      },
-      {
-        title: "Petugas Akademik",
-        description: "Pembuatan Surat Pengantar oleh Petugas Akademik",
-        status: 'DISETUJUI',
-        roleId: 9
-      },
-      {
-        title: "Supervisor Akademik",
-        description: "Verifikasi Surat Pengantar oleh Supervisor Akademik",
-        status: 'DISETUJUI',
-        roleId: 2
-      },
-      {
-        title: "Manajer TU",
-        description: "Verifikasi Surat Pengantar oleh Manajer Tata Usaha",
-        status: 'DISETUJUI',
-        roleId: 8
-      },
-      {
-        title: "Wakil Dekan I",
-        description: "Persetujuan Wakil Dekan I",
-        status: 'DISETUJUI',
-        roleId: 6
-      },
-      {
-        title: "UPA",
-        description: "Pemberian Nomor Surat Pengantar oleh UPA",
-        status: 'DISETUJUI',
-        roleId: 10
-      },
-      {
-        title: "Mahasiswa",
-        description: "Surat Dapat Diunduh",
-        roleId: 1
-      }
-    ];
-  } else if (tipe_suratId === 'ak8') {
-    // ==== ALUR SURAT KETERANGAN LULUS (AK8) ====
-    steps = [
-      {
-        title: "Mahasiswa",
-        description: "Pengajuan Berkas AK008",
-        status: 'DISETUJUI_PEMOHON',
-        roleId: 1
-      },
-      {
-        title: "Sekretaris Kadep",
-        description: "Verifikasi Berkas AK008 oleh Sekretaris Kadep",
-        status: 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
-        roleId: 13
-      },
-      {
-        title: "Kadep",
-        description: "Verifikasi Berkas AK008 oleh Kadep",
-        status: 'MENUNGGU_VERIFIKASI_KADEP',
-        roleId: 14
-      },
-      {
-        title: "Manajer TU",
-        description: "Verifikasi Berkas AK008 oleh Manajer Tata Usaha",
-        status: 'MENUNGGU_VERIFIKASI_MANAJER_TU',
-        roleId: 8
-      },
-      {
-        title: "Supervisor Akademik",
-        description: "Verifikasi Berkas AK008 oleh Supervisor Akademik",
-        status: 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
-        roleId: 2
-      },
-      {
-        title: "Staff Akademik",
-        description: "SKL diproses oleh Petugas Akademik",
-        status: 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
-        roleId: 9
-      },
-      {
-        title: "Mahasiswa",
-        description: "Surat Keterangan Lulus Dapat Diambil",
-        roleId: 1
-      }
-    ];
-  }
+  // Reference to the container
+  const stepsContainerRef = useRef(null);
 
-  const getProgressForStep = (step: StepData) => {
-    // SURAT PENGANTAR PKL (AK15)
-    if (tipe_suratId === 'ak15') {
-      return progresses?.find((p) =>
-        p.roleId === step.roleId &&
-        p.status === step.status &&
-        (
-          p.status === 'DISETUJUI' ||
-          p.status === 'DITOLAK' ||
-          p.status === 'DISETUJUI_PEMOHON' ||
-          p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK'
-        )
-      );
-    } 
-    // SURAT KETERANGAN LULUS (AK8)
-    else if (tipe_suratId === 'ak8') {
-      return progresses?.find((p) =>
-        p.roleId === step.roleId &&
-        p.status === step.status &&
-        (
-          p.status === 'DISETUJUI_PEMOHON' ||
-          p.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP' ||
-          p.status === 'MENUNGGU_VERIFIKASI_KADEP' ||
-          p.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU' ||
-          p.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK' ||
-          p.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK'
-        )
-      );
-    } 
-    // Jika tidak ada tipe surat yang spesifik, kembalikan pencarian default
-    else {
-      return progresses?.find((p) =>
-        p.roleId === step.roleId && p.status === step.status
-      );
+  // Determine which steps set to use
+  const allSteps = tipe_suratId === 'ak15' ? Ak15Steps :
+    tipe_suratId === 'ak8' ? ak8Steps :
+      tipe_suratId === 'srb' ? srbSteps : [];
+
+  // Filter steps based on showPreviousSteps state
+  const visibleSteps = showPreviousSteps
+    ? allSteps
+    : allSteps.filter((_, index) => index >= currentStep);
+
+  // Calculate the appropriate width based on number of visible steps
+  useEffect(() => {
+    // Base width per step in pixels (you can adjust this value)
+    const baseStepWidth = 200;
+
+    // Add some padding
+    const padding = 200;
+
+    // Get container width
+    const containerWidth = stepsContainerRef.current?.offsetWidth || window.innerWidth;
+
+    // Calculate width based on number of visible steps
+    const calculatedWidth = (visibleSteps.length * baseStepWidth) + padding;
+
+    // If calculated width is less than container, use "auto", otherwise use calculated width
+    if (calculatedWidth < containerWidth) {
+      setWrapperWidth('auto');
+    } else {
+      setWrapperWidth(`${calculatedWidth}px`);
     }
+  }, [visibleSteps.length]);
+
+  const getProgressForStep = (step) => {
+    return progresses?.find(p =>
+      p.roleId === step.roleId &&
+      p.status === step.status &&
+      (p.status === 'DISETUJUI' || p.status === 'DITOLAK' || p.status === 'DISETUJUI_PEMOHON' || p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK')
+    );
   };
-  
 
   const showProgressDetail = (progress) => {
     setSelectedProgress(progress);
     setIsModalVisible(true);
   };
 
-  let stepsToRender = [];
-  if (tipe_suratId === 'ak15') {
-    stepsToRender = steps;
-  } else if (tipe_suratId === 'ak8') {
-    stepsToRender = steps;
-  }
-
   return (
     <div>
-      <div style={stepStyles.scrollContainer}>
-        <div style={stepStyles.stepsWrapper}>
-          <Steps current={currentStep}>
-            {stepsToRender.map((step, index) => {
+      {currentStep > 0 && (
+        <Button
+          type="link"
+          style={stepStyles.showPreviousButton}
+          onClick={() => setShowPreviousSteps(!showPreviousSteps)}
+          icon={showPreviousSteps ? <ChevronUp /> : <ChevronDown />}
+        >
+          {showPreviousSteps ? 'Sembunyikan Langkah Sebelumnya' : 'Tampilkan Langkah Sebelumnya'}
+        </Button>
+      )}
+
+      <div style={stepStyles.scrollContainer} ref={stepsContainerRef}>
+        <div style={{ minWidth: typeof window !== 'undefined' && window.innerWidth <= 768 ? '300px' : wrapperWidth }}>
+          <Steps current={currentStep} initial={showPreviousSteps ? 0 : currentStep}>
+            {visibleSteps.map((step, index) => {
+              const actualIndex = showPreviousSteps ? index : index + currentStep;
               const progress = getProgressForStep(step);
               const hasProgress = !!progress;
+
               return (
                 <Step
-                  key={index}
+                  key={actualIndex}
                   title={step.title}
                   description={
                     <div style={stepStyles.descriptionContainer}>
@@ -244,9 +165,6 @@ const EnhancedSteps = ({ currentStep,  progresses = [], tipe_suratId }) => {
             </Descriptions.Item>
             <Descriptions.Item label="Keterangan">
               {selectedProgress.keterangan || '-'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Name">
-              {selectedProgress.user?.name || '-'}
             </Descriptions.Item>
           </Descriptions>
         )}
