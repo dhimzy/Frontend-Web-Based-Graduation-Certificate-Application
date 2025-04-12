@@ -1,10 +1,14 @@
+import { getCurrentStep } from '@/constant/step';
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SendComment from '@/pages/components/SendComment';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import SuratPengantarAK15 from '@/pages/persuratan/akademik/pkl/pdf/SuratPengantar';
+import SuratKeteranganAK8 from '@/pages/persuratan/akademik/skl/pdf/SuratKeterangan';
+import FormSKL from '@/pages/persuratan/akademik/skl';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
 import {
@@ -78,44 +82,6 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
     fetchSuratMasuk();
   }, []);
 
-  const getCurrentStep = () => {
-    if (!suratMasuk) return 0;
-    if (suratMasuk.status === 'DISETUJUI_PEMOHON') {
-      return 0;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING') {
-      return 1;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR') {
-      return 2;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KAPRODI') {
-      return 3;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
-      return 4;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
-      return 5;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
-      return 6;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
-      return 7;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
-      return 8;
-    } else if (suratMasuk.status === 'PENOMORAN') {
-      return 9;
-    } else if (suratMasuk.status === 'DISETUJUI') {
-      return 10;
-    } else if (suratMasuk.status === 'DITOLAK') {
-      const lastProgress = suratMasuk?.progresses[0];
-      if (lastProgress?.roleId === 2) {
-        return 4;
-      } else if (lastProgress?.roleId === 8) {
-        return 6;
-      } else {
-        return 0;
-      }
-    } else {
-      return 0;
-    }
-  };
-
   const showModal = () => setIsModalVisible(true);
   const handleCancel = () => setIsModalVisible(false);
 
@@ -123,27 +89,62 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
     <div className="p-6">
       <Row justify="space-between" align="middle" className="mb-4">
         <Col>
-          <Title level={3}>Detail Pengajuan Surat Pengantar PKL</Title>
+          <Title level={3}>
+          {
+              suratMasuk?.tipe_suratId === 'srb' ? 'Detail Pengajuan Surat Rekomendasi Beasiswa' :
+              suratMasuk?.tipe_suratId === 'ak15' ? 'Detail Pengajuan Surat Pengantar PKL' :
+              suratMasuk?.tipe_suratId === 'ak8' ? 'Detail Pengajuan Surat Keterangan Lulus' :
+              'Surat Tidak Diketahui'
+          }
+          </Title>
         </Col>
-        {/* <Col>
-          <Space>
-            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
-              Riwayat Surat Masuk
-            </Button>
-            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
-              Cetak
-            </Button>
-          </Space>
-        </Col> */}
       </Row>
       <Divider />
 
       <Card>
         <EnhancedSteps
-          currentStep={getCurrentStep()}
+          currentStep={getCurrentStep(suratMasuk?.tipe_surat.id, suratMasuk || undefined)}
           progresses={suratMasuk?.progresses}
+          tipe_suratId={suratMasuk?.tipe_suratId}
         />
       </Card>
+
+      {/* <Card>
+        {suratMasuk?.tipe_suratId === 'ak15' ? (
+          <Steps direction='vertical' current={getCurrentStep()}>
+            <Step title="Pengajuan" description="Pengajuan Berkas AK15" />
+            <Step title="Verifikasi" description="Verifikasi Berkas AK15 oleh Supervisor Akademik" />
+            <Step title="Pembuatan" description="Pembuatan Surat Pengantar oleh Petugas Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Supervisor Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Manajer Tata Usaha" />
+            <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
+            <Step title="Penomoran" description="Pemberian Nomor Surat Pengantar oleh UPA" />
+            <Step title="Selesai" description="Surat Dapat Diunduh" />
+          </Steps>
+        ) : suratMasuk?.tipe_suratId === 'srb' ? (
+          <Steps direction='vertical' current={getCurrentStep()}>
+            <Step title="Pengajuan" description="Pengajuan Form Rekomendasi Beasiswa" />
+            <Step title="Verifikasi" description="Verifikasi Form Rekomendasi Beasiswa oleh Supervisor Akademik" />
+            <Step title="Pembuatan" description="Pembuatan Surat Rekomendasi Beasiswa oleh Petugas Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Rekomendasi Beasiswa oleh Supervisor Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Manajer Tata Usaha" />
+            <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
+            <Step title="Penomoran" description="Pemberian Nomor Surat Rekomendasi Beasiswa oleh UPA" />
+            <Step title="Selesai" description="Surat Dapat Diunduh" />
+          </Steps>
+        )  : suratMasuk?.tipe_suratId === 'ak8' ? (
+          <Steps direction='vertical' current={getCurrentStep()}>
+            <Step title="Pengajuan" description="Pengajuan Berkas AK.008" />
+            <Step title="Verifikasi" description="Verifikasi Berkas AK.008 oleh Supervisor Akademik" />
+            <Step title="Pembuatan" description="Pembuatan Surat Keterangan Lulus oleh Petugas Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Keterangan Lulus oleh Supervisor Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Keterangan Lulus oleh Manajer Tata Usaha" />
+            <Step title="Persetujuan" description="Persetujuan Dekan" />
+            <Step title="Penomoran" description="Pemberian Nomor Surat Keterangan Lulus oleh UPA" />
+            <Step title="Selesai" description="Surat Dapat Diunduh" />
+          </Steps>
+        ) : null}
+      </Card> */}
 
       <Card style={{ marginTop: 5 }}>
         <Descriptions
@@ -152,11 +153,10 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           column={{ xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }}
           title={
             window.innerWidth > 768 ? (
-              <Space>Detail Surat Masuk {getStatusTag(suratMasuk?.status || '')}</Space>
+              <Space>Detail Surat Masuk</Space>
             ) : (
               <div>
                 <div>Detail Surat Masuk</div>
-                <div>{getStatusTag(suratMasuk?.status || '')}</div>
               </div>
             )
           }
@@ -184,7 +184,6 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               );
             })}
           </Descriptions.Item>
-
         </Descriptions>
       </Card>
       <Card title="Data Surat" style={{ marginTop: 5 }}>
@@ -199,7 +198,13 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+          {detailData && suratMasuk?.tipe_suratId === 'ak15' ? (
+            <AK15DetailDescriptions detailData={detailData} />
+          ) : suratMasuk?.tipe_suratId === 'ak8' ? (
+            <AK8DetailDescriptions detailData={detailData} />
+          ) : (
+            <AK15DetailDescriptions detailData={detailData} />
+          )}
         </Modal>
       </Card>
 
@@ -273,5 +278,4 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
     </div>
   );
 };
-
 export default DetailSuratMasukMahasiswa;

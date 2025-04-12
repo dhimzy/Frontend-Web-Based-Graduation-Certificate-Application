@@ -1,5 +1,8 @@
+import { getCurrentStep } from '@/constant/step';
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
@@ -25,6 +28,7 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
+import suratMasuk from '..';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -95,6 +99,7 @@ const SuratDetailSupervisor: React.FC = () => {
           });
 
           if (result) {
+            console.log(result)
             message.success('Surat berhasil didisposisikan ke pegawai');
             form.resetFields();
           }
@@ -171,7 +176,14 @@ const SuratDetailSupervisor: React.FC = () => {
     <div className="p-6">
       <Title level={3}>Detail Surat - Supervisor Akademik</Title>
       <Divider />
-
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(data?.tipe_surat.id, data || undefined)}
+          progresses={data?.progresses}
+          tipeSurat={data?.tipe_surat.id}
+        />
+      </Card>
+      <Divider />
       <Card title="Informasi Surat" className="mb-6">
         <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
@@ -208,7 +220,16 @@ const SuratDetailSupervisor: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+          {detailData && (
+            <>
+              {data && data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data && data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
+          )}
         </Modal>
       </Card>
 

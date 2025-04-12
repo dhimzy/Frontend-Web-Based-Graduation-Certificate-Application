@@ -44,6 +44,10 @@ const DaftarAntreanProdi = () => {
       return <Link to={`/surat-masuk/dosen-pembimbing/${id}`}>Detail</Link>;
     } else if (access.isDosenKoordinator){
       return <Link to={`/surat-masuk/dosen-pembimbing/${id}`}>Detail</Link>;
+    } else if (access.isAdminDep){
+      return <Link to={`/surat-masuk/sekretaris-kadep/${id}`}>Detail</Link>;
+    } else if (access.isKadep){
+      return <Link to={`/surat-masuk/kadep/${id}`}>Detail</Link>;
     } else {
       return null;
     }
@@ -112,12 +116,14 @@ const DaftarAntreanProdi = () => {
         record.mahasiswa.user.name.toLowerCase().includes(value.toLowerCase()),
     },
     {
-      title: 'Prodi',
+      title: 'Prodi/Departemen',
       key: 'prodi',
       render: (_, record) => {
         try {
           const informationObj = JSON.parse(record.information);
-          return informationObj.Prodi || '-';
+          const prodi = informationObj.Prodi || '';
+          const departemen = informationObj.departemen || '';
+          return prodi || departemen || '';
         } catch (error) {
           return '-';
         }
@@ -125,7 +131,7 @@ const DaftarAntreanProdi = () => {
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
         <div style={{ padding: 8 }}>
           <Input
-            placeholder="Search prodi"
+            placeholder="Search prodi/departemen"
             value={selectedKeys[0]}
             onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
             onPressEnter={() => confirm()}
@@ -142,7 +148,12 @@ const DaftarAntreanProdi = () => {
       onFilter: (value, record) => {
         try {
           const informationObj = JSON.parse(record.information);
-          return informationObj.Prodi?.toLowerCase().includes(value.toLowerCase());
+          const searchValue = value.toLowerCase();
+          const prodi =
+            informationObj.Prodi && informationObj.Prodi.toLowerCase().includes(searchValue);
+          const departemen =
+            informationObj.departemen && informationObj.departemen.toLowerCase().includes(searchValue);
+          return prodi || departemen;
         } catch {
           return false;
         }
@@ -382,9 +393,15 @@ const DaftarAntreanProdi = () => {
       } else if (access.isKaprodi) {
         role = 23;
       }
-
+      else if (access.isAdminDep) {
+        role = 24;
+      }
+      else if (access.isKadep) {
+        role = 25;
+      }
+      console.log(access)
       const response = await axios.post<any>(
-        `/v1/pengajuan/byuuid`,
+        `/v1/pengajuan/history/role`,
         {
           role: role,
         },
@@ -398,8 +415,12 @@ const DaftarAntreanProdi = () => {
       setData(response.data.data);
       setTotal(response.data.total);
 
+      console.log('Sending request to /v1/pengajuan/byuuid with role:', role, 'and params:', {
+        page: params.page,
+        size: params.size,
+      });
       const historyResponse = await axios.post<any>(
-        `/v1/pengajuan/history/role`,
+        `/v1/pengajuan/byuuid`,
         {
           role: role,
         },
@@ -410,6 +431,7 @@ const DaftarAntreanProdi = () => {
           },
         },
       );
+      console.log('Received response from /v1/pengajuan/byuuid:', historyResponse.data);
       setHistory(historyResponse.data.data);
       setTotalHistory(historyResponse.data.total);
     } catch (error) {
@@ -539,7 +561,7 @@ const DaftarAntreanProdi = () => {
             label="Tujuan"
             rules={[{ required: true, message: 'Pilih tujuan verifikasi' }]}
           >
-            <Select placeholder="Pilih peran penerima" mode="multiple" optionFilterProp="children">
+            {/* <Select placeholder="Pilih peran penerima" mode="multiple" optionFilterProp="children">
               {roles &&
                 roles.map((role) => (
                   <Select.Option key={role.uuid} value={role.uuid}>
@@ -547,7 +569,7 @@ const DaftarAntreanProdi = () => {
                   </Select.Option>
                 ))
               }
-            </Select>
+            </Select> */}
           </Form.Item>
 
           <Form.Item
