@@ -38,10 +38,17 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('prodi') ||
       roles.includes('dosen pembimbing') ||
       roles.includes('dosen koordinator') ||
-      roles.includes('ketua prodi'),
+      roles.includes('ketua prodi') ||
+      roles.includes('ketua departemen') ||
+      roles.includes('admin departemen'),
     isProdi : roles.includes('prodi'),
     isDospem : roles.includes('dosen pembimbing'),
     isKaprodi : roles.includes('ketua prodi'),
     isDosenKoordinator : roles.includes('dosen koordinator'),
+    isAdminDep : roles.includes('admin departemen'),
+    // isSekreKadep: roles.some((roles) => roles.name === 'sekretaris kadep'),
+    // isSekreKadep: roles.some((roleObj) => roleObj.name === 'sekretaris kadep'),
+    isKadep : roles.includes('ketua departemen'),
+
   };
 }

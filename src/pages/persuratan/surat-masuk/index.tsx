@@ -115,12 +115,14 @@ const SuratMasukPage = () => {
         record.mahasiswa.user.name.toLowerCase().includes(value.toLowerCase()),
     },
     {
-      title: 'Prodi',
+      title: 'Prodi/Departemen',
       key: 'prodi',
       render: (_, record) => {
         try {
           const informationObj = JSON.parse(record.information);
-          return informationObj.Prodi || '-';
+          const prodi = informationObj.Prodi || '';
+          const departemen = informationObj.departemen || '';
+          return prodi || departemen || '';
         } catch (error) {
           return '-';
         }
@@ -128,7 +130,7 @@ const SuratMasukPage = () => {
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
         <div style={{ padding: 8 }}>
           <Input
-            placeholder="Search prodi"
+            placeholder="Search prodi/departemen"
             value={selectedKeys[0]}
             onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
             onPressEnter={() => confirm()}
@@ -145,11 +147,16 @@ const SuratMasukPage = () => {
       onFilter: (value, record) => {
         try {
           const informationObj = JSON.parse(record.information);
-          return informationObj.Prodi?.toLowerCase().includes(value.toLowerCase());
+          const searchValue = value.toLowerCase();
+          const prodi =
+            informationObj.Prodi && informationObj.Prodi.toLowerCase().includes(searchValue);
+          const departemen =
+            informationObj.departemen && informationObj.departemen.toLowerCase().includes(searchValue);
+          return prodi || departemen;
         } catch {
           return false;
         }
-      },
+      },      
     },
     {
       title: 'Tanggal Masuk',
@@ -419,7 +426,7 @@ const SuratMasukPage = () => {
   const fetchRoles = async () => {
     try {
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7, 8, 2, 9] });
+      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7, 8, 2, 9, 24, 25] });
       setRoles(response.data.data);
     } catch (error) {
       console.log(error)
@@ -540,7 +547,7 @@ const SuratMasukPage = () => {
               {roles &&
                 roles.map((role) => (
                   <Select.Option key={role.uuid} value={role.uuid}>
-                    {role.name} - {role.Pegawai.jabatan}
+                    {role.name} - {role.Pegawai?.jabatan || 'Jabatan tidak tersedia'}
                   </Select.Option>
                 ))
               }

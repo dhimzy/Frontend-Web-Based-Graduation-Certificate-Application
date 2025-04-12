@@ -142,6 +142,16 @@ export default [
     access: 'isPartofProdi',
   },
   {
+    path: '/surat-masuk/sekretaris-kadep/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
+    path: '/surat-masuk/kadep/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
     path: '/surat-keluar/petugas/:id',
     component: './persuratan/surat-keluar/petugas-aka',
     access: 'canProcess',

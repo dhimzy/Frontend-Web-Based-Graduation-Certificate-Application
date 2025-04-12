@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const AK08 = ({ formData = {} }) => {
+const AK8 = ({ formData = {} }) => {
   console.log(formData)
   return (
 
@@ -183,4 +183,4 @@ const AK08 = ({ formData = {} }) => {
   );
 }
 
-export default AK08;
+export default AK8;
