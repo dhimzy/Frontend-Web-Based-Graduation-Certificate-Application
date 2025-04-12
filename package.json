@@ -42,10 +42,10 @@
   "dependencies": {
     "@ant-design/icons": "^4.8.3",
     "@ant-design/pro-components": "^2.7.19",
-    "@pdfme/common": "^5.3.3",
-    "@pdfme/generator": "^5.3.3",
-    "@pdfme/schemas": "^5.3.3",
-    "@pdfme/ui": "^5.3.3",
+    "@pdfme/common": "^5.2.11",
+    "@pdfme/generator": "^5.2.11",
+    "@pdfme/schemas": "^5.2.11",
+    "@pdfme/ui": "^5.2.11",
     "@react-pdf/renderer": "^4.1.6",
     "@tinymce/tinymce-react": "^5.1.1",
     "@tiptap/extension-text-align": "^2.11.2",
@@ -60,6 +60,8 @@
     "classnames": "^2.5.1",
     "dayjs": "^1.11.13",
     "html-react-parser": "^5.2.2",
+
+
     "lucide-react": "^0.475.0",
     "moment": "^2.30.1",
     "qr-code-generator-lib": "^1.0.1",
@@ -69,7 +71,7 @@
     "react-qr-reader": "3.0.0-beta-1",
     "react-quill": "^2.0.0",
     "signature_pad": "^5.0.4",
-    "styled-components": "^6.1.15",
+    "styled-components": "^6.1.14",
     "swagger-ui-dist": "^5.18.2"
   },
   "devDependencies": {

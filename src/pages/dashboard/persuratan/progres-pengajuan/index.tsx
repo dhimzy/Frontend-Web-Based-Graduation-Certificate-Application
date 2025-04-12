@@ -1,11 +1,14 @@
 import { getCurrentStep } from '@/constant/step';
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SendComment from '@/pages/components/SendComment';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import SuratPengantarAK15 from '@/pages/persuratan/akademik/pkl/pdf/SuratPengantar';
+import SuratKeteranganAK8 from '@/pages/persuratan/akademik/skl/pdf/SuratKeterangan';
+import FormSKL from '@/pages/persuratan/akademik/skl';
 import { AxiosService } from '@/utils/axios';
 import { SuratKeluar, SuratMasuk } from '@/utils/data';
 import {
@@ -86,18 +89,15 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
     <div className="p-6">
       <Row justify="space-between" align="middle" className="mb-4">
         <Col>
-          <Title level={3}>Detail Pengajuan Surat Pengantar PKL</Title>
+          <Title level={3}>
+          {
+              suratMasuk?.tipe_suratId === 'srb' ? 'Detail Pengajuan Surat Rekomendasi Beasiswa' :
+              suratMasuk?.tipe_suratId === 'ak15' ? 'Detail Pengajuan Surat Pengantar PKL' :
+              suratMasuk?.tipe_suratId === 'ak8' ? 'Detail Pengajuan Surat Keterangan Lulus' :
+              'Surat Tidak Diketahui'
+          }
+          </Title>
         </Col>
-        {/* <Col>
-          <Space>
-            <Button icon={<HistoryOutlined />} onClick={() => setHistoryVisible(true)}>
-              Riwayat Surat Masuk
-            </Button>
-            <Button icon={<PrinterOutlined />} onClick={() => window.print()}>
-              Cetak
-            </Button>
-          </Space>
-        </Col> */}
       </Row>
       <Divider />
 
@@ -105,9 +105,46 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
         <EnhancedSteps
           currentStep={getCurrentStep(suratMasuk?.tipe_surat.id, suratMasuk || undefined)}
           progresses={suratMasuk?.progresses}
-          tipeSurat={suratMasuk?.tipe_surat.id}
+          tipe_suratId={suratMasuk?.tipe_suratId}
         />
       </Card>
+
+      {/* <Card>
+        {suratMasuk?.tipe_suratId === 'ak15' ? (
+          <Steps direction='vertical' current={getCurrentStep()}>
+            <Step title="Pengajuan" description="Pengajuan Berkas AK15" />
+            <Step title="Verifikasi" description="Verifikasi Berkas AK15 oleh Supervisor Akademik" />
+            <Step title="Pembuatan" description="Pembuatan Surat Pengantar oleh Petugas Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Supervisor Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Manajer Tata Usaha" />
+            <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
+            <Step title="Penomoran" description="Pemberian Nomor Surat Pengantar oleh UPA" />
+            <Step title="Selesai" description="Surat Dapat Diunduh" />
+          </Steps>
+        ) : suratMasuk?.tipe_suratId === 'srb' ? (
+          <Steps direction='vertical' current={getCurrentStep()}>
+            <Step title="Pengajuan" description="Pengajuan Form Rekomendasi Beasiswa" />
+            <Step title="Verifikasi" description="Verifikasi Form Rekomendasi Beasiswa oleh Supervisor Akademik" />
+            <Step title="Pembuatan" description="Pembuatan Surat Rekomendasi Beasiswa oleh Petugas Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Rekomendasi Beasiswa oleh Supervisor Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Pengantar oleh Manajer Tata Usaha" />
+            <Step title="Persetujuan" description="Persetujuan Wakil Dekan I" />
+            <Step title="Penomoran" description="Pemberian Nomor Surat Rekomendasi Beasiswa oleh UPA" />
+            <Step title="Selesai" description="Surat Dapat Diunduh" />
+          </Steps>
+        )  : suratMasuk?.tipe_suratId === 'ak8' ? (
+          <Steps direction='vertical' current={getCurrentStep()}>
+            <Step title="Pengajuan" description="Pengajuan Berkas AK.008" />
+            <Step title="Verifikasi" description="Verifikasi Berkas AK.008 oleh Supervisor Akademik" />
+            <Step title="Pembuatan" description="Pembuatan Surat Keterangan Lulus oleh Petugas Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Keterangan Lulus oleh Supervisor Akademik" />
+            <Step title="Verifikasi" description="Verifikasi Surat Keterangan Lulus oleh Manajer Tata Usaha" />
+            <Step title="Persetujuan" description="Persetujuan Dekan" />
+            <Step title="Penomoran" description="Pemberian Nomor Surat Keterangan Lulus oleh UPA" />
+            <Step title="Selesai" description="Surat Dapat Diunduh" />
+          </Steps>
+        ) : null}
+      </Card> */}
 
       <Card style={{ marginTop: 5 }}>
         <Descriptions
@@ -116,11 +153,10 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           column={{ xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }}
           title={
             window.innerWidth > 768 ? (
-              <Space>Detail Surat Masuk {getStatusTag(suratMasuk?.status || '')}</Space>
+              <Space>Detail Surat Masuk</Space>
             ) : (
               <div>
                 <div>Detail Surat Masuk</div>
-                <div>{getStatusTag(suratMasuk?.status || '')}</div>
               </div>
             )
           }
@@ -148,7 +184,6 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               );
             })}
           </Descriptions.Item>
-
         </Descriptions>
       </Card>
       <Card title="Data Surat" style={{ marginTop: 5 }}>
@@ -163,7 +198,13 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+          {detailData && suratMasuk?.tipe_suratId === 'ak15' ? (
+            <AK15DetailDescriptions detailData={detailData} />
+          ) : suratMasuk?.tipe_suratId === 'ak8' ? (
+            <AK8DetailDescriptions detailData={detailData} />
+          ) : (
+            <AK15DetailDescriptions detailData={detailData} />
+          )}
         </Modal>
       </Card>
 
@@ -237,5 +278,4 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
     </div>
   );
 };
-
 export default DetailSuratMasukMahasiswa;

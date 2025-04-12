@@ -1,5 +1,6 @@
 import { getCurrentStep } from '@/constant/step';
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
@@ -98,6 +99,7 @@ const SuratDetailSupervisor: React.FC = () => {
           });
 
           if (result) {
+            console.log(result)
             message.success('Surat berhasil didisposisikan ke pegawai');
             form.resetFields();
           }
@@ -218,7 +220,16 @@ const SuratDetailSupervisor: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+          {detailData && (
+            <>
+              {data && data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data && data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
+          )}
         </Modal>
       </Card>
 

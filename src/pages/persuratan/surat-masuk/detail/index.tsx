@@ -30,6 +30,7 @@ const { TextArea } = Input;
 const { Option } = Select;
 
 import styled from 'styled-components';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 
 export const ResponsiveSpace = styled(Space)`
   @media (max-width: 768px) {
@@ -216,7 +217,16 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           width={1000}
           footer={null}
         >
-          {detailData && <AK15DetailDescriptions detailData={detailData} />}
+          {detailData && (
+            <>
+              {data && data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data && data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
+          )}
         </Modal>
       </Card>
 
