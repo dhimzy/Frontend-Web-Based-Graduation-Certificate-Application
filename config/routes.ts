@@ -172,6 +172,11 @@ export default [
     access: 'isPetugas',
   },
   {
+    path: '/mahasiswa/profile',
+    component: './profile/mahasiswa',
+    access: 'isPemohon',
+  },
+  {
     path: '*',
     layout: false,
     component: './404',

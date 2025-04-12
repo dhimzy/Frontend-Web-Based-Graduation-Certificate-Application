@@ -1,5 +1,5 @@
 import { outLogin } from '@/services/ant-design-pro/api';
-import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { LogoutOutlined, ProfileOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import { Spin } from 'antd';
 import { createStyles } from 'antd-style';
@@ -74,6 +74,9 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
         });
         loginOut();
         return;
+      } else if (key === 'profile') {
+        history.push('/mahasiswa/profile');
+        return;
       }
       history.push(`/account/${key}`);
     },
@@ -119,12 +122,17 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
           type: 'divider' as const,
         },
       ]
-      : []),
+      : [])
+    , {
+      key: 'profile',
+      icon: <ProfileOutlined />,
+      label: 'Profil',
+    },
     {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: 'Keluar',
-    },
+    }
   ];
 
   return (

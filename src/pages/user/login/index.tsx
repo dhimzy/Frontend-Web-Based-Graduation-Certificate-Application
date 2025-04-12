@@ -324,11 +324,6 @@ const Login: React.FC = () => {
             </>
           )}
         </LoginForm>
-        <div style={{ textAlign: 'center', marginTop: '16px' }}>
-          <a href="/user/register">
-           Baru Pertama Kali Kesini? Daftar disini
-          </a>
-        </div>
       </Card>
       <Footer />
     </div>
