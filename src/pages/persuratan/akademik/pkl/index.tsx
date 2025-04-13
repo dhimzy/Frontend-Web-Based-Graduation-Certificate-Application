@@ -1397,7 +1397,7 @@ const FormPKL: React.FC<Record<string, any>> = () => {
               icon={<EyeOutlined />}
               size="large"
               onClick={() => {
-                window.location.href = `persuratan-mahasiswa/surat/detail-pengajuan/${existingApplication?.id}`;
+                window.location.href = `/persuratan-mahasiswa/surat/detail-pengajuan/${existingApplication?.id}`;
               }}
             >
               Lihat Detail

@@ -70,23 +70,23 @@ export default [
     access: 'isPartofProdi',
     component: './prodi',
   },
+  // {
+  //   path: '/disposisi',
+  //   name: 'Disposisi',
+  //   icon: 'BookOutlined',
+  //   access: 'canProcess',
+  //   routes: [
+  //     {
+  //       path: '/disposisi/daftar',
+  //       name: 'daftar',
+  //       component: './persuratan/disposisi',
+  //     },
+  //   ],
+  // },
   {
-    path: '/disposisi',
-    name: 'Disposisi',
-    icon: 'BookOutlined',
-    access: 'canProcess',
-    routes: [
-      {
-        path: '/disposisi/daftar',
-        name: 'daftar',
-        component: './persuratan/disposisi',
-      },
-    ],
-  },
-  {
-    path: '/disposisi/disposisi-detail/:id',
-    component: './persuratan/disposisi/detail',
-    access: 'canProcess',
+    path: '/surat-masuk/petugas-akademik/:id',
+    component: './persuratan/surat-masuk/petugas-aka-detail',
+    access: 'isPetugasAka',
   },
   {
     path: '/persuratan/pengajuan-pkl-survey-penelitian/pdf',

@@ -39,15 +39,11 @@ interface StepData {
   roleId: number;
 }
 
-const EnhancedSteps = ({ currentStep, progresses = [], tipe_suratId }) => {
+const EnhancedSteps = ({ currentStep, progresses = [], tipe_suratId = 'ak15' }) => {
   const [selectedProgress, setSelectedProgress] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [showPreviousSteps, setShowPreviousSteps] = useState(false);
   const [wrapperWidth, setWrapperWidth] = useState('auto');
-
-  console.log('current step', currentStep);
-  console.log('progresses', progresses);
-  console.log('tipe surat', tipe_suratId);
 
   // Reference to the container
   const stepsContainerRef = useRef(null);
@@ -171,71 +167,6 @@ const EnhancedSteps = ({ currentStep, progresses = [], tipe_suratId }) => {
       </Modal>
     </div>
   );
-
-  // return (
-  //   <div>
-  //     <div style={stepStyles.scrollContainer}>
-  //       <div style={stepStyles.stepsWrapper}>
-  //         <Steps current={currentStep}>
-  //           {(tipe_suratId === 'ak15' ? Ak15Steps : []).map((step, index) => {
-  //             const progress = getProgressForStep(step);
-  //             const hasProgress = !!progress;
-  //             return (
-  //               <Step
-  //                 key={index}
-  //                 title={step.title}
-  //                 description={
-  //                   <div style={stepStyles.descriptionContainer}>
-  //                     {hasProgress && (
-  //                       <Space direction="vertical" size="small">
-  //                         <div style={stepStyles.dateContainer}>
-  //                           <CalendarFold style={{ width: 14, height: 14 }} />
-  //                           <span>{formatTanggal(progress.createdAt)}</span>
-  //                         </div>
-  //                         <Button
-  //                           size="small"
-  //                           icon={<Info style={{ width: 14, height: 14 }} />}
-  //                           onClick={() => showProgressDetail(progress)}
-  //                         >
-  //                           Detail
-  //                         </Button>
-  //                       </Space>
-  //                     )}
-  //                     <Text>{step.description}</Text>
-  //                   </div>
-  //                 }
-  //               />
-  //             );
-  //           })}
-  //         </Steps>
-  //       </div>
-  //     </div>
-
-  //     <Modal
-  //       title="Detail Progress"
-  //       open={isModalVisible}
-  //       onCancel={() => setIsModalVisible(false)}
-  //       footer={null}
-  //     >
-  //       {selectedProgress && (
-  //         <Descriptions bordered column={1}>
-  //           <Descriptions.Item label="Tanggal">
-  //             {formatTanggal(selectedProgress.createdAt)}
-  //           </Descriptions.Item>
-  //           <Descriptions.Item label="Status">
-  //             {selectedProgress.status}
-  //           </Descriptions.Item>
-  //           <Descriptions.Item label="Keterangan">
-  //             {selectedProgress.keterangan || '-'}
-  //           </Descriptions.Item>
-  //           <Descriptions.Item label="Name">
-  //             {selectedProgress.user?.name || '-'}
-  //           </Descriptions.Item>
-  //         </Descriptions>
-  //       )}
-  //     </Modal>
-  //   </div>
-  // );
 };
 
 export default EnhancedSteps;

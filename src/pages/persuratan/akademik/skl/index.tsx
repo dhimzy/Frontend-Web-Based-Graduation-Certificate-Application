@@ -135,6 +135,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
             [
               'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
               'MENUNGGU_VERIFIKASI_KADEP',
+              'MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN',
               'MENUNGGU_VERIFIKASI_MANAJER_TU',
               'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
               'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
@@ -464,7 +465,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
             icon={<EyeOutlined />}
             size="large"
             onClick={() => {
-              window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+              window.location.href = `/persuratan-mahasiswa/surat/detail-pengajuan/${existingApplication?.id}`;
             }}
           >
             Lihat Detail
