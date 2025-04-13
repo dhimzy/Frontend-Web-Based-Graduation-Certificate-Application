@@ -164,10 +164,8 @@ const Login: React.FC = () => {
         message.success(defaultLoginSuccessMessage);
         await fetchUserInfo();
 
-        const urlParams = new URL(window.location.href).searchParams;
-        const redirectPath = urlParams.get('redirect') || '/';
         setUserLoginState(msg);
-        history.push(redirectPath);
+        history.push('/');
         return;
       }
     } catch (error) {

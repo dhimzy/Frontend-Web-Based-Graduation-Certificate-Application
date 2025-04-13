@@ -11,15 +11,17 @@ export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
   // Proses untuk tipe surat ak8
   if (tipeSurat === 'ak8') {
     if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN') {
-      return 0;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KADEP') {
       return 1;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KADEP') {
       return 2;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU') {
       return 3;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
       return 4;
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+      return 5;
+    } else if (suratMasuk.status === 'DISETUJUI') {
+      return 6;
     } else if (suratMasuk.status === 'DITOLAK') {
       const lastProgress = suratMasuk?.progresses[0];
       if (lastProgress?.roleId === 24) {

@@ -4,7 +4,7 @@ import { AxiosService } from '@/utils/axios';
 import { PaginationParams, SignerOption, SuratMasuk } from '@/utils/data';
 import { SearchOutlined, SendOutlined } from '@ant-design/icons';
 import { Link, useAccess } from '@umijs/max';
-import { Button, Card, DatePicker, Form, Input, Modal, Select, Space, Table, message } from 'antd';
+import { Button, Card, DatePicker, Form, Input, Modal, Space, Table, message } from 'antd';
 import { useEffect, useState } from 'react';
 
 interface TableFilters {
@@ -399,9 +399,8 @@ const DaftarAntreanProdi = () => {
       else if (access.isKadep) {
         role = 25;
       }
-      console.log(access)
       const response = await axios.post<any>(
-        `/v1/pengajuan/history/role`,
+        `/v1/pengajuan/byuuid`,
         {
           role: role,
         },
@@ -415,12 +414,8 @@ const DaftarAntreanProdi = () => {
       setData(response.data.data);
       setTotal(response.data.total);
 
-      console.log('Sending request to /v1/pengajuan/byuuid with role:', role, 'and params:', {
-        page: params.page,
-        size: params.size,
-      });
       const historyResponse = await axios.post<any>(
-        `/v1/pengajuan/byuuid`,
+       `/v1/pengajuan/history/role`,
         {
           role: role,
         },
@@ -431,7 +426,6 @@ const DaftarAntreanProdi = () => {
           },
         },
       );
-      console.log('Received response from /v1/pengajuan/byuuid:', historyResponse.data);
       setHistory(historyResponse.data.data);
       setTotalHistory(historyResponse.data.total);
     } catch (error) {

@@ -47,6 +47,8 @@ const SuratMasukPage = () => {
         return <Link to={`/surat-masuk/spv/${id}`}>Detail</Link>;
       }
       return <Link to={`/surat-masuk/disposisi/${id}`}>Detail</Link>;
+    } else if (access.isPetugasAka) {
+      return <Link to={`/surat-masuk/petugas-akademik/${id}`}>Detail</Link>;
     } else {
       return null;
     }
@@ -156,7 +158,7 @@ const SuratMasukPage = () => {
         } catch {
           return false;
         }
-      },      
+      },
     },
     {
       title: 'Tanggal Masuk',

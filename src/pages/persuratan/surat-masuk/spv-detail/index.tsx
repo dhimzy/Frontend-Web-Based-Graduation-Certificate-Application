@@ -93,13 +93,18 @@ const SuratDetailSupervisor: React.FC = () => {
         try {
           console.log(values);
           const axios = new AxiosService();
-          const result = await axios.post<any>(`/v1/pengajuan/${id}/disposisi`, {
+
+          const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
+            status: 'DISETUJUI',
+            role: 2,
+            roleTujuan: 9,
             uuids: values.employees,
-            keterangan: values.note,
-          });
+            keterangan: values.note
+          })
+
+          console.log(result);
 
           if (result) {
-            console.log(result)
             message.success('Surat berhasil didisposisikan ke pegawai');
             form.resetFields();
           }
@@ -180,7 +185,7 @@ const SuratDetailSupervisor: React.FC = () => {
         <EnhancedSteps
           currentStep={getCurrentStep(data?.tipe_surat.id, data || undefined)}
           progresses={data?.progresses}
-          tipeSurat={data?.tipe_surat.id}
+          tipe_suratId={data?.tipe_surat.id}
         />
       </Card>
       <Divider />
