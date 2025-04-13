@@ -180,7 +180,7 @@ const SuratKeluarCreate: React.FC = () => {
       if (suratMasukDetail?.tipe_suratId === 'ak15') {
         await axios.post('/v1/pengajuan/surat-keluar', {
           ...values,
-          id_surat_masuk: id,
+          id_surat_masuk: parseInt(id),
           tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
         });
 

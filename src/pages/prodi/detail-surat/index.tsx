@@ -114,7 +114,7 @@ const DetailSuratProdi: React.FC = () => {
       const axios = new AxiosService();
       const result = await axios.patch<any>(`/v1/pengajuan/${id}/changeStatus`, {
         status: 'REVISI',
-        role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : 0,
+        role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKadep ? 25 : access.isAdminDep ? 24 : 0,
         roleTujuan: 1,
         keterangan: reason.note,
         nip: access.isDospem ? detailData.nip_dosen_koordinator : access.isDosenKoordinator ? detailData.nip_kaprodi : ''
@@ -152,10 +152,16 @@ const DetailSuratProdi: React.FC = () => {
         Detail Surat - {access.isDospem
           ? 'Dosen Pembimbing'
           : access.isDosenKoordinator
-          ? 'Dosen Koordinator'
-          : access.isKaprodi
-          ? 'Kepala Program Studi'
-          : 'Program Studi'}
+            ? 'Dosen Koordinator'
+            : access.isAdminDep
+              ? 'Admin Departemen'
+              : access.isKaprodi
+                ? 'Kaprodi'
+                : access.isProdi
+                  ? 'Prodi'
+                  : access.isKadep
+                   ? 'Kepala Departemen'
+                    : ''}
       </Title>
       <Divider />
 
@@ -203,8 +209,8 @@ const DetailSuratProdi: React.FC = () => {
                         const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
                           status: 'DISETUJUI',
                           role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : access.isAdminDep ? 24 : access.isKadep ? 25 : 0,
-                          roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 23 : access.isKaprodi ? 8 : access.isKadep ? 8 : access.isAdminDep ? 25 : 0,
-                          nip: access.isDospem ? detailData.nip_dosen_koordinator : access.isDosenKoordinator ? detailData.nip_kaprodi : ''
+                          roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 24 : access.isKaprodi ? 8 : access.isKadep ? 8 : access.isAdminDep ? 25 : 0,
+                          nip: access.isDospem ? detailData.nip_dosen_koordinator : ''
                         });
 
                         if (result) {
@@ -249,16 +255,16 @@ const DetailSuratProdi: React.FC = () => {
           width={1000}
           footer={null}
         >
-            {detailData && (
-              <>
-                {data.tipe_suratId === 'ak15' && (
-                  <AK15DetailDescriptions detailData={detailData} />
-                )}
-                {data.tipe_suratId === 'ak8' && (
-                  <AK8DetailDescriptions detailData={detailData} />
-                )}
-              </>
-            )}
+          {detailData && (
+            <>
+              {data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
+          )}
         </Modal>
 
         {/* Modal for rejection reason */}
