@@ -84,7 +84,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     },
     {
       title: 'Kode Surat',
-      dataIndex: ['tipe_surat', 'id'],
+      dataIndex: ['tipe_surat'],
       key: 'kode_surat',
     },
     {
@@ -106,7 +106,6 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       const axios = new AxiosService();
       const getMahasiswa: any = await axios.get('/v1/role/mahasiswa');
       // Replace '12345' with actual NIM from user context/session
-      console.log('getMahasiswa', getMahasiswa);
       if (getMahasiswa) {
         const response = await axios.get<ApiResponse>(
           `/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`,
@@ -117,7 +116,6 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
             },
           },
         );
-        console.log('response', response);
         setData(response.data.data);
         setTotal(response.data.totalItems);
       }
@@ -140,7 +138,6 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       if (getPetugas) {
         const response = await axios.get(`/v1/pengajuan/dasbor/${getPetugas.data.data.user.HakAkses[0].role}`);
         setDataDasbor(response.data.data);
-
         const responseSuratKeluar = await axios.get(`/v1/pengajuan/dasbor/surat-keluar/${getPetugas.data.data.user.HakAkses[0].role}`);
         setDataDasborSuratKeluar(responseSuratKeluar.data.data);
       }

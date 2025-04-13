@@ -43,22 +43,24 @@ export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
       return 1;
     } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR') {
       return 2;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KAPRODI') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN') {
       return 3;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KAPRODI') {
       return 4;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU') {
       return 5;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
       return 6;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
       return 7;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
+    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
       return 8;
-    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
+    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
       return 9;
-    } else if (suratMasuk.status === 'PENOMORAN') {
+    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
       return 10;
+    } else if (suratMasuk.status === 'PENOMORAN') {
+      return 11;
     } else if (suratMasuk.status === 'DISETUJUI') {
       return 12;
     } else if (suratMasuk.status === 'DITOLAK') {
@@ -146,7 +148,13 @@ export const Ak15Steps = [
     roleId: 22,
   },
   {
-    title: "Ketua Departemen",
+    title: "Petugas Akademik Prodi/Departemen",
+    description: "Verifikasi Laporan",
+    status: "DISETUJUI_ADMIN_DEPARTEMEN",
+    roleId: 24,
+  },
+  {
+    title: "Ketua Prodi",
     description: "Verifikasi Laporan",
     status: "DISETUJUI_KAPRODI",
     roleId: 23,

@@ -142,6 +142,11 @@ export default [
     access: 'isPartofProdi',
   },
   {
+    path: '/surat-masuk/kaprodi/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
     path: '/surat-masuk/sekretaris-kadep/:id',
     component: './prodi/detail-surat',
     access: 'isPartofProdi',

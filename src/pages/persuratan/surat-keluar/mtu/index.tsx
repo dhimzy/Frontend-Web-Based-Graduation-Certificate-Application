@@ -25,6 +25,8 @@ import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { ResponsiveSpace } from '../../surat-masuk/detail';
+import { getCurrentStep } from '@/constant/step';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 
 const { Title } = Typography;
 
@@ -162,6 +164,15 @@ const SuratKeluarVerification: React.FC = () => {
   return (
     <div className="p-6">
       <Title level={3}>Verifikasi Surat Keluar</Title>
+      <Divider />
+
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(suratKeluar?.surat_masuk?.tipe_suratId, suratKeluar?.surat_masuk || undefined)}
+          progresses={suratKeluar?.surat_masuk?.progresses}
+          tipe_suratId={suratKeluar?.surat_masuk?.tipe_suratId}
+        />
+      </Card>
       <Divider />
 
       {
