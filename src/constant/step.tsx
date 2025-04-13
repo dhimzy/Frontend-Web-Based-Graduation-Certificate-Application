@@ -43,9 +43,9 @@ export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
       return 1;
     } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR') {
       return 2;
-    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KADEP') {
-      return 3;
     } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN') {
+      return 3;
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_KAPRODI') {
       return 4;
     } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_MANAJER_TU') {
       return 5;
@@ -62,7 +62,7 @@ export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
     } else if (suratMasuk.status === 'PENOMORAN') {
       return 11;
     } else if (suratMasuk.status === 'DISETUJUI') {
-      return 13;
+      return 12;
     } else if (suratMasuk.status === 'DITOLAK') {
       const lastProgress = suratMasuk?.progresses[0];
       if (lastProgress?.roleId === 2) {
@@ -148,16 +148,16 @@ export const Ak15Steps = [
     roleId: 22,
   },
   {
-    title: "Admin Departemen",
+    title: "Petugas Akademik Prodi/Departemen",
     description: "Verifikasi Laporan",
     status: "DISETUJUI_ADMIN_DEPARTEMEN",
     roleId: 24,
   },
   {
-    title: "Ketua Departemen",
+    title: "Ketua Prodi",
     description: "Verifikasi Laporan",
-    status: "DISETUJUI_KADEP",
-    roleId: 25,
+    status: "DISETUJUI_KAPRODI",
+    roleId: 23,
   },
   {
     title: "Manajer Tata Usaha",

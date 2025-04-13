@@ -26,6 +26,8 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useParams } from '@umijs/max';
 import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
+import { getCurrentStep } from '@/constant/step';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -160,11 +162,18 @@ const DetailSuratProdi: React.FC = () => {
                 : access.isProdi
                   ? 'Prodi'
                   : access.isKadep
-                   ? 'Kepala Departemen'
+                    ? 'Kepala Departemen'
                     : ''}
       </Title>
       <Divider />
-
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(data?.tipe_surat.id, data || undefined)}
+          progresses={data?.progresses}
+          tipe_suratId={data?.tipe_surat.id}
+        />
+      </Card>
+      <Divider />
       <Card title="Informasi Surat" className="mb-6">
         <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{data.id}</Descriptions.Item>
@@ -206,12 +215,24 @@ const DetailSuratProdi: React.FC = () => {
                       try {
                         setIsLoading(true);
                         const axios = new AxiosService();
-                        const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
-                          status: 'DISETUJUI',
-                          role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : access.isAdminDep ? 24 : access.isKadep ? 25 : 0,
-                          roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 24 : access.isKaprodi ? 8 : access.isKadep ? 8 : access.isAdminDep ? 25 : 0,
-                          nip: access.isDospem ? detailData.nip_dosen_koordinator : ''
-                        });
+                        let result = undefined;
+                        if (data.tipe_suratId === 'ak15') {
+                          result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
+                            status: 'DISETUJUI',
+                            role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : access.isAdminDep ? 24 : access.isKadep ? 25 : 0,
+                            roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 24 : access.isKaprodi ? 8 : access.isKadep ? 8 : access.isAdminDep ? 23 : 0,
+                            nip: access.isDospem ? detailData.nip_dosen_koordinator : access.isDosenKoordinator ? '' : access.isAdminDep ? detailData.nip_kaprodi : ''
+                          });
+                        } else if (data.tipe_suratId === 'ak8') {
+                          result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
+                            status: 'DISETUJUI',
+                            role: access.isDospem ? 21 : access.isDosenKoordinator ? 22 : access.isKaprodi ? 23 : access.isProdi ? 20 : access.isAdminDep ? 24 : access.isKadep ? 25 : 0,
+                            roleTujuan: access.isDospem ? 22 : access.isDosenKoordinator ? 24 : access.isKaprodi ? 8 : access.isKadep ? 8 : access.isAdminDep ? 25 : 0,
+                            nip: access.isDospem ? detailData.nip_dosen_koordinator : ''
+                          });
+                        }
+
+
 
                         if (result) {
                           message.success('Surat pengantar berhasil disetujui');

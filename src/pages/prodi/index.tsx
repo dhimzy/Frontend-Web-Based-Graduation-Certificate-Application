@@ -44,6 +44,8 @@ const DaftarAntreanProdi = () => {
       return <Link to={`/surat-masuk/dosen-pembimbing/${id}`}>Detail</Link>;
     } else if (access.isDosenKoordinator){
       return <Link to={`/surat-masuk/dosen-pembimbing/${id}`}>Detail</Link>;
+    } else if (access.isKaprodi) {
+      return <Link to={`/surat-masuk/kaprodi/${id}`}>Detail</Link>;
     } else if (access.isAdminDep){
       return <Link to={`/surat-masuk/sekretaris-kadep/${id}`}>Detail</Link>;
     } else if (access.isKadep){
