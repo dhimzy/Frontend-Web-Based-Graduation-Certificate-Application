@@ -69,7 +69,7 @@ const SuratDetailSupervisor: React.FC = () => {
 
   const fetchData = async () => {
     try {
-      setIsLoading(true);
+      setLoad(true);
       const axios = new AxiosService();
       const petugas = await axios.get(`/v1/role/petugas`);
       setPetugas(petugas.data.data)
