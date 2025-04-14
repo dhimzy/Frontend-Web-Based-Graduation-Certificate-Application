@@ -33,6 +33,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
 }) => {
   const [data, setData] = useState<SuratData[]>([]);
   const [dataDasbor, setDataDasbor] = useState<any>([]);
+  const [dataDasborSuratKeluar, setDataDasborSuratKeluar] = useState<any>([]);
   const [isLoading, setIsLoading] = useState(loading);
   const [pagination, setPagination] = useState<PaginationParams>({
     page: 1,
@@ -83,7 +84,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
     },
     {
       title: 'Kode Surat',
-      dataIndex: ['tipe_surat', 'id'],
+      dataIndex: ['tipe_surat'],
       key: 'kode_surat',
     },
     {
@@ -135,9 +136,10 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       const getPetugas: any = await axios.get('/v1/role/petugas');
 
       if (getPetugas) {
-        console.log(getPetugas.data.data);
         const response = await axios.get(`/v1/pengajuan/dasbor/${getPetugas.data.data.user.HakAkses[0].role}`);
         setDataDasbor(response.data.data);
+        const responseSuratKeluar = await axios.get(`/v1/pengajuan/dasbor/surat-keluar/${getPetugas.data.data.user.HakAkses[0].role}`);
+        setDataDasborSuratKeluar(responseSuratKeluar.data.data);
       }
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
@@ -183,10 +185,20 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
           </Card>
         </GridContent>
       ) : (
-        <GridContent>
-          <Card title="Daftar Antrean Pengajuan Surat">
+        <GridContent style={{ gap: 24 }}>
+          <Card title="Daftar Antrean Surat Masuk" style={{marginBottom: 5}}>
             <Table
               dataSource={dataDasbor}
+              columns={dashboardColumns}
+              loading={isLoading}
+              rowKey={(record) => record.tipe_surat.id}
+              pagination={false}
+              onChange={handleTableChange}
+            />
+          </Card>
+          <Card title="Daftar Antrean Surat Keluar">
+            <Table
+              dataSource={dataDasborSuratKeluar}
               columns={dashboardColumns}
               loading={isLoading}
               rowKey={(record) => record.tipe_surat.id}

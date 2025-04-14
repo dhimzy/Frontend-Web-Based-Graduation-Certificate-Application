@@ -33,6 +33,8 @@ import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
+import { getCurrentStep } from '@/constant/step';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -140,6 +142,15 @@ const DetailSuratKeluarDekan: React.FC = () => {
           <Title level={3}>Penerbitan Surat</Title>
         </Col>
       </Row>
+      <Divider />
+
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(suratKeluar?.surat_masuk?.tipe_suratId, suratKeluar?.surat_masuk || undefined)}
+          progresses={suratKeluar?.surat_masuk?.progresses}
+          tipe_suratId={suratKeluar?.surat_masuk?.tipe_suratId}
+        />
+      </Card>
       <Divider />
 
       <Card title="Tindakan">

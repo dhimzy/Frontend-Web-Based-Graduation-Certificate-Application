@@ -1,6 +1,6 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet, Image, } from '@react-pdf/renderer';
-import logo from '@/images/logo_undip.png'
+import logo from '@/persuratan-mahasiswa/images/logo_undip.png'
 
 
 
@@ -169,13 +169,13 @@ const HTMLToPDFParser = (htmlContent: string) => {
 
 const hasWakilDekanApproval = (progress) => {
   return progress?.some(p =>
-    p.role.nama === "wakil dekan 1" &&
+    p.role.nama === "dekan" &&
     p.status === "DISETUJUI"
   );
 };
 
 // Create Document Component
-const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
+const SuratKeteranganAK8 = ({ formData = {}, dataTambahan = {} }) => {
   console.log(formData?.Progress)
   const isApproved = hasWakilDekanApproval(formData?.Progress);
 
@@ -232,8 +232,7 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
       </View>
 
       <View style={styles.signature}>
-        <Text>a.n. Dekan,</Text>
-        <Text>Wakil Dekan Akademik dan Kemahasiswaan,</Text>
+        <Text>Dekan</Text>
         {isApproved ? (
           <>
           <Text>{'\n\n'}</Text>
@@ -246,8 +245,8 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
           <Text>{'\n\n'}</Text>
         )}
         <Text>{'\n\n'}</Text>
-        <Text style={styles.underline}>Dr. Ngadiwiyana, S.Si., M.Si.</Text>
-        <Text>NIP. 196906201999031002</Text>
+        <Text style={styles.underline}>Prof. Dr. Kusworo Adi, S.Si., M.T.</Text>
+        <Text>NIP. 197203171998021001</Text>
       </View>
 
       <View style={styles.footer}>
@@ -259,4 +258,4 @@ const SuratPengantarAK15 = ({ formData = {}, dataTambahan = {} }) => {
   );
 }
 
-export default SuratPengantarAK15;
+export default SuratKeteranganAK8;

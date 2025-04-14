@@ -31,6 +31,9 @@ const { Option } = Select;
 
 import styled from 'styled-components';
 import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
+import { getCurrentStep } from '@/constant/step';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 
 export const ResponsiveSpace = styled(Space)`
   @media (max-width: 768px) {
@@ -179,7 +182,14 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
       <Title level={3}>Detail Surat Masuk</Title>
       <Divider />
 
-
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(data?.tipe_surat.id, data || undefined)}
+          progresses={data?.progresses}
+          tipe_suratId={data?.tipe_surat.id}
+        />
+      </Card>
+      <Divider />
       {/* Detail Informasi Surat */}
       {data && <Card title="Informasi Detail Surat" className="mb-6">
         <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
@@ -217,10 +227,15 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           width={1000}
           footer={null}
         >
-          {detailData.suratMasuk?.tipe_suratId === 'srb' ? (
-            <SRBDetailDescriptions detailData={detailData} />
-          ) : (
-            <AK15DetailDescriptions detailData={detailData} />
+          {detailData && (
+            <>
+              {data && data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data && data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
           )}
         </Modal>
       </Card>

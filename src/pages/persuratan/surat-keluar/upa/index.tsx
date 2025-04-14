@@ -32,6 +32,8 @@ import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
+import { getCurrentStep } from '@/constant/step';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -136,6 +138,15 @@ const DetailSuratKeluarUPA: React.FC = () => {
           <Title level={3}>Pemberian Nomor Surat Keluar</Title>
         </Col>
       </Row>
+      <Divider />
+
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(suratKeluar?.surat_masuk?.tipe_suratId, suratKeluar?.surat_masuk || undefined)}
+          progresses={suratKeluar?.surat_masuk?.progresses}
+          tipe_suratId={suratKeluar?.surat_masuk?.tipe_suratId}
+        />
+      </Card>
       <Divider />
 
       <Card className="mb-6">

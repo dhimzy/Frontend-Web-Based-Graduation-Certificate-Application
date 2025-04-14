@@ -41,6 +41,7 @@ import {
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
 import { ResponsiveSpace } from '../../surat-masuk/detail';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 
 const { Title } = Typography;
 
@@ -152,7 +153,8 @@ const SuratKeluarCreate: React.FC = () => {
   const fetchSigners = async () => {
     try {
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan/daftar-petugas', { roles: [5, 6, 7] });
+      // masih bisa berubah
+      const response = await axios.post('/v1/pegawai/daftar-pegawai', { roles: [5, 6, 7] });
       setSigners(response.data.data);
     } catch (error) {
       message.error('Gagal mengambil data penanda tangan');
@@ -311,21 +313,24 @@ const SuratKeluarCreate: React.FC = () => {
     'link', 'image', 'video',
   ];
 
-  const isSRB = suratMasukDetail?.tipe_suratId === 'srb';
+  const title =
+    suratMasukDetail?.tipe_suratId === 'ak15'
+      ? 'PKL'
+      : suratMasukDetail?.tipe_suratId === 'ak8'
+      ? 'SKL'
+      : '';
 
   return (
     <div className="p-6">
-      <Title level={3}>
-        {isSRB ? 'Buat Surat Keluar - Rekomendasi Beasiswa' : 'Buat Surat Keluar - PKL'}
-      </Title>
+      <Title level={3}>Buat Surat Keluar - {title}</Title>
       <Divider />
 
       {/* Disposition Info */}
       <Card title="Detail Disposisi" className="mb-6">
         <Descriptions column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }} bordered>
           <Descriptions.Item label="Nomor Surat Masuk">{suratMasukDetail?.id}</Descriptions.Item>
-          <Descriptions.Item label="Mahasiswa">
-            {suratMasukDetail?.nim_mahasiswa} ({suratMasukDetail?.nim_mahasiswa})
+          <Descriptions.Item label="Pengirim">
+            {suratMasukDetail?.nim_mahasiswa}
           </Descriptions.Item>
           <Descriptions.Item span={2} label="Perihal">{suratMasukDetail?.tipe_surat.nama_surat}</Descriptions.Item>
           <Descriptions.Item span={2} label="Catatan Disposisi">
@@ -345,8 +350,7 @@ const SuratKeluarCreate: React.FC = () => {
           </Descriptions.Item>
         </Descriptions>
       </Card>
-
-      <Card title="Preview Surat" style={{marginTop: 5}}>
+      <Card title="Preview Data" style={{marginTop: 5}}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
           Preview Data
         </Button>
@@ -358,152 +362,140 @@ const SuratKeluarCreate: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && isSRB ? (
-            <SRBDetailDescriptions detailData={detailData} />
-          ) : (
-            <AK15DetailDescriptions detailData={detailData} />
+          {detailData && (
+            <>
+              {suratMasukDetail && suratMasukDetail.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {suratMasukDetail && suratMasukDetail.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
           )}
         </Modal>
       </Card>
 
       {/* Outgoing Letter Form */}
-      {detailData && <Card title="Form Surat Keluar"  style={{marginTop: 5}}>
-        <Form form={form} layout="vertical" onFinish={handleSubmit}
-          initialValues={{
-            ...(isSRB ? {
-              hal: "Pengajuan Surat Rekomendasi Beasiswa",
-              tujuan_surat: `-`,
-              lampiran: `-`,
-              tanggal_surat: moment(new Date()),
-              tembusan: [`-`],
-            } : {
+      {detailData && suratMasukDetail?.tipe_suratId === 'ak15' && (
+        <Card title="Form Surat Keluar"  style={{marginTop: 5}}>
+          <Form form={form} layout="vertical" onFinish={handleSubmit}
+            initialValues={{
               hal: "Permohonan Izin " + detailData.pengatar_untuk,
               tujuan_surat: `Yth. ${detailData.tujuan_surat}<br/>${detailData.jabatan}<br/>${detailData.instansi}<br/>${detailData.alamat_instansi}`,
               lampiran: `-`,
-              tanggal_surat: moment(new Date()),
-              tembusan: [`Ketua Departemen ${detailData.Prodi} FSM Undip`]
-            })
-          }}
-        >
-          <Row gutter={16}>
-            <Col span={isSRB ? 24 : 12}>
-              <Form.Item
-                name="tanggal_surat"
-                label="Tanggal Surat"
-                rules={[{ required: true, message: 'Pilih tanggal surat' }]}
-              >
-                <DatePicker style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            
-            {!isSRB && (
-              <>
-                <Col span={12}>
-                  <Form.Item name="lampiran" label="Lampiran">
-                    <Input placeholder="Masukkan jumlah lampiran" />
-                  </Form.Item>
-                </Col>
-
-                <Col span={24}>
-                  <Form.Item
-                    name="hal"
-                    label="Hal"
-                    rules={[{ required: true, message: 'Masukkan perihal surat' }]}
-                  >
-                    <Input placeholder="Masukkan perihal surat" />
-                  </Form.Item>
-                </Col>
-
-                <Col span={24}>
-                  <Form.Item
-                    name="tujuan_surat"
-                    label="Tujuan Surat"
-                    rules={[{ required: true, message: 'Masukkan minimal satu tujuan' }]}
-                  >
-                    <ReactQuill modules={modules}
-                      formats={formats} theme="snow" style={{ height: '150px', marginBottom: '50px' }} />
-                  </Form.Item>
-                </Col>
-              </>
-            )}
-          </Row>
-
-          <Form.Item
-            name="isi_surat"
-            label="Isi Surat"
-            rules={[{ required: true, message: 'Masukkan isi surat' }]}
+              tanggal_surat: detailData ? moment(new Date()) : null,
+              isi_surat: isiSuratDefault(detailData.pengatar_untuk, detailData.jenjang, detailData.Prodi, detailData.Departemen, detailData.nama, detailData.nim, detailData.judul)
+            }}
           >
-            <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '5px' }}>
-              <MenuBar editor={editor} />
-              <EditorContent editor={editor} />
-            </div>
-          </Form.Item>
-
-          {!isSRB && (
-            <Form.Item 
-              name="tembusan" 
-              label="Tembusan"
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  name="tanggal_surat"
+                  label="Tanggal Surat"
+                  rules={[{ required: true, message: 'Pilih tanggal surat' }]}
+                >
+                  <DatePicker style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="lampiran" label="Lampiran">
+                  <Input placeholder="Masukkan jumlah lampiran" />
+                </Form.Item>
+              </Col>
+            </Row>
+          
+            <Row gutter={16}>
+          
+              <Col span={24}>
+                <Form.Item
+                  name="hal"
+                  label="Hal"
+                  rules={[{ required: true, message: 'Masukkan perihal surat' }]}
+                >
+                  <Input placeholder="Masukkan perihal surat" />
+                </Form.Item>
+              </Col>
+            </Row>
+          
+            <Form.Item
+              name="tujuan_surat"
+              label="Tujuan Surat"
+              rules={[{ required: true, message: 'Masukkan minimal satu tujuan' }]}
             >
+              <ReactQuill modules={modules}
+                formats={formats} theme="snow" style={{ height: '150px', marginBottom: '50px' }} />
+            </Form.Item>
+          
+            <Form.Item
+              name="isi_surat"
+              label="Isi Surat"
+              rules={[
+                {
+                  required: true,
+                  message: 'Masukkan isi surat'
+                }
+              ]}
+            >
+             <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '5px' }}>
+                <MenuBar editor={editor} />
+                <EditorContent editor={editor} />
+              </div>
+            </Form.Item>
+            
+            <Form.Item name="tembusan" label="Tembusan" initialValue={[`Ketua Departemen ${detailData.Prodi} FSM Undip`]}>
               <Select
                 mode="tags"
                 placeholder="Masukkan tembusan surat"
+                tagRender={tagRender}
                 tokenSeparators={[',']}
               />
             </Form.Item>
-          )}
-
-          <Form.Item
-            name="pemberi_tanda_tangan"
-            label="Pemberi Tanda Tangan"
-            rules={[{ required: true, message: 'Pilih pemberi tanda tangan' }]}
-          >
-            <Select placeholder="Pilih pemberi tanda tangan">
-              {signers.map((signer) => (
-                <Select.Option key={signer.uuid} value={signer.Pegawai.nip}>
-                  {signer.name} - {signer.Pegawai.jabatan} ({signer.Pegawai.nip})
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-
-          <Modal
-            title={isSRB ? "Surat Rekomendasi Beasiswa" : "Surat Pengantar Hasil AK.15"}
-            open={isModalPDFloadVisible}
-            onCancel={handleCancelPDF}
-            width={1000}
-            footer={null}
-          >
-            {detailData && (
-              <PDFViewer width="100%" height="1000px">
-                {isSRB ? (
-                  <SuratRekomendasiBeasiswa formData={previewFormData} dataTambahan={detailData} />
-                ) : (
+            
+            <Form.Item
+              name="pemberi_tanda_tangan"
+              label="Pemberi Tanda Tangan"
+              rules={[{ required: true, message: 'Pilih pemberi tanda tangan' }]}
+            >
+              <Select placeholder="Pilih pemberi tanda tangan">
+                {signers.map((signer) => (
+                  <Select.Option key={signer.uuid} value={signer.Pegawai.nip}>
+                    {signer.name} - {signer.Pegawai.jabatan} ({signer.Pegawai.nip})
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+              
+            <Modal
+              title="Surat Pengantar Hasil AK.15"
+              open={isModalPDFloadVisible}
+              onCancel={handleCancelPDF}
+              width={1000}
+              footer={null}
+            >
+              {detailData && (
+                <PDFViewer width="100%" height="1000px">
                   <SuratPengantarAK15 formData={previewFormData} dataTambahan={detailData} />
-                )}
-              </PDFViewer>
-            )}
-          </Modal>
-
-          <Form.Item>
-            <ResponsiveSpace size="middle">
-              <Button 
-                type="primary" 
-                icon={<EyeOutlined />} 
-                loading={loading} 
-                onClick={showModalPDF}
-              >
-                Preview {isSRB ? 'Surat Rekomendasi Beasiswa' : 'Surat Pengantar'}
-              </Button>
-              <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
-                Simpan
-              </Button>
-              <Button icon={<FileOutlined />} onClick={() => form.resetFields()}>
-                Reset
-              </Button>
-            </ResponsiveSpace>
-          </Form.Item>
-        </Form>
-      </Card>}
+                </PDFViewer>
+              )}
+            </Modal>
+            
+            <Form.Item>
+              <ResponsiveSpace size="middle">
+                <Button type="primary" icon={<EyeOutlined />} loading={loading} onClick={showModalPDF} >
+                  Preview Hasil Surat Pengantar
+                </Button>
+                <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
+                  Simpan
+                </Button>
+                <Button icon={<FileOutlined />} onClick={() => form.resetFields()}>
+                  Reset
+                </Button>
+              </ResponsiveSpace>
+            </Form.Item>
+            
+          </Form>
+      </Card>
+      )}
     </div>
   );
 };

@@ -22,6 +22,7 @@ import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Settings from '../../../../config/defaultSettings';
 import { Card } from 'antd/es';
+import { AxiosService } from '@/utils/axios';
 
 const useStyles = createStyles(({ token }) => {
   return {
@@ -52,7 +53,7 @@ const useStyles = createStyles(({ token }) => {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'auto',
-      backgroundImage: "url('/images/450.jpg')",
+      backgroundImage: "url('/persuratan-mahasiswa/images/450.jpg')",
       backgroundSize: 'contain',
       backgroundPosition: 'top',
       backgroundRepeat: 'no-repeat',
@@ -125,25 +126,11 @@ const Login: React.FC = () => {
   const { styles } = useStyles();
   const intl = useIntl();
 
-  useEffect(() => {
-    // Check for token in URL
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-
-    if (token) {
-      // Set the token and refresh state
-      document.cookie = `auth=${token}; path=/; secure; samesite=none`;
-      refresh().then(() => {
-        history.push('/');
-      });
-    }
-  }, []);
-
   const handleSSOLogin = () => {
     // Replace this URL with your actual SSO endpoint
     const ssoUrl = `https://apps-fsm.undip.ac.id/sso/`
     const clientId = `2ec8804e-3ddf-4a06-aec9-5afc9bc4da84`;
-    const redirectUri = `https://frontend-service-911067633228.asia-southeast2.run.app/`;
+    const redirectUri = `https://apps-fsm.undip.ac.id/persuratan-mahasiswa`;
 
     // Construct the SSO URL with query parameters
     const ssoLoginUrl = `${ssoUrl}/?client_id=${clientId}&redirect_uri=${redirectUri}`;
@@ -177,11 +164,8 @@ const Login: React.FC = () => {
         message.success(defaultLoginSuccessMessage);
         await fetchUserInfo();
 
-        const urlParams = new URL(window.location.href).searchParams;
-        const redirectPath = urlParams.get('redirect') || '/';
-        await fetchUserInfo();
         setUserLoginState(msg);
-        history.push(redirectPath);
+        history.push('/');
         return;
       }
     } catch (error) {
@@ -201,12 +185,12 @@ const Login: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        marginBottom: '24px',
-        width: '100%',
-        marginTop: '100px' // Add some top margin to position it properly
+        marginTop: '32px',
+        marginBottom: '32px',
+        width: '100%'
       }}>
         <img
-          src="/images/logo-fsm.png"
+          src="/persuratan-mahasiswa/images/logo-fsm.png"
           alt="logo"
           style={{
             width: '20%',
@@ -243,6 +227,7 @@ const Login: React.FC = () => {
         style={{
           width: '100%',
           maxWidth: '500px',
+          height: '100%',
           borderRadius: '8px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
           marginBottom: '10px',
@@ -251,7 +236,8 @@ const Login: React.FC = () => {
       >
         <LoginForm
           contentStyle={{
-            padding: '0',
+            height: 'auto',
+            padding: '24px 0',
           }}
           title={
             <div style={{ textAlign: 'center', marginBottom: '8px' }}>
@@ -282,7 +268,7 @@ const Login: React.FC = () => {
             }}
           >
             <img
-              src="/logo_undip.png"
+              src="/persuratan-mahasiswa/logo_undip.png"
               alt="UNDIP SSO"
               style={{ width: '24px' }}
             />

@@ -1,5 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'umi';
+import { getCurrentStep } from '@/constant/step';
+import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
+import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
+import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
+import EnhancedSteps from '@/pages/components/EnhanceStep';
+import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import { getStatusTag } from '@/pages/components/StatusTag';
+import { AxiosService } from '@/utils/axios';
+import { SuratMasuk } from '@/utils/data';
+import { CloseCircleOutlined, ExclamationCircleOutlined, EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
 import { useAccess } from '@umijs/max';
 import {
   Button,
@@ -18,21 +26,9 @@ import {
   Tag,
   Typography,
 } from 'antd';
-import {
-  CloseCircleOutlined,
-  ExclamationCircleOutlined,
-  EyeOutlined,
-  SendOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
-
-import { AxiosService } from '@/utils/axios';
-import { SuratMasuk } from '@/utils/data';
-import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
-import { getStatusTag } from '@/pages/components/StatusTag';
-import { CommentsSection, ProgressSection } from '@/pages/components/CommentandProgress';
-import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
-import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'umi';
+import suratMasuk from '..';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -72,27 +68,23 @@ const SuratDetailSupervisor: React.FC = () => {
 
   const fetchData = async () => {
     try {
-      setState(prev => ({ ...prev, isLoading: true }));
-      
-      const [petugasRes, suratRes, daftarPetugasRes] = await Promise.all([
-        axios.get('/v1/role/petugas'),
-        axios.get(`/v1/pengajuan/${id}`),
-        axios.get('/v1/pengajuan/petugas/9'),
-      ]);
+      setIsLoading(true);
+      const axios = new AxiosService();
+      const petugas = await axios.get(`/v1/role/petugas`);
+      setPetugas(petugas.data.data)
+      const response = await axios.get<any>(`/v1/pengajuan/${id}`);
+      setData(response.data.data);
+      setDetailData(JSON.parse(response.data.data.information || '{}'));
 
-      const mappedEmployees = daftarPetugasRes.data.data.map((item: any) => ({
-        uuid: item.uuid,
-        name: item.name,
-        position: item.HakAkses[0]?.roleRef.nama || 'Unknown',
-      }));
-
-      setState(prev => ({
-        ...prev,
-        petugas: petugasRes.data.data,
-        data: suratRes.data.data,
-        detailData: JSON.parse(suratRes.data.data.information || '{}'),
-        employees: mappedEmployees,
-      }));
+      const responseDaftarPetugas = await axios.get<any>(`/v1/pegawai/9`);
+      const mapping = responseDaftarPetugas.data.data.map((item: any) => {
+        return {
+          uuid: item.uuid,
+          name: item.name,
+          position: item.HakAkses[0]?.roleRef.nama || 'Unknown',
+        };
+      });
+      setEmployees(mapping);
     } catch (error) {
       console.error('Error fetching data:', error);
       message.error('Gagal mengambil data surat');
@@ -105,20 +97,28 @@ const SuratDetailSupervisor: React.FC = () => {
     fetchData();
   }, [id]);
 
-  const handleDisposition = async (values: { employees: string[], note: string }) => {
-    try {
-      await Modal.confirm({
-        title: 'Konfirmasi Ulang',
-        icon: <ExclamationCircleOutlined />,
-        content: 'Apakah Anda yakin ingin melanjutkan ke petugas selanjutnya.',
-        okText: 'Ya Teruskan',
-        cancelText: 'Tidak',
-        onOk: async () => {
-          const result = await axios.post(`/v1/pengajuan/${id}/disposisi`, {
+  const handleDisposition = async (values: any) => {
+    Modal.confirm({
+      title: 'Konfirmasi Ulang',
+      icon: <ExclamationCircleOutlined />,
+      content: 'Apakah Anda yakin ingin melanjutkan ke petugas selanjutnya.',
+      okText: 'Ya Teruskan',
+      cancelText: 'Tidak',
+      onOk: async () => {
+        try {
+          console.log(values);
+          const axios = new AxiosService();
+
+          const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
+            status: 'DISETUJUI',
+            role: 2,
+            roleTujuan: 9,
             uuids: values.employees,
-            keterangan: values.note,
-          });
-          
+            keterangan: values.note
+          })
+
+          console.log(result);
+
           if (result) {
             message.success('Surat berhasil didisposisikan ke pegawai');
             form.resetFields();
@@ -180,7 +180,14 @@ const SuratDetailSupervisor: React.FC = () => {
     <div className="p-6">
       <Title level={3}>Detail Surat - Supervisor Akademik</Title>
       <Divider />
-
+      <Card>
+        <EnhancedSteps
+          currentStep={getCurrentStep(data?.tipe_surat.id, data || undefined)}
+          progresses={data?.progresses}
+          tipe_suratId={data?.tipe_surat.id}
+        />
+      </Card>
+      <Divider />
       <Card title="Informasi Surat" className="mb-6">
         <Descriptions bordered column={{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }}>
           <Descriptions.Item label="Nomor Surat">{state.data.id}</Descriptions.Item>
@@ -218,10 +225,15 @@ const SuratDetailSupervisor: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {state.data.tipe_surat.nama_surat === 'Surat Rekomendasi Beasiswa' ? (
-            <SRBDetailDescriptions detailData={state.detailData} />
-          ) : (
-            <AK15DetailDescriptions detailData={state.detailData} />
+          {detailData && (
+            <>
+              {data && data.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={detailData} />
+              )}
+              {data && data.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={detailData} />
+              )}
+            </>
           )}
         </Modal>
       </Card>

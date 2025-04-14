@@ -12,6 +12,11 @@ export default [
         path: '/user/login',
         component: './user/login',
       },
+      {
+        name: 'register',
+        path: '/user/register',
+        component: './user/register',
+      }
     ],
   },
   {
@@ -33,9 +38,9 @@ export default [
     routes: [
       {
         path: '/persuratan/pengajuan-pkl-survey-penelitian',
-        name: 'Pengajuan PKL, Survey, Penelitian',
+        name: 'Surat Pengantar',
         icon: 'TeamOutlined',
-        toolbar: 'Pengajuan PKL, Survey, Penelitian',
+        toolbar: 'Pengajuan Surat Pengantar PKL, Survey,dan Penelitian',
         component: './persuratan/akademik/pkl',
       },
       {
@@ -59,22 +64,29 @@ export default [
     ],
   },
   {
-    path: '/disposisi',
-    name: 'Disposisi',
+    path: '/antrean-surat',
+    name: 'Antrean Surat',
     icon: 'BookOutlined',
-    access: 'canProcess',
-    routes: [
-      {
-        path: '/disposisi/daftar',
-        name: 'daftar',
-        component: './persuratan/disposisi',
-      },
-    ],
+    access: 'isPartofProdi',
+    component: './prodi',
   },
+  // {
+  //   path: '/disposisi',
+  //   name: 'Disposisi',
+  //   icon: 'BookOutlined',
+  //   access: 'canProcess',
+  //   routes: [
+  //     {
+  //       path: '/disposisi/daftar',
+  //       name: 'daftar',
+  //       component: './persuratan/disposisi',
+  //     },
+  //   ],
+  // },
   {
-    path: '/disposisi/disposisi-detail/:id',
-    component: './persuratan/disposisi/detail',
-    access: 'canProcess',
+    path: '/surat-masuk/petugas-akademik/:id',
+    component: './persuratan/surat-masuk/petugas-aka-detail',
+    access: 'isPetugasAka',
   },
   {
     path: '/persuratan/pengajuan-pkl-survey-penelitian/pdf',
@@ -82,19 +94,19 @@ export default [
   },
   {
     path: '/surat',
-    name: 'surat',
+    name: 'Surat',
     icon: 'ClusterOutlined',
     access: 'isPetugas',
     routes: [
       {
         path: '/surat/surat-masuk',
-        name: 'surat masuk',
+        name: 'Surat Masuk',
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-masuk',
       },
       {
         path: '/surat/surat-keluar',
-        name: 'surat keluar',
+        name: 'Surat Keluar',
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-keluar',
       },
@@ -125,6 +137,26 @@ export default [
     access: 'canDisposisi',
   },
   {
+    path: '/surat-masuk/dosen-pembimbing/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
+    path: '/surat-masuk/kaprodi/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
+    path: '/surat-masuk/sekretaris-kadep/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
+    path: '/surat-masuk/kadep/:id',
+    component: './prodi/detail-surat',
+    access: 'isPartofProdi',
+  },
+  {
     path: '/surat-keluar/petugas/:id',
     component: './persuratan/surat-keluar/petugas-aka',
     access: 'canProcess',
@@ -143,6 +175,11 @@ export default [
     path: '/surat-keluar/upa/:id',
     component: './persuratan/surat-keluar/upa',
     access: 'isPetugas',
+  },
+  {
+    path: '/mahasiswa/profile',
+    component: './profile/mahasiswa',
+    access: 'isPemohon',
   },
   {
     path: '*',

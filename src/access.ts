@@ -22,12 +22,33 @@ export default function access(initialState: { currentUser?: API.CurrentUser } |
       roles.includes('manajer tu') ||
       roles.includes('upa'),
     canProcess: roles.includes('petugas akademik'),
-    canVerif: roles.includes('petugas tu') || roles.includes('manajer tu'),
-    canVerifSuratKeluar: roles.includes('supervisor akademik') || roles.includes('manajer tu') || roles.includes('petugas akademik'),
+    canVerif:
+      roles.includes('petugas tu') ||
+      roles.includes('manajer tu'),
+    canVerifSuratKeluar:
+      roles.includes('supervisor akademik') ||
+      roles.includes('manajer tu') ||
+      roles.includes('petugas akademik'),
     canDisposisi:
       roles.includes('dekan') ||
       roles.includes('supervisor akademik') ||
       roles.includes('wakil dekan 1') ||
       roles.includes('wakil dekan 2'),
+    isPartofProdi:
+      roles.includes('prodi') ||
+      roles.includes('dosen pembimbing') ||
+      roles.includes('dosen koordinator') ||
+      roles.includes('ketua prodi') ||
+      roles.includes('ketua departemen') ||
+      roles.includes('admin departemen'),
+    isProdi : roles.includes('prodi'),
+    isDospem : roles.includes('dosen pembimbing'),
+    isKaprodi : roles.includes('ketua prodi'),
+    isDosenKoordinator : roles.includes('dosen koordinator'),
+    isAdminDep : roles.includes('admin departemen'),
+    // isSekreKadep: roles.some((roles) => roles.name === 'sekretaris kadep'),
+    // isSekreKadep: roles.some((roleObj) => roleObj.name === 'sekretaris kadep'),
+    isKadep : roles.includes('ketua departemen'),
+
   };
 }

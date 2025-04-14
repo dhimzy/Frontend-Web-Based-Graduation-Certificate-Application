@@ -13,6 +13,8 @@ import { AxiosService } from './utils/axios';
 const isDev = process.env.NODE_ENV === 'production';
 const loginPath = '/user/login';
 const trackingPath = '/tracking';
+import idID from './locales/id-ID';
+import { ConfigProvider } from 'antd';
 
 /**
  * @see  https://umijs.org/zh-CN/plugins/plugin-initial-state
@@ -23,55 +25,24 @@ export async function getInitialState(): Promise<{
   loading?: boolean;
   fetchUserInfo?: () => Promise<API.CurrentUser | undefined>;
 }> {
+  localStorage.setItem('umi_locale', 'id-ID');
   const fetchUserInfo = async () => {
     try {
       // Check for token in URL
       const params = new URLSearchParams(window.location.search);
       const token = params.get('token');
+      const axios = new AxiosService();
 
       if (token) {
-        // Try multiple cookie setting approaches
-        try {
-          // Approach 1: Basic cookie setting
-          document.cookie = `auth=${token}`;
-          console.log('Tried basic cookie setting');
 
-          // Approach 2: More permissive settings
-          document.cookie = `auth=${token}; path=/`;
-          console.log('Tried with path');
+        const result = await axios.get(`/auth/callback?token=${token}`);
+        console.log('Token found in URL:', result);
 
-          // Approach 3: Development-friendly settings
-          if (window.location.hostname === 'localhost') {
-            document.cookie = `auth=${token}; path=/; samesite=lax`;
-          } else {
-            document.cookie = `auth=${token}; path=/; secure; samesite=lax`;
-          }
-          console.log('Tried with security settings');
-
-          // Debug: Log all cookies
-          console.log('Current cookies:', document.cookie);
-
-          // Verify cookie was set
-          const cookies = document.cookie.split(';');
-          const authCookie = cookies.find(cookie => cookie.trim().startsWith('auth='));
-
-          if (!authCookie) {
-            console.log('Cookie verification failed. Available cookies:', cookies);
-            console.log('Cookie setting permission:', navigator.cookieEnabled);
-            console.log('Protocol:', window.location.protocol);
-            console.log('Hostname:', window.location.hostname);
-          } else {
-            console.log('Cookie set successfully:', authCookie);
-          }
-        } catch (cookieError) {
-          console.error('Cookie setting error details:', cookieError);
-        }
-
-        // Remove token from URL regardless of cookie success
-        history.replace(window.location.pathname);
+        history.replace('/');
+      } else {
+        console.log('No token found in URL');
       }
 
-      const axios = new AxiosService();
       // Add credentials and explicit content type
       const response = await axios.get('/currentUser', {
         withCredentials: true,
@@ -80,12 +51,17 @@ export async function getInitialState(): Promise<{
         }
       });
 
-      console.log('API response:', response.data);
-      const data = response.data as { data: API.CurrentUser };
-      return data.data;
+      console.log('Response', response)
+
+      if (response.status === 200) {
+        return response.data.data as API.CurrentUser;
+      } else {
+        history.push(loginPath);
+        return undefined;
+      }
     } catch (error) {
       console.error('Error in fetchUserInfo:', error);
-      history.push('/user/login');
+      history.push(loginPath);
       return undefined;
     }
   };
@@ -109,10 +85,14 @@ export async function getInitialState(): Promise<{
 export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) => {
 
   return {
-    actionsRender: () => [<ThemeSwitcher key="theme" />],
+    locale: idID,
+    // actionsRender: () => [<ThemeSwitcher key="theme" />],
+    rightContentRender: () => [],
     avatarProps: {
       src: initialState?.currentUser?.avatar,
-      title: <AvatarName />,
+      title: (
+        <span className="avatar-name-desktop"><AvatarName /></span>
+      ),
       render: (_, avatarChildren) => {
         return <AvatarDropdown>{avatarChildren}</AvatarDropdown>;
       },
@@ -123,9 +103,9 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
-      // 如果没有登录，重定向到 login
       if (!initialState?.currentUser && location.pathname !== loginPath) {
-        if (location.pathname === trackingPath) {
+        const isTrackingPath = /^\/tracking(\/\d+)?$/.test(location.pathname);
+        if (isTrackingPath) {
         } else {
           history.push(loginPath);
         }
@@ -160,7 +140,11 @@ export const layout: RunTimeLayoutConfig = ({ initialState, setInitialState }) =
       if (initialState?.loading) {
         return <div style={{ textAlign: 'center' }}>Loading...</div>;
       }
-      return children;
+      return <>
+        <ConfigProvider locale={{ locale: 'id-ID', ...idID }}>
+          {children}
+        </ConfigProvider>
+      </>
     },
     ...initialState?.settings,
   };
