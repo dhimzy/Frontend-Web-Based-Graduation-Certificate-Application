@@ -74,6 +74,7 @@ const SuratDetailSupervisor: React.FC = () => {
       const petugas = await axios.get(`/v1/role/petugas`);
       setPetugas(petugas.data.data)
       const response = await axios.get<any>(`/v1/pengajuan/${id}`);
+      console.log("masuk"+response)
       setData(response.data.data);
       setDetailData(JSON.parse(response.data.data.information || '{}'));
 
@@ -101,7 +102,7 @@ const SuratDetailSupervisor: React.FC = () => {
   const handleDisposition = async (values: any) => {
     Modal.confirm({
       title: 'Konfirmasi Ulang',
-      icon: <ExclamationCircleOutlined />,
+      icon: <ExclamationCircleOutlined />, // I've added an icon here, you can change or remove it
       content: 'Apakah Anda yakin ingin melanjutkan ke petugas selanjutnya.',
       okText: 'Ya Teruskan',
       cancelText: 'Tidak',
@@ -109,28 +110,28 @@ const SuratDetailSupervisor: React.FC = () => {
         try {
           console.log(values);
           const axios = new AxiosService();
-
+          
           const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
             status: 'DISETUJUI',
             role: 2,
             roleTujuan: 9,
             uuids: values.employees,
             keterangan: values.note
-          })
-
+          });
+          
           console.log(result);
-
+          
           if (result) {
             message.success('Surat berhasil didisposisikan ke pegawai');
             form.resetFields();
             await fetchData(); // Refresh data after successful disposition
           }
-        },
-      });
-    } catch (error) {
-      console.error('Error:', error);
-      message.error('Gagal mendisposisikan surat');
-    }
+        } catch (error) {
+          console.error('Error:', error);
+          message.error('Gagal mendisposisikan surat');
+        }
+      }
+    });
   };
 
   const handleReject = async () => {

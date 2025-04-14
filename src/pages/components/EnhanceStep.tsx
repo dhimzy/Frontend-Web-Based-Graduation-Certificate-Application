@@ -96,7 +96,7 @@ const EnhancedSteps = ({ currentStep, progresses = [], tipe_suratId = 'ak15' }) 
     setIsModalVisible(true);
   };
 
-  const steps = getSteps();
+  //const steps = getSteps();
 
   return (
     <div>

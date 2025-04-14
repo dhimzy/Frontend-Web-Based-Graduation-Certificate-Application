@@ -344,11 +344,14 @@ const SuratKeluarCreate: React.FC = () => {
         >
           {detailData && (
             <>
-              {suratMasukDetail && suratMasukDetail.tipe_suratId === 'ak15' && (
+              {suratMasukDetail?.tipe_suratId === 'ak15' && (
                 <AK15DetailDescriptions detailData={detailData} />
               )}
-              {suratMasukDetail && suratMasukDetail.tipe_suratId === 'ak8' && (
+              {suratMasukDetail?.tipe_suratId === 'ak8' && (
                 <AK8DetailDescriptions detailData={detailData} />
+              )}
+              {suratMasukDetail?.tipe_suratId === 'srb' && (
+                <SRBDetailDescriptions detailData={detailData} />
               )}
             </>
           )}
