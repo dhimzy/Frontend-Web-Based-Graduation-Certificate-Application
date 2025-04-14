@@ -25,6 +25,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
+import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline';
@@ -40,6 +41,7 @@ import {
 import AK15DetailDescriptions from '@/pages/components/AK15DetailData';
 import { ResponsiveSpace } from '../../surat-masuk/detail';
 import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
+import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { getCurrentStep } from '@/constant/step';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
@@ -196,6 +198,14 @@ const SuratKeluarCreate: React.FC = () => {
         console.log(result)
 
         message.success('Surat Berhasil Diubah Status Menjadi Dicetak');
+      }else if (suratMasukDetail?.tipe_suratId === 'srb') {
+        await axios.post('/v1/pengajuan/surat-keluar', {
+          ...values,
+          id_surat_masuk: parseInt(id),
+          tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
+        });
+
+        message.success('Surat keluar berhasil dibuat');
       }
     } catch (error) {
       message.error('Gagal membuat surat keluar');
@@ -278,10 +288,12 @@ const SuratKeluarCreate: React.FC = () => {
   ];
 
   const title =
-    suratMasukDetail?.tipe_suratId === 'ak15'
-      ? 'PKL'
-      : suratMasukDetail?.tipe_suratId === 'ak8'
-        ? 'SKL'
+  suratMasukDetail?.tipe_suratId === 'ak15'
+    ? 'PKL'
+    : suratMasukDetail?.tipe_suratId === 'ak8'
+      ? 'SKL'
+      : suratMasukDetail?.tipe_suratId === 'srb'
+        ? 'Surat Rekomendasi Beasiswa'
         : '';
 
   return (

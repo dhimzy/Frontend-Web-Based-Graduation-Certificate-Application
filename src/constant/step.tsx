@@ -78,9 +78,34 @@ export const getCurrentStep = (tipeSurat?: string, suratMasuk?: SuratMasuk) => {
   }
   // Proses untuk tipe surat srb
   else if (tipeSurat === 'srb') {
-    return 4;
-  } else {
-    return 0;
+    if (suratMasuk.status === 'DISETUJUI_PEMOHON') {
+      return 0;
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+      return 1;
+    } else if (suratMasuk.status === 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK') {
+      return 2;
+    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK') {
+      return 3;
+    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU') {
+      return 4;
+    } else if (suratMasuk.status === 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1') {
+      return 5;
+    } else if (suratMasuk.status === 'PENOMORAN') {
+      return 6;
+    } else if (suratMasuk.status === 'DISETUJUI') {
+      return 7;
+    } else if (suratMasuk.status === 'DITOLAK') {
+      const lastProgress = suratMasuk?.progresses[0];
+      if (lastProgress?.roleId === 2) {
+        return 4;
+      } else if (lastProgress?.roleId === 8) {
+        return 6;
+      } else {
+        return 0;
+      }
+    } else {
+      return 0;
+    }
   }
 };
 

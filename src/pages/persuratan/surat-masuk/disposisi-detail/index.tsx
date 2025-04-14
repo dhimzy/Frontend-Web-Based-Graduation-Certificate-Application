@@ -143,16 +143,19 @@ const SuratMasukDekanDetail: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && (
-            <>
-              {data && data.tipe_suratId === 'ak15' && (
-                <AK15DetailDescriptions detailData={detailData} />
-              )}
-              {data && data.tipe_suratId === 'ak8' && (
-                <AK8DetailDescriptions detailData={detailData} />
-              )}
-            </>
-          )}
+         {detailData && (
+          <>
+            {data?.tipe_suratId === 'ak15' && (
+              <AK15DetailDescriptions detailData={detailData} />
+            )}
+            {data?.tipe_suratId === 'ak8' && (
+              <AK8DetailDescriptions detailData={detailData} />
+            )}
+            {data?.tipe_suratId === 'srb' && (
+              <SRBDetailDescriptions detailData={detailData} />
+            )}
+          </>
+        )}
         </Modal>
       </Card>
 

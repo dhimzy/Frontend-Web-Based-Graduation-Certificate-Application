@@ -314,11 +314,13 @@ const SuratKeluarCreate: React.FC = () => {
   ];
 
   const title =
-    suratMasukDetail?.tipe_suratId === 'ak15'
-      ? 'PKL'
-      : suratMasukDetail?.tipe_suratId === 'ak8'
-      ? 'SKL'
-      : '';
+  suratMasukDetail?.tipe_suratId === 'ak15'
+    ? 'PKL'
+    : suratMasukDetail?.tipe_suratId === 'ak8'
+    ? 'SKL'
+    : suratMasukDetail?.tipe_suratId === 'srb'
+    ? 'Surat Rekomendasi Beasiswa'
+    : '';
 
   return (
     <div className="p-6">
@@ -364,14 +366,18 @@ const SuratKeluarCreate: React.FC = () => {
         >
           {detailData && (
             <>
-              {suratMasukDetail && suratMasukDetail.tipe_suratId === 'ak15' && (
+              {suratMasukDetail?.tipe_suratId === 'ak15' && (
                 <AK15DetailDescriptions detailData={detailData} />
               )}
-              {suratMasukDetail && suratMasukDetail.tipe_suratId === 'ak8' && (
+              {suratMasukDetail?.tipe_suratId === 'ak8' && (
                 <AK8DetailDescriptions detailData={detailData} />
+              )}
+              {suratMasukDetail?.tipe_suratId === 'srb' && (
+                <SRBDetailDescriptions detailData={detailData} />
               )}
             </>
           )}
+
         </Modal>
       </Card>
 

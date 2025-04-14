@@ -208,13 +208,16 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && suratMasuk?.tipe_suratId === 'ak15' ? (
-            <AK15DetailDescriptions detailData={detailData} />
-          ) : suratMasuk?.tipe_suratId === 'ak8' ? (
-            <AK8DetailDescriptions detailData={detailData} />
-          ) : (
-            <AK15DetailDescriptions detailData={detailData} />
-          )}
+
+        {detailData && suratMasuk?.tipe_suratId === 'ak15' ? (
+          <AK15DetailDescriptions detailData={detailData} />
+        ) : suratMasuk?.tipe_suratId === 'ak8' ? (
+          <AK8DetailDescriptions detailData={detailData} />
+        ) : suratMasuk?.tipe_suratId === 'srb' ? (
+          <SRBDetailDescriptions detailData={detailData} />
+        ) : (
+          <AK15DetailDescriptions detailData={detailData} />
+        )}
         </Modal>
       </Card>
 
