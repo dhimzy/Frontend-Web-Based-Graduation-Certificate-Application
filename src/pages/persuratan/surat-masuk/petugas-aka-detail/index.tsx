@@ -479,6 +479,85 @@ const SuratKeluarCreate: React.FC = () => {
           </Form>
         </Card>
       )}
+      
+      {detailData && suratMasukDetail?.tipe_suratId === 'srb' && (
+        <Card title="Form Surat Keluar" style={{marginTop: 5}}>
+          <Form form={form} layout="vertical" onFinish={handleSubmit}
+            initialValues={{
+              hal: "Pengajuan Surat Rekomendasi Beasiswa",
+              tujuan_surat: `-`,
+              lampiran: `-`,
+              tanggal_surat: moment(new Date()),
+              tembusan: [`-`],
+            }}
+          >
+            <Row gutter={16}>
+              <Col span={24}>
+                <Form.Item
+                  name="tanggal_surat"
+                  label="Tanggal Surat"
+                  rules={[{ required: true, message: 'Pilih tanggal surat' }]}
+                >
+                  <DatePicker style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+            </Row>
+
+            <Form.Item
+              name="isi_surat"
+              label="Isi Surat"
+              rules={[{ required: true, message: 'Masukkan isi surat' }]}
+            >
+              <div style={{ border: '1px solid #d9d9d9', borderRadius: '4px', padding: '5px' }}>
+                <MenuBar editor={editor} />
+                <EditorContent editor={editor} />
+              </div>
+            </Form.Item>
+
+            <Form.Item
+              name="pemberi_tanda_tangan"
+              label="Pemberi Tanda Tangan"
+              rules={[{ required: true, message: 'Pilih pemberi tanda tangan' }]}
+            >
+              <Select placeholder="Pilih pemberi tanda tangan">
+                {signers.map((signer) => (
+                  <Select.Option key={signer.uuid} value={signer.Pegawai.nip}>
+                    {signer.name} - {signer.Pegawai.jabatan} ({signer.Pegawai.nip})
+                  </Select.Option>
+                ))}
+              </Select>
+            </Form.Item>
+            
+            <Modal
+              title="Surat Rekomendasi Beasiswa"
+              open={isModalPDFloadVisible}
+              onCancel={handleCancelPDF}
+              width={1000}
+              footer={null}
+            >
+              {detailData && (
+                <PDFViewer width="100%" height="1000px">
+                  <SuratRekomendasiBeasiswa formData={previewFormData} dataTambahan={detailData} />
+                </PDFViewer>
+              )}
+            </Modal>
+
+            <Form.Item>
+              <ResponsiveSpace size="middle">
+                <Button type="primary" icon={<EyeOutlined />} loading={loading} onClick={showModalPDF} >
+                  Preview Surat Rekomendasi Beasiswa
+                </Button>
+                <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={loading}>
+                  Simpan
+                </Button>
+                <Button icon={<FileOutlined />} onClick={() => form.resetFields()}>
+                  Reset
+                </Button>
+              </ResponsiveSpace>
+            </Form.Item>
+          </Form>
+        </Card>
+      )}
 
       {detailData && suratMasukDetail?.tipe_suratId === 'ak8' && (
 
