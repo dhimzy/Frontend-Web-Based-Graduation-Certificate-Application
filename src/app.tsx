@@ -13,6 +13,7 @@ import { AxiosService } from './utils/axios';
 const isDev = process.env.NODE_ENV === 'production';
 const loginPath = '/user/login';
 const trackingPath = '/tracking';
+const roleSelectorPath = '/pilih-akses';
 import idID from './locales/id-ID';
 import { ConfigProvider } from 'antd';
 
@@ -51,10 +52,21 @@ export async function getInitialState(): Promise<{
         }
       });
 
-      console.log('Response', response)
-
       if (response.status === 200) {
-        return response.data.data as API.CurrentUser;
+        const userData = response.data.data as API.CurrentUser;
+        const savedRole = localStorage.getItem('userRole');
+
+        if (userData.access && userData.access.length > 1 && !savedRole) {
+          // Arahkan ke halaman pemilihan peran jika belum ada peran yang dipilih
+          history.push(roleSelectorPath);
+        } else if (savedRole) {
+          // Gunakan peran yang disimpan di local storage
+          userData.access = [savedRole];
+        } else if (userData.access && userData.access.length === 1) {
+          // Jika hanya ada satu peran, gunakan itu
+          localStorage.setItem('userRole', userData.access[0]);
+        }
+        return userData;
       } else {
         history.push(loginPath);
         return undefined;
