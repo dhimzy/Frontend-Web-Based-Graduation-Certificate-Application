@@ -29,7 +29,6 @@ import {
 } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
-import suratMasuk from '..';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -69,14 +68,13 @@ const SuratDetailSupervisor: React.FC = () => {
 
   const fetchData = async () => {
     try {
-      setLoad(true);
-      const axios = new AxiosService();
-      const petugas = await axios.get(`/v1/role/petugas`);
-      setPetugas(petugas.data.data)
+      setState(prev => ({ ...prev, isLoading: true }));
+      
+      const petugasResponse = await axios.get(`/v1/role/petugas`);
       const response = await axios.get<any>(`/v1/pengajuan/${id}`);
-      console.log("masuk"+response)
-      setData(response.data.data);
-      setDetailData(JSON.parse(response.data.data.information || '{}'));
+      console.log("masuk", response);
+      
+      const detailData = JSON.parse(response.data.data.information || '{}');
 
       const responseDaftarPetugas = await axios.get<any>(`/v1/pegawai/9`);
       const mapping = responseDaftarPetugas.data.data.map((item: any) => {
@@ -86,11 +84,18 @@ const SuratDetailSupervisor: React.FC = () => {
           position: item.HakAkses[0]?.roleRef.nama || 'Unknown',
         };
       });
-      setEmployees(mapping);
+      
+      setState(prev => ({
+        ...prev,
+        data: response.data.data,
+        petugas: petugasResponse.data.data,
+        detailData: detailData,
+        employees: mapping,
+        isLoading: false
+      }));
     } catch (error) {
       console.error('Error fetching data:', error);
       message.error('Gagal mengambil data surat');
-    } finally {
       setState(prev => ({ ...prev, isLoading: false }));
     }
   };
@@ -102,14 +107,14 @@ const SuratDetailSupervisor: React.FC = () => {
   const handleDisposition = async (values: any) => {
     Modal.confirm({
       title: 'Konfirmasi Ulang',
-      icon: <ExclamationCircleOutlined />, // I've added an icon here, you can change or remove it
+      icon: <ExclamationCircleOutlined />,
       content: 'Apakah Anda yakin ingin melanjutkan ke petugas selanjutnya.',
       okText: 'Ya Teruskan',
       cancelText: 'Tidak',
       onOk: async () => {
         try {
           console.log(values);
-          const axios = new AxiosService();
+          setState(prev => ({ ...prev, isLoading: true }));
           
           const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
             status: 'DISETUJUI',
@@ -129,6 +134,8 @@ const SuratDetailSupervisor: React.FC = () => {
         } catch (error) {
           console.error('Error:', error);
           message.error('Gagal mendisposisikan surat');
+        } finally {
+          setState(prev => ({ ...prev, isLoading: false }));
         }
       }
     });
@@ -138,6 +145,8 @@ const SuratDetailSupervisor: React.FC = () => {
     try {
       const { note } = await form.validateFields(['note']);
       const role = access.isSpvAka ? 2 : access.isKtu ? 8 : 0;
+      
+      setState(prev => ({ ...prev, isLoading: true }));
 
       const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
         status: 'DITOLAK',
@@ -147,7 +156,11 @@ const SuratDetailSupervisor: React.FC = () => {
 
       if (result) {
         message.success('Surat berhasil ditolak');
-        setState(prev => ({ ...prev, rejectModalVisible: false }));
+        setState(prev => ({ 
+          ...prev, 
+          rejectModalVisible: false,
+          isLoading: false
+        }));
         form.resetFields();
         await fetchData(); // Refresh data after rejection
       }
@@ -158,6 +171,7 @@ const SuratDetailSupervisor: React.FC = () => {
         console.error('Error rejecting letter:', error);
         message.error('Gagal menolak surat');
       }
+      setState(prev => ({ ...prev, isLoading: false }));
     }
   };
 
@@ -184,9 +198,9 @@ const SuratDetailSupervisor: React.FC = () => {
       <Divider />
       <Card>
         <EnhancedSteps
-          currentStep={getCurrentStep(data?.tipe_surat.id, data || undefined)}
-          progresses={data?.progresses}
-          tipe_suratId={data?.tipe_surat.id}
+          currentStep={getCurrentStep(state.data?.tipe_surat.id, state.data)}
+          progresses={state.data?.progresses}
+          tipe_suratId={state.data?.tipe_surat.id}
         />
       </Card>
       <Divider />
@@ -227,16 +241,16 @@ const SuratDetailSupervisor: React.FC = () => {
           width={1000}
           footer={null}
         >
-          {detailData && (
+          {state.detailData && (
             <>
-              {data?.tipe_suratId === 'ak15' && (
-                <AK15DetailDescriptions detailData={detailData} />
+              {state.data?.tipe_suratId === 'ak15' && (
+                <AK15DetailDescriptions detailData={state.detailData} />
               )}
-              {data?.tipe_suratId === 'ak8' && (
-                <AK8DetailDescriptions detailData={detailData} />
+              {state.data?.tipe_suratId === 'ak8' && (
+                <AK8DetailDescriptions detailData={state.detailData} />
               )}
-              {data?.tipe_suratId === 'srb' && (
-                <SRBDetailDescriptions detailData={detailData} />
+              {state.data?.tipe_suratId === 'srb' && (
+                <SRBDetailDescriptions detailData={state.detailData} />
               )}
             </>
           )}
@@ -307,7 +321,7 @@ const SuratDetailSupervisor: React.FC = () => {
             <CommentsSection
               comments={state.data.komentars}
               id={state.data.id}
-              komentator={state.petugas.nip}
+              komentator={state.petugas?.nip}
             />
           </Col>
           <Col span={24} lg={12} sm={24}>
