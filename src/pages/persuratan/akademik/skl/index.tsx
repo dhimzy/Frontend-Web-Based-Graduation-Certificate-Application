@@ -270,7 +270,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -305,7 +305,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileBeritaAcaraKelulusan,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -340,7 +341,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileBeritaAcaraUjian,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -375,7 +377,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileDaftarPrestasi,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';

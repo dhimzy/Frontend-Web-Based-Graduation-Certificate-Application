@@ -135,10 +135,37 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       const axios = new AxiosService();
       const getPetugas: any = await axios.get('/v1/role/petugas');
 
+      let role = 0;
+      if (access.isDekan) {
+        role = 5;
+      } else if (access.isPetugasAka) {
+        role = 9;
+      } else if (access.isSpvAka) {
+        role = 2;
+      } else if (access.isWd1) {
+        role = 6;
+      } else if (access.isPetugasTu) {
+        role = 4;
+      } else if (access.isKtu) {
+        role = 8;
+      } else if (access.isDospem) {
+        role = 21;
+      } else if (access.isDosenKoordinator) {
+        role = 22;
+      } else if (access.isKaprodi) {
+        role = 23;
+      }
+      else if (access.isAdminDep) {
+        role = 24;
+      }
+      else if (access.isKadep) {
+        role = 25;
+      }
+
       if (getPetugas) {
-        const response = await axios.get(`/v1/pengajuan/dasbor/${getPetugas.data.data.user.HakAkses[0].role}`);
+        const response = await axios.get(`/v1/pengajuan/dasbor/${role}`);
         setDataDasbor(response.data.data);
-        const responseSuratKeluar = await axios.get(`/v1/pengajuan/dasbor/surat-keluar/${getPetugas.data.data.user.HakAkses[0].role}`);
+        const responseSuratKeluar = await axios.get(`/v1/pengajuan/dasbor/surat-keluar/${role}`);
         setDataDasborSuratKeluar(responseSuratKeluar.data.data);
       }
     } catch (error) {

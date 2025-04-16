@@ -43,21 +43,15 @@ export default [
         toolbar: 'Pengajuan Surat Pengantar PKL, Survey,dan Penelitian',
         component: './persuratan/akademik/pkl',
       },
-      {
-        name: 'Pengajuan Surat Keterangan Beasiswa',
-        icon: 'smile',
-        path: '/persuratan/pengajuan-surat-keterangan-beasiswa',
-        component: './persuratan/akademik/surat-keterangan-beasiswa',
-       },
        {
-        name: 'Pengajuan Surat Rekomendasi Beasiswa',
+        name: 'Surat Rekomendasi Beasiswa',
         icon: 'smile',
         path: '/persuratan/pengajuan-surat-rekomendasi-beasiswa',
         component: './persuratan/akademik/surat-rekomendasi-beasiswa',
        },
        {
         path: '/persuratan/pengajuan-surat-keterangan-lulus',
-        name: 'Pengajuan Surat Keterangan Lulus',
+        name: 'Surat Keterangan Lulus',
         icon: 'TeamOutlined',
         component: './persuratan/akademik/skl',
       },
@@ -180,6 +174,11 @@ export default [
     path: '/mahasiswa/profile',
     component: './profile/mahasiswa',
     access: 'isPemohon',
+  },
+  {
+    path: '/pilih-akses',
+    layout: false,
+    component: './profile/choose-role',
   },
   {
     path: '*',
