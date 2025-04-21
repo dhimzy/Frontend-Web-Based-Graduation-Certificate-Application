@@ -199,9 +199,7 @@ const RoleSelector: React.FC = () => {
     try {
       const axios = new AxiosService();
       // API call untuk update role pengguna
-      const response = await axios.post('/api/user/select-role', {
-        role: roleId
-      }, {
+      const response = await axios.get('/currentUser', {
         withCredentials: true,
         headers: {
           'Content-Type': 'application/json',
