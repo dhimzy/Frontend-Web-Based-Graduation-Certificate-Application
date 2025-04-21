@@ -136,6 +136,8 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       const getPetugas: any = await axios.get('/v1/role/petugas');
 
       let role = 0;
+
+      console.table(access);
       if (access.isDekan) {
         role = 5;
       } else if (access.isPetugasAka) {

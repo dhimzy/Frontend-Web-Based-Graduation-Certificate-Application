@@ -78,7 +78,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
       currentUser: newCurrentUser,
     }));
 
-    history.push('/pilih-akses');
+    window.location.href = '/persuratan-mahasiswa/pilih-akses';
   };
 
   const onMenuClick = useCallback(

@@ -330,8 +330,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
-    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
 
     method: 'post',
     fileList: fileProposal,
@@ -373,8 +373,8 @@ const FormPKL: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
-    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);

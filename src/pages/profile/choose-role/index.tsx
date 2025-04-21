@@ -12,7 +12,6 @@ import {
   UserSwitchOutlined
 } from '@ant-design/icons';
 import { AxiosService } from '@/utils/axios';
-import access from '@/access';
 
 const { Title, Paragraph } = Typography;
 
@@ -91,16 +90,56 @@ const roleDescriptions: Record<string, {description: string, icon: React.ReactNo
   }
 };
 
+// Pemetaan dari role ID ke properti user
+const roleToUserProps = {
+  'pemohon': { isPemohon: true },
+  'dekan': { isDekan: true },
+  'supervisor akademik': { isSpvAka: true },
+  'supervisor kemahasiswaan': { isSpvKemahasiswaan: true },
+  'wakil dekan 1': { isWd1: true },
+  'wakil dekan 2': { isWd2: true },
+  'manajer tu': { isKtu: true },
+  'petugas akademik': { isPetugasAka: true },
+  'upa': { isUPA: true },
+  'petugas tu': { isPetugasTu: true },
+  'prodi': { isProdi: true },
+  'dosen pembimbing': { isDospem: true },
+  'dosen koordinator': { isDosenKoordinator: true },
+  'ketua prodi': { isKaprodi: true },
+  'admin departemen': { isAdminDep: true },
+  'ketua departemen': { isKadep: true }
+};
+
 const RoleSelector: React.FC = () => {
   const { initialState, setInitialState } = useModel('@@initialState');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<string | boolean>(false);
   const [roleOptions, setRoleOptions] = useState<RoleOption[]>([]);
   const [fetchingRoles, setFetchingRoles] = useState(true);
 
   useEffect(() => {
     // Mengambil role yang tersedia dari currentUser
-    if (initialState?.currentUser?.access) {
-      const availableRoles = initialState.currentUser.access;
+    if (initialState?.currentUser) {
+      const user = initialState.currentUser;
+
+      // Mendeteksi role yang tersedia berdasarkan flag boolean
+      const availableRoles = [];
+      console.table(user.access);
+      if (user.access?.includes('pemohon')) availableRoles.push('pemohon');
+      if (user.access?.includes('dekan')) availableRoles.push('dekan');
+      if (user.access?.includes('supervisor akademik')) availableRoles.push('supervisor akademik');
+      if (user.access?.includes('supervisor kemahasiswaan')) availableRoles.push('supervisor kemahasiswaan');
+      if (user.access?.includes('wakil dekan_1')) availableRoles.push('wakil dekan 1');
+      if (user.access?.includes('wakil dekan_2')) availableRoles.push('wakil dekan 2');
+      if (user.access?.includes('manajer tu')) availableRoles.push('manajer tu');
+      if (user.access?.includes('petugas akademik')) availableRoles.push('petugas akademik');
+      if (user.access?.includes('upa')) availableRoles.push('upa');
+      if (user.access?.includes('petugas tu')) availableRoles.push('petugas tu');
+      if (user.access?.includes('prodi')) availableRoles.push('prodi');
+      if (user.access?.includes('dosen pembimbing')) availableRoles.push('dosen pembimbing');
+      if (user.access?.includes('dosen koordinator')) availableRoles.push('dosen koordinator');
+      if (user.access?.includes('ketua prodi')) availableRoles.push('ketua prodi');
+      if (user.access?.includes('admin departemen')) availableRoles.push('admin departemen');
+      if (user.access?.includes('ketua departemen')) availableRoles.push('ketua departemen');
 
       // Membuat opsi role berdasarkan akses yang tersedia
       const options = availableRoles.map(role => ({
@@ -119,16 +158,50 @@ const RoleSelector: React.FC = () => {
     // Arahkan ke dashboard jika sudah ada peran yang dipilih
     const savedRole = localStorage.getItem('userRole');
     if (savedRole && initialState?.currentUser) {
-      history.push('/dashboard');
+      window.location.href = '/persuratan-mahasiswa/dashboard';
     }
   }, [initialState?.currentUser]);
 
+  // Reset semua role flags menjadi false
+  const resetAllRoleFlags = (user) => {
+    const resetUser = { ...user };
+
+    // Set semua flag role menjadi false
+    resetUser.isPemohon = false;
+    resetUser.isDekan = false;
+    resetUser.isPetugasAka = false;
+    resetUser.isPetugasTu = false;
+    resetUser.isWd1 = false;
+    resetUser.isWd2 = false;
+    resetUser.isSpvAka = false;
+    resetUser.isKtu = false;
+    resetUser.isUPA = false;
+    resetUser.isPetugas = false;
+    resetUser.isProdi = false;
+    resetUser.isDospem = false;
+    resetUser.isKaprodi = false;
+    resetUser.isDosenKoordinator = false;
+    resetUser.isAdminDep = false;
+    resetUser.isKadep = false;
+
+    // Mengambil flag lain yang mungkin ada
+    if (resetUser.canProcess !== undefined) resetUser.canProcess = false;
+    if (resetUser.canVerif !== undefined) resetUser.canVerif = false;
+    if (resetUser.canVerifSuratKeluar !== undefined) resetUser.canVerifSuratKeluar = false;
+    if (resetUser.canDisposisi !== undefined) resetUser.canDisposisi = false;
+    if (resetUser.isPartofProdi !== undefined) resetUser.isPartofProdi = false;
+
+    return resetUser;
+  };
+
   const handleRoleSelect = async (roleId: string) => {
-    setLoading(true);
+    setLoading(roleId);
     try {
       const axios = new AxiosService();
-      // API call bisa disesuaikan dengan kebutuhan backend
-      const response = await axios.get('/currentUser', {
+      // API call untuk update role pengguna
+      const response = await axios.post('/api/user/select-role', {
+        role: roleId
+      }, {
         withCredentials: true,
         headers: {
           'Content-Type': 'application/json',
@@ -136,12 +209,19 @@ const RoleSelector: React.FC = () => {
       });
 
       if (response.status === 200) {
-        console.log(roleId);
         // Update current user dengan peran yang dipilih
-        const newCurrentUser = {
-          ...initialState?.currentUser,
-          access: [roleId],
-        };
+        let newCurrentUser = { ...initialState?.currentUser };
+
+        // Reset semua role flags
+        newCurrentUser = resetAllRoleFlags(newCurrentUser);
+
+        // Set role yang dipilih
+        if (roleToUserProps[roleId]) {
+          newCurrentUser = { ...newCurrentUser, ...roleToUserProps[roleId] };
+        }
+
+        // Tambahkan role ID yang dipilih
+        newCurrentUser.selectedRole = roleId;
 
         // Simpan di local storage
         localStorage.setItem('userRole', roleId);
@@ -153,24 +233,34 @@ const RoleSelector: React.FC = () => {
         }));
 
         message.success(`Berhasil memilih peran sebagai ${roleId}`);
-        history.push('/dashboard');
+        window.location.href = '/persuratan-mahasiswa/pilih-akses';
       }
     } catch (error) {
       console.error('Error selecting role:', error);
 
       // Untuk development/testing, kita tetap simpan pilihan meskipun API gagal
       if (process.env.NODE_ENV === 'development') {
-        const newCurrentUser = {
-          ...initialState?.currentUser,
-          role: roleId,
-        };
+        // Update current user dengan peran yang dipilih
+        let newCurrentUser = { ...initialState?.currentUser };
+
+        // Reset semua role flags
+        newCurrentUser = resetAllRoleFlags(newCurrentUser);
+
+        // Set role yang dipilih
+        if (roleToUserProps[roleId]) {
+          newCurrentUser = { ...newCurrentUser, ...roleToUserProps[roleId] };
+        }
+
+        // Tambahkan role ID yang dipilih
+        newCurrentUser.selectedRole = roleId;
+
         localStorage.setItem('userRole', roleId);
         setInitialState((s) => ({
           ...s,
           currentUser: newCurrentUser,
         }));
         message.warning('Mode pengembangan: Peran berhasil dipilih meskipun API gagal');
-        history.push('/dashboard');
+        window.location.href = '/persuratan-mahasiswa/pilih-akses';
       } else {
         message.error('Gagal memilih peran');
       }
