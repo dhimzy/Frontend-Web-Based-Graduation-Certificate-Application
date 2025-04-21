@@ -170,7 +170,7 @@ const Login: React.FC = () => {
 
           if (currentUser.access && currentUser.access.length > 1 && !savedRole) {
             // Arahkan ke halaman pemilihan peran jika belum ada peran yang dipilih
-            history.push('/pilih-akses');
+            window.location.href = '/persuratan-mahasiswa/pilih-akses';
           } else if (savedRole) {
             // Gunakan peran yang disimpan di local storage
             currentUser.access = [savedRole];
