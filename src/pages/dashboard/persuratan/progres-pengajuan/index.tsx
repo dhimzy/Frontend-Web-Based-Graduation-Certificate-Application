@@ -169,8 +169,21 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           </Descriptions.Item>
           
           {/* Cek tipe_suratId untuk menentukan label */}
-          <Descriptions.Item label={suratMasuk?.tipe_suratId === 'ak15' ? "Program Studi" : "Departemen"}>
-            {suratMasuk?.tipe_suratId === 'ak15' ? detailData?.Prodi : detailData?.Departemen}
+          <Descriptions.Item 
+            label={
+              suratMasuk?.tipe_suratId === 'ak15' 
+                ? "Program Studi" 
+                : suratMasuk?.tipe_suratId === 'srb' 
+                  ? "Jurusan" 
+                  : "Departemen"
+            }
+          >
+            {suratMasuk?.tipe_suratId === 'ak15' 
+              ? detailData?.Prodi 
+              : suratMasuk?.tipe_suratId === 'srb'
+                ? detailData?.Jurusan
+                : detailData?.Departemen
+            }
           </Descriptions.Item>
 
           <Descriptions.Item label="Nomor Surat">{suratMasuk?.id}</Descriptions.Item>

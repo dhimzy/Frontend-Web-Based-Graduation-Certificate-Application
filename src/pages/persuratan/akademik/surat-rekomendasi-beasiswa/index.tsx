@@ -1,61 +1,120 @@
 import { StepDataType } from '@/pages/form/step-form/data';
 import { AxiosService } from '@/utils/axios';
 import { EyeOutlined, UploadOutlined } from '@ant-design/icons';
-import { PageContainer, ProForm, ProFormDatePicker, ProFormDateYearRangePicker, ProFormSelect, ProFormText, StepsForm } from '@ant-design/pro-components';
-import { Alert, Button, Card, Col, Form, FormInstance, message, Modal, Row, Space, Spin, Upload, UploadFile, UploadProps } from 'antd';
+import { PageContainer, ProFormDatePicker, ProFormDateYearRangePicker, ProFormSelect, ProFormText, StepsForm } from '@ant-design/pro-components';
+import {
+  Button,
+  Card,
+  Col,
+  Form,
+  FormInstance,
+  message,
+  Row,
+  Space,
+  Spin,
+  Upload,
+  UploadFile,
+  UploadProps,
+} from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import useStyles from '../../../form/advanced-form/style.style';
-import { SuratMasuk } from '@/utils/data';
-import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
-import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
-import { generatePDF } from '@/helper/helper';
-import PDFStatusViewer from '@/components/PDF/viewer';
+import { Mahasiswa, SuratMasuk, User } from '@/utils/data';
 
 type InternalNamePath = (string | number)[];
 
 interface DetailData {
   nama?: string;
   nim?: string;
+  semester?: string;
+  ipk?: string;
+  sks?: string;
+  Departemen?: string;
+  Prodi?: string;
+  jenjang?: string;
+  Alamat?: string;
+  kontak?: string;
+  pengatar_untuk?: string;
+  tujuan_surat?: string;
+  jabatan?: string;
+  instansi?: string;
+  alamat_instansi?: string;
+  judul?: string;
+  nama_dosen_pembimbing?: string;
+  nip_dosen_pembimbing?: string;
+  dosen_koordinator?: string;
+  nama_dosen_koordinator?: string;
+  nip_dosen_koordinator?: string;
+  nama_kaprodi?: string;
+  nip_kaprodi?: string;
+  tanggal: string;
+
   tempat_lahir?: string;
   tanggal_lahir?: string;
-  kontak?: string;
+  ips?: string;
   tahun_akademik?: string;
-  Departemen?: string;
-  semester?: string;
-  IPK?: string;
-  IPS?: string;
   nama_beasiswa?: string;
 }
+
+const fieldLabels = {
+  name: 'Nama',
+  nim: 'NIM',
+  semester: 'Semester',
+  SKS: 'SKS',
+  IPK: 'IPK',
+  departemen: 'Jurusan',
+  prodi: 'Prodi',
+  jenjang: 'Jenjang',
+  alamat: 'Alamat',
+  kontak: 'Kontak',
+  pengatar_untuk: 'Pengantar Untuk',
+  tujuan_surat: 'Tujuan Surat',
+  jabatan: 'Jabatan',
+  nama_instansi: 'Nama Instansi',
+  alamat_instansi: 'Alamat Instansi',
+  judul: 'Judul',
+  proposal: 'Proposal',
+  nama_dosen_pembimbing: 'Nama Dosen Pembimbing',
+  nip_dosen_pembimbing: 'NIP Dosen Pembimbing',
+  dosen_koordinator: 'Dosen Koordinator         ',
+  nama_dosen_koordinator: 'Nama Dosen Koordinator',
+  nip_dosen_koordinator: 'NIP Dosen Koordinator',
+  nama_kaprodi: 'Nama Kaprodi',
+  nip_kaprodi: 'NIP Kaprodi',
+  tanggal: 'Tanggal',
+  bulan: 'Bulan',
+  tahun: 'Tahun',
+  ktm: 'KTM',
+
+  tempat_lahir: 'Tempat Lahir',
+  tanggal_lahir: 'Tanggal Lahir',
+  IPS: 'IPS',
+  tahun_akademik: 'Tahun Akademik Terdaftar sebagai Mahasiswa FSM Undip',
+  nama_beasiswa: 'Nama Beasiswa',
+};
 
 interface ErrorField {
   name: InternalNamePath;
   errors: string[];
 }
 
-const fieldLabels = {
-  name: 'Nama',
-  nim: 'NIM',
-  tempat_lahir: 'Tempat Lahir',
-  tanggal_lahir: 'Tanggal Lahir',
-  kontak: 'Kontak',
-  tahun_akademik: 'Tahun Akademik Terdaftar sebagai Mahasiswa FSM Undip',
-  Departemen: 'Departemen',
-  semester: 'Semester',
-  IPK: 'IPK',
-  IPS: 'IPS',
-  nama_beasiswa: 'Nama Beasiswa',
-};
-
 const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
   const { styles } = useStyles();
   const [error, setError] = useState<ErrorField[]>([]);
   const [fileProposal, setFileProposal] = useState<UploadFile[]>([]);
+  const [fileKTM, setFileKTM] = useState<UploadFile[]>([]);
+  const [fileSignedDocument, setFileSignedDocument] = useState<UploadFile[]>([]);
   const [listLampiran, setListLampiran] = useState<string[]>([]);
   const [existingApplication, setExistingApplication] = useState<SuratMasuk>();
+  const [isRevisionNeeded, setIsRevisionNeeded] = useState(false);
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isModalPDFloadVisible, setIsModalPDFVisible2] = useState(false);
   const [detailData, setDetailData] = useState<DetailData>(null);
+  const [mahasiswa, setMahasiswa] = useState<Mahasiswa>();
+  const [daftarDosenPembimbing, setDosenPembimbing] = useState<User[]>();
+  const [daftarDosenKoordinator, setDosenKoordinator] = useState<User[]>();
+  const [daftarKaprodi, setKaprodi] = useState<User[]>();
 
   const [stepData, setStepData] = useState<StepDataType>({
     payAccount: 'ant-design@alipay.com',
@@ -67,30 +126,39 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
 
   const formRef = useRef<FormInstance>();
 
-  useEffect(() => {
-    if (existingApplication) {
-      setCurrent(2);
-    }
-  }, [existingApplication]);
-
   const mapExistingApplicationToForm = (existingApplication: SuratMasuk | null) => {
     if (!existingApplication) {
       return null;
     }
 
     try {
+      // Parse the information JSON string
       const parsedInfo: DetailData = JSON.parse(existingApplication.information || '{}');
 
+      // Map the parsed data to form fields
       const formData = {
+        // Data Mahasiswa
         nama: parsedInfo.nama || '',
         nim: parsedInfo.nim || '',
-        tempat_lahir: parsedInfo.tempat_lahir || '',
-        tanggal_lahir: parsedInfo.tanggal_lahir || '',
-        kontak: parsedInfo.kontak || '',
-        tahun_akademik: parsedInfo.tahun_akademik || '',
-        Departemen: parsedInfo.Departemen || '',
         semester: parsedInfo.semester || '',
-        IPK: parsedInfo.IPK || '',
+        ipk: parsedInfo.ipk || '',
+        sks: parsedInfo.sks || '',
+        departemen: parsedInfo.Departemen || '',
+        Prodi: parsedInfo.Prodi || '',
+        jenjang: parsedInfo.jenjang || '',
+
+        // Data Akademik
+        Alamat: parsedInfo.Alamat || '',
+        kontak: parsedInfo.kontak || '',
+        pengatar_untuk: parsedInfo.pengatar_untuk || '',
+        tujuan_surat: parsedInfo.tujuan_surat || '',
+        jabatan: parsedInfo.jabatan || '',
+        instansi: parsedInfo.instansi || '',
+        alamat_instansi: parsedInfo.alamat_instansi || '',
+
+        tempat_lahir: parsedInfo.tempat_lahir || '',
+        tanggal_lahir: parsedInfo.tanggal_lahir || '', 
+        tahun_akademik: parsedInfo.tahun_akademik || '',
         IPS: parsedInfo.IPS || '',
         nama_beasiswa: parsedInfo.nama_beasiswa || '',
       };
@@ -102,30 +170,104 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
     }
   };
 
+  const getKaprodi = async () => {
+    try {
+      const axios = new AxiosService();
+      const getKaprodi = await axios.get<User>('/v1/pegawai/23');
+      if (getKaprodi) {
+        console.log(getKaprodi);
+        setKaprodi(getKaprodi.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting kaprodi:', error);
+    }
+  };
+
+  const getDosenPembimbing = async () => {
+    try {
+      const axios = new AxiosService();
+      const getDosenPembimbing = await axios.get<User>('/v1/pegawai/21');
+      if (getDosenPembimbing) {
+        console.log(getDosenPembimbing);
+        setDosenPembimbing(getDosenPembimbing.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting dosen pembimbing:', error);
+    }
+  };
+
+  const getDosenKoordinator = async () => {
+    try {
+      const axios = new AxiosService();
+      const getDosenKoordinator = await axios.get<User>('/v1/pegawai/22');
+      // Replace '12345' with actual NIM from user context/session
+      if (getDosenKoordinator) {
+        setDosenKoordinator(getDosenKoordinator.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting dosen pembimbing:', error);
+    }
+  };
+
+  const getMahasiswa = async () => {
+    try {
+      const axios = new AxiosService();
+      const getMahasiswa = await axios.get<Mahasiswa>('/v1/mahasiswa');
+      if (getMahasiswa) {
+        console.log("Received mahasiswa data:", getMahasiswa.data.data);
+        setMahasiswa(getMahasiswa.data.data);
+      }
+    } catch (error) {
+      console.error('Error getting mahasiswa:', error);
+    }
+  };
+
   const checkExistingApplication = async () => {
     try {
       const axios = new AxiosService();
       const getMahasiswa = await axios.get('/v1/role/mahasiswa');
+
       if (getMahasiswa) {
         const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
-        const result = response.data.data.find(
-          (app) => app.tipe_suratId === 'srb' && ['MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'PERLU_DIREVISI_UPA'].includes(app.status),
+
+        // Check for applications that need revision or are in process
+        const pendingApp = response.data.data.find(
+          (app) => app.tipe_suratId === 'srb' && ['MENUNGGU_LAMPIRAN_TANDA_TANGAN', 'MENUNGGU_VERIFIKASI_DOSEN_PEMBIMBING', 'MENUNGGU_VERIFIKASI_DOSEN_KOORDINATOR', 'MENUNGGU_VERIFIKASI_KAPRODI', 'MENUNGGU_VERIFIKASI_MANAJER_TU', 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU', 'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1', 'PENOMORAN'].includes(app.status),
         );
 
+        // Check for applications that need revision
+        const revisionApp = response.data.data.find(
+          (app) => app.tipe_suratId === 'srb' && app.status === 'REVISI',
+        );
+
+        // Prioritize revision application if it exists
+        const result = revisionApp || pendingApp;
+        setExistingApplication(result);
+
+        // Set revision flag if the application needs revision
+        if (revisionApp) {
+          setIsRevisionNeeded(true);
+        }
+
         if (result) {
-          console.log('Found existing application:', result);
-          setExistingApplication(result);
-          setCurrent(2);
+          // If revision needed, stay on form page (step 0), otherwise go to step 1
+          setCurrent(revisionApp ? 0 : 1);
 
           const mappedFormData = mapExistingApplicationToForm(result);
           if (mappedFormData) {
             setDetailData(mappedFormData);
-            formRef.current?.setFieldsValue(mappedFormData);
+            console.log(mappedFormData);
+            // Set the form values using formRef after component is mounted
+            setTimeout(() => {
+              formRef.current?.setFieldsValue(mappedFormData);
+            }, 0);
 
+            // If there are existing attachments, set them
             if (result.listLampiran) {
               const attachments = result.listLampiran.split(',');
               setListLampiran(attachments);
 
+              // Map existing attachments to file lists if needed
               attachments.forEach((attachment) => {
                 if (attachment.toLowerCase().includes('proposal')) {
                   setFileProposal([
@@ -137,14 +279,24 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
                     },
                   ]);
                 }
+                if (attachment.toLowerCase().includes('ktm')) {
+                  setFileKTM([
+                    {
+                      uid: '-1',
+                      name: 'Existing KTM',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
               });
             }
           }
         }
       }
     } catch (error) {
-      console.error(error);
-      message.error('Gagal memeriksa pengajuan yang ada');
+      console.log(error);
+      message.error('Failed to check existing applications');
     } finally {
       setLoading(false);
     }
@@ -152,12 +304,18 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
 
   useEffect(() => {
     checkExistingApplication();
+    getMahasiswa();
+    getDosenPembimbing();
+    getDosenKoordinator();
+    getKaprodi();
   }, []);
 
   const proposalUploadProps: UploadProps = {
     name: 'file',
     maxCount: 1,
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
     action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+
     method: 'post',
     fileList: fileProposal,
     beforeUpload: (file) => {
@@ -182,11 +340,8 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
         console.log(info.file, info.fileList);
       }
       if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
         message.success(`${info.file.name} file uploaded successfully`);
-
-        if (info.file.response.status === 200) {
-          setListLampiran([...listLampiran, info.file.response.data.location]);
-        }
       } else if (info.file.status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -196,48 +351,92 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
     },
   };
 
-  const onFinish = async (values: Record<string, any>) => {
-    setDetailData(values);
-    handleNext();
-  };
+  const ktmUploadProps: UploadProps = {
+    name: 'file',
+    maxCount: 1,
+    fileList: fileKTM,
+    // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+    method: 'post',
+    beforeUpload: (file) => {
+      const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
+      const isLt5M = file.size / 1024 / 1024 < 5;
 
-  const onFinishFailed = (errorInfo: any) => {
-    setError(errorInfo.errorFields);
-  };
+      if (!isValidType) {
+        message.error('You can only upload JPG/PNG/PDF files!');
+        return Upload.LIST_IGNORE;
+      }
 
-  const showModal = () => {
-    setIsModalVisible(true);
-  };
+      if (!isLt5M) {
+        message.error('File must be smaller than 5MB!');
+        return Upload.LIST_IGNORE;
+      }
 
-  const handleCancel = () => {
-    setIsModalVisible(false);
+      setFileKTM([file]);
+      return true;
+    },
+    onChange(info) {
+      console.log("hey")
+      if (info.file.status !== 'uploading') {
+        console.log(info.file, info.fileList);
+      }
+      if (info.file.status === 'done') {
+        setListLampiran([...listLampiran, info.file.response.data.location]);
+        message.success(`${info.file.name} file uploaded successfully`);
+      } else if (info.file.status === 'error') {
+        message.error(`${info.file.name} file upload failed.`);
+      }
+    },
+    onRemove: () => {
+      setFileKTM([]);
+    },
   };
 
   const handleNext = () => {
     setCurrent(current + 1);
   };
 
-  const handleFormSubmission = async () => {
+
+  const handleSubmitForm = async (values: Record<string, any>) => {
     try {
       const formData = new FormData();
       formData.append('tipe_suratId', 'srb');
-      formData.append('information', JSON.stringify(detailData));
+      formData.append('information', JSON.stringify(values));
       formData.append('listLampiran', listLampiran.toString());
 
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan', formData);
+      let response;
 
-      if (response.status === 201) {
-        message.success('Pengajuan Rekomendasi Beasiswa berhasil diserahkan ke Fakultas');
-        setExistingApplication(response.data.data);
-        handleNext();
+      // If revision needed, use PUT to update existing application
+      if (isRevisionNeeded && existingApplication?.id) {
+        response = await axios.patch(`/v1/pengajuan/${existingApplication.id}`, formData);
+        message.success('Form resubmitted successfully');
       } else {
-        message.error('Pengajuan Rekomendasi Beasiswa gagal diserahkan ke Fakultas');
+        // Otherwise, create new application
+        response = await axios.post('/v1/pengajuan', formData);
+        message.success('Form submitted successfully');
       }
-    } catch (err) {
-      console.error(err);
-      message.error('Terjadi kesalahan saat mengirim pengajuan');
+
+      if (!response?.status) {
+        throw new Error('Submission failed');
+      }
+
+      // Reset form state
+      setFileProposal([]);
+      setFileKTM([]);
+      setListLampiran([]);
+
+      // Move to next step
+      handleNext();
+
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      message.error('Failed to submit form');
     }
+  };
+
+  const onFinishFailed = (errorInfo: any) => {
+    setError(errorInfo.errorFields);
   };
 
   if (loading) {
@@ -250,56 +449,203 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
     );
   }
 
+  const handleSelectDosenPembimbing = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_dosen_pembimbing: option?.value,
+      nama_dosen_pembimbing: option?.label,
+    });
+  };
+
+  const handleSelectDosenKoordinator = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_dosen_koordinator: option?.value,
+      nama_dosen_koordinator: option?.label,
+    });
+  };
+
+  const handleSelectKaprodi = (value, option) => {
+    formRef.current?.setFieldsValue({
+      nip_kaprodi: option?.value,
+      nama_kaprodi: option?.label,
+    });
+  };
+
+  const CustomSubmitter = ({ form, onSubmit }: any) => {
+    // If revision needed, show the "Kirim Ulang" button
+    if (isRevisionNeeded) {
+      return (
+        <Button
+          type="primary"
+          onClick={async () => {
+            try {
+              await form?.validateFields();
+              form?.submit();
+            } catch (error) {
+              console.error('Form validation failed:', error);
+            }
+          }}
+        >
+          Kirim Ulang
+        </Button>
+      );
+    }
+
+    // If there's an existing application but not needing revision
+    if (existingApplication && !isRevisionNeeded) {
+      return (
+        <Space>
+          <Button type="primary" onClick={handleNext}>
+            Ke Halaman Selanjutnya
+          </Button>
+        </Space>
+      );
+    }
+
+    // New application
+    return (
+      <Button
+        type="primary"
+        onClick={async () => {
+          try {
+            await form?.validateFields();
+            form?.submit();
+            handleNext();
+          } catch (error) {
+            console.error('Form validation failed:', error);
+          }
+        }}
+      >
+        Selanjutnya
+      </Button>
+    );
+  };
+
   return (
-    <PageContainer style={{ width: '90%' }}>
+    // >
+    <PageContainer
+      style={{ width: '100%' }}
+    >
       <StepsForm
         current={current}
-        onCurrentChange={(value) => {
-          if (existingApplication && value < 2) {
-            message.info('Pengajuan sudah dalam proses');
-            return;
-          }
-          setCurrent(value);
+        onCurrentChange={setCurrent}
+        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '100%' }}
+        submitter={{
+          render: (props, dom) => {
+            if (props.step === 1) {
+              return dom;
+            } else if (props.step === 2) {
+              return null;
+            }
+            return <CustomSubmitter form={props.form} onSubmit={props.submit} />;
+          },
         }}
-        containerStyle={{ maxWidth: window.innerWidth > 768 ? '100%' : '80%' }}
       >
-        <StepsForm.StepForm
+       <StepsForm.StepForm<StepDataType>
           formRef={formRef}
           title="Isi Form Rekomendasi Beasiswa"
           initialValues={stepData}
-          onFinish={onFinish}
+          onFinish={handleSubmitForm}
           onFinishFailed={onFinishFailed}
           style={{
-            maxWidth: window.innerWidth > 768 ? '100%' : '70%',
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',  // Full width on mobile
             padding: '0 8px',
-            margin: '0'
+            margin: '0'  // Add some padding
           }}
         >
+          {isRevisionNeeded && (
+            <Card style={{ marginBottom: '16px' }} bordered={false}>
+              <div style={{
+                backgroundColor: '#FFFBEB',
+                padding: '16px',
+                borderRadius: '6px',
+                borderLeft: '4px solid #FBBF24'
+              }}>
+                <div style={{ display: 'flex' }}>
+                  <div style={{ flexShrink: 0 }}>
+                    <svg style={{ height: '20px', width: '20px', color: '#FBBF24' }} viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div style={{ marginLeft: '12px' }}>
+                    <h3 style={{
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      color: '#92400E'
+                    }}>Perlu Direvisi</h3>
+                    <div style={{
+                      marginTop: '8px',
+                      fontSize: '14px',
+                      color: '#B45309'
+                    }}>
+                      <p>Pengajuan surat Anda perlu diperbaiki. Silakan periksa kembali data yang Anda masukkan dan kirim ulang formulir.</p>
+                      {existingApplication?.keterangan_surat && (
+                        <p style={{ marginTop: '8px', fontWeight: 500 }}>Catatan revisi: {existingApplication.keterangan_surat}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
           <p>
-            Yth. Mahasiswa<br />
-            Fakultas Sains dan Matematika Undip<br />
-            Sehubungan dengan layanan permohonan surat keterangan beasiswa di Lingkungan Fakultas Sains dan Matematika Universitas Diponegoro, bersama ini diinformasikan kepada mahasiswa sebagai berikut :<br />
-            1. Mahasiswa (Pemohon) mengisi lengkap formulir ini.<br />
-            2. Setelah mengisi formulir dan memastikan data benar, submit formulir.<br />
-            3. Cek berkala halaman dasbor Anda, apabila status telah selesai maka Surat Rekomendasi Beasiswa dapat Anda download<br />
-            4. Selesai<br />
-            Demikian, semoga bermanfaat.<br />
+            Yth. Mahasiswa
+            <br />
+            Fakultas Sains dan Matematika Undip
+            <br />
+            Sehubungan dengan layanan permohonan surat rekomendasi beasiswa
+            di Lingkungan Fakultas Sains dan Matematika Universitas Diponegoro, Bersama
+            ini diinformasikan kepada mahasiswa sebagai berikut :<br />
+            1. Mahasiswa (Pemohon) mengisi lengkap formulir ini. 
+            <br />
+            2. Setelah submit formulir ini, cek berkala halaman dasbor anda, apabila telah selesai dapat di-download
+            <br />
+            3. Selesai
+            <br />
+            Demikian, semoga bermanfaat.
+            <br />
           </p>
-          <Card title="Data Mahasiswa" className={styles.card} bordered={false}>
+          <Card title="Data Akademik" className={styles.card} bordered={false}>
             <Row gutter={16}>
-              <Col span={24} sm={24} md={12} lg={6}>
+              <Col span={24} sm={24} md={12} lg={6} >
                 <ProFormText
                   label={fieldLabels.name}
+                  initialValue={mahasiswa?.user.name}
+                  disabled={true}
                   name="nama"
-                  rules={[{ required: true, message: 'Mohon diisi' }]}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'Mohon diisi',
+                    },
+                  ]}
                   placeholder=""
                 />
               </Col>
-              <Col span={24} xl={{ span: 6, offset: 2 }} lg={{ span: 8 }} md={{ span: 12 }} sm={24}>
+              <Col
+                span={24}
+                xl={{
+                  span: 6,
+                  offset: 2,
+                }}
+                lg={{
+                  span: 8,
+                }}
+                md={{
+                  span: 12,
+                }}
+                sm={24}
+              >
                 <ProFormText
                   label={fieldLabels.nim}
                   name="nim"
-                  rules={[{ required: true, message: 'Mohon diisi' }]}
+                  initialValue={mahasiswa?.nim}
+                  disabled={true}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'Mohon diisi',
+                    },
+                  ]}
                   placeholder=""
                 />
               </Col>
@@ -330,7 +676,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
                 />
               </Col>
             </Row>
-          </Card>
+          </Card>       
           <Card title="Data Akademik" className={styles.card} bordered={false}>
             <Row gutter={16} align="bottom">
               <Col span={24} lg={6} md={12} sm={24}>
@@ -342,29 +688,61 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
                 />
               </Col>
               <Col span={24} xl={{ span: 6, offset: 2 }} lg={{ span: 10 }} md={{ span: 24 }} sm={24}>
-                <ProFormSelect
-                  label={fieldLabels.Departemen}
-                  name="Departemen"
-                  rules={[{ required: true, message: 'Mohon dipilih' }]}
-                  options={[
-                    { label: 'Matematika', value: 'Matematika' },
-                    { label: 'Biologi', value: 'Biologi' },
-                    { label: 'Kimia', value: 'Kimia' },
-                    { label: 'Fisika', value: 'Fisika' },
-                    { label: 'Statistika', value: 'Statistika' },
-                    { label: 'Informatika', value: 'Informatika' },
-                    { label: 'Doktor Sains dan Matematika', value: 'Doktor Sains dan Matematika' },
+              <ProFormSelect
+                  label={fieldLabels.departemen}
+                  name="Jurusan"
+                  initialValue={mahasiswa?.departemen}
+                  disabled={true}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'Mohon dipilih',
+                    },
                   ]}
-                  placeholder="Pilih Jurusan"
+                  options={[
+                    {
+                      label: 'Biologi',
+                      value: 'biologi',
+                    },
+                    {
+                      label: 'Fisika',
+                      value: 'fisika',
+                    },
+                    {
+                      label: 'Informatika',
+                      value: 'informatika',
+                    },
+                    {
+                      label: 'Kimia',
+                      value: 'kimia',
+                    },
+                    {
+                      label: 'Matematika',
+                      value: 'matematika',
+                    },
+                    {
+                      label: 'Statistika',
+                      value: 'statistika',
+                    },
+                  ]}
+                  placeholder=""
                 />
               </Col>
               <Col span={24} xl={{ span: 6, offset: 2 }} lg={{ span: 8 }} md={{ span: 12 }} sm={24}>
-                <ProFormText
-                label={fieldLabels.semester}
-                name="semester"
-                rules={[{ required: true, message: 'Mohon diisi' }]}
-                placeholder=""
-              />
+              <ProFormText
+                  label={fieldLabels.semester}
+                  name="semester"
+                  tooltip="Anda saat ini semester berapa ?"
+                  initialValue={mahasiswa?.semester}
+                  disabled={true}
+                  rules={[
+                    {
+                      required: true,
+                      message: 'Mohon diisi',
+                    },
+                  ]}
+                  placeholder=""
+                />
             </Col>
           </Row>
           <Row gutter={16}>
@@ -394,126 +772,51 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
             </Col>
           </Row>
         </Card>
-        <Card title="Lampiran Berkas Pendukung (Opsional)" className={styles.card} bordered={false}>
-          <Row gutter={16}>
-            <Col span={24}>
-              <Form.Item label="Upload Berkas Pendukung" tooltip="File PDF maksimum size 100MB">
-                <Upload {...proposalUploadProps}>
-                  <Button icon={<UploadOutlined />}>Select File</Button>
-                </Upload>
-              </Form.Item>
-            </Col>
-          </Row>
-        </Card>
-      </StepsForm.StepForm>
+        </StepsForm.StepForm>
+        <StepsForm.StepForm
+          title=
+          "Sedang Diproses"
 
-      <StepsForm.StepForm
-        title="Tinjau Kembali Isian Formulir"
-        style={{
-          maxWidth: '80%',
-          padding: '0 8px',
-          margin: '0'
-        }}
-        onFinish={handleFormSubmission}
-      >
-        <Alert
-          message="Instruksi Penting"
-          description="Silakan tinjau informasi Anda di bawah ini, submit formulir jika data sudah benar."
-          type="info"
-          showIcon
-          className="mb-6"
-        />
+          style={{
+            maxWidth: window.innerWidth > 768 ? '100%' : '100%',
+            margin: '0 auto',
+            padding: '24px'
+          }}
+          onFinish={async (values) => {
+            // Handle form submission here
+            console.log('Form values:', values);
+          }}
+        >
 
-        <Card title="Data Preview" className="mb-6">
-          <Row gutter={16}>
-            <Col>
-              <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-                Lihat Data
-              </Button>
-            </Col>
-          </Row>
+          <Card>
 
-          <Modal
-            title="Detail Surat"
-            open={isModalVisible}
-            onCancel={handleCancel}
-            width={1000}
-            footer={null}
-          >
-            {detailData && <SRBDetailDescriptions detailData={detailData} />}
-          </Modal>
-        </Card>
-      </StepsForm.StepForm>
-
-      <StepsForm.StepForm
-        title="Sedang diproses Fakultas"
-        style={{
-          maxWidth: window.innerWidth > 768 ? '100%' : '70%',
-          margin: '0 auto',
-          padding: '24px'
-        }}
-      >
-        <Card>
-          {loading ? (
-            <div className="flex justify-center items-center h-64">
-              <Spin size="large" />
-            </div>
-          ) : existingApplication ? (
-            <>
-              <div style={{ minHeight: '200px' }}>
-                <Space
-                  direction="vertical"
-                  style={{
-                    width: '100%',
-                    marginBottom: '24px'
-                  }}
-                >
-                  {/* <Alert
-                    message="Pengajuan Sedang Diproses"
-                    description={`Status: ${existingApplication.status.replace(/_/g, ' ')}`}
-                    type="info"
-                    showIcon
-                  /> */}
-                  <p>Pengajuan Surat anda sedang di proses fakultas</p>
-                  {existingApplication.keterangan_surat && (
-                    <Alert
-                      message="Keterangan"
-                      description={existingApplication.keterangan_surat}
-                      type="warning"
-                      showIcon
-                    />
-                  )}
-                </Space>
-              </div>
-
-              <Button
-                type="default"
-                icon={<EyeOutlined />}
-                size="large"
-                onClick={() => {
-                  if (existingApplication?.id) {
-                    window.location.href = `/surat/detail-pengajuan/${existingApplication.id}`;
-                  } else {
-                    message.error('ID pengajuan tidak ditemukan');
-                  }
+            <div style={{ minHeight: '200px' }}>
+              <Space
+                direction="vertical"
+                style={{
+                  width: '100%',
+                  marginBottom: '24px'
                 }}
               >
-                Lihat Detail
-              </Button>
-            </>
-          ) : (
-            <Alert
-              message="Error"
-              description="Tidak dapat memuat data pengajuan"
-              type="error"
-              showIcon
-            />
-          )}
-        </Card>
-      </StepsForm.StepForm>
-    </StepsForm>
-  </PageContainer>
-);
-};
+                Pengajuan Surat anda sedang di proses fakultas
+              </Space>
+            </div>
 
+            <Button
+              type="default"
+              icon={<EyeOutlined />}
+              size="large"
+              onClick={() => {
+                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+              }}
+            >
+              Lihat Detail
+            </Button>
+          </Card>
+
+        </StepsForm.StepForm>
+      </StepsForm >
+    </PageContainer >
+  );
+};
 export default FormRekomendasiBeasiswa;

@@ -39,7 +39,7 @@ const SRBDetailDescriptions = ({ detailData }) => {
           <CompactDescriptions.Item label="Tahun Akademik Terdaftar sebagai Mahasiswa FSM Undip">
             {formattedTahunAkademik}
           </CompactDescriptions.Item>
-          <CompactDescriptions.Item label="Jurusan">{detailData.Departemen}</CompactDescriptions.Item>
+          <CompactDescriptions.Item label="Jurusan">{detailData.Jurusan}</CompactDescriptions.Item>
           <CompactDescriptions.Item label="Semester">{detailData.semester}</CompactDescriptions.Item>
           <CompactDescriptions.Item label="IPK">{detailData.IPK}</CompactDescriptions.Item>
           <CompactDescriptions.Item label="IPS">{detailData.IPS}</CompactDescriptions.Item>

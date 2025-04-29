@@ -142,7 +142,7 @@ const SuratKeluarCreate: React.FC = () => {
       const axios = new AxiosService();
       const pengajuanResponse = await axios.get<any>(`/v1/pengajuan/${id}`);
       if (pengajuanResponse) {
-        console.log(pengajuanResponse);
+        console.log("Pengajuan response:", pengajuanResponse);
         setSuratMasukDetail(pengajuanResponse.data.data);
         setDetailData(JSON.parse(pengajuanResponse.data.data.information))
       }
@@ -153,8 +153,6 @@ const SuratKeluarCreate: React.FC = () => {
       setLoading(false);
     }
   };
-
-
 
   const fetchSigners = async () => {
     try {
@@ -172,48 +170,68 @@ const SuratKeluarCreate: React.FC = () => {
     fetchSigners();
   }, []);
 
-
-
   const handleSubmit = async (values: any) => {
     try {
       setLoading(true);
       const axios = new AxiosService();
-
+      
+      console.log("Submitting form with tipe_suratId:", suratMasukDetail?.tipe_suratId);
+      
+      // Kondisi untuk AK15 (Surat Pengantar PKL)
       if (suratMasukDetail?.tipe_suratId === 'ak15') {
+        console.log("Processing AK15 form");
         await axios.post('/v1/pengajuan/surat-keluar', {
           ...values,
           id_surat_masuk: parseInt(id),
           tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
         });
-
-        message.success('Surat keluar berhasil dibuat');
-      } else if (suratMasukDetail?.tipe_suratId === 'ak8') {
+        message.success('Surat Pengantar PKL berhasil dibuat');
+      } 
+      // Kondisi untuk AK8 (SKL)
+      else if (suratMasukDetail?.tipe_suratId === 'ak8') {
+        console.log("Processing AK8 form");
         const result = await axios.patch(`/v1/pengajuan/${id}/changeStatus`, {
           status: 'DISETUJUI',
           role: 9,
           roleTujuan: 1,
           keterangan: values.keterangan
         });
-
-        console.log(result)
-
+        console.log(result);
         message.success('Surat Berhasil Diubah Status Menjadi Dicetak');
-      }else if (suratMasukDetail?.tipe_suratId === 'srb') {
-        await axios.post('/v1/pengajuan/surat-keluar', {
+      }
+      // Kondisi untuk SRB (Surat Rekomendasi Beasiswa)
+      else if (suratMasukDetail?.tipe_suratId === 'srb') {
+        console.log("Processing SRB form");
+        const dataToSend = {
           ...values,
-          id_surat_masuk: parseInt(id),
+          id_surat_masuk: suratMasukDetail?.id,
           tanggal_surat: values.tanggal_surat.format('YYYY-MM-DD'),
-        });
-
-        message.success('Surat keluar berhasil dibuat');
+          lampiran: '-',
+          hal: 'Pengajuan Surat Rekomendasi Beasiswa',
+          tujuan_surat: '-',
+          tembusan: ['-'],
+          isi_surat: values.isi_surat,
+          pemberi_tanda_tangan: values.pemberi_tanda_tangan,
+        };
+        
+        // Tambahkan id_disposisi jika ada
+        if (dispositionDetail?.id) {
+          dataToSend.id_disposisi = dispositionDetail.id;
+        }
+        
+        await axios.post('/v1/pengajuan/surat-keluar', dataToSend);
+        message.success('Surat Rekomendasi Beasiswa berhasil dibuat');
+      } else {
+        console.log("Unknown letter type:", suratMasukDetail?.tipe_suratId);
+        message.error('Tipe surat tidak dikenal');
       }
     } catch (error) {
+      console.error("Error in handleSubmit:", error);
       message.error('Gagal membuat surat keluar');
     } finally {
       setLoading(false);
     }
   };
-
 
   const isiSuratDefault = (pengatar_untuk: string, jenjang: string, prodi: string, departemen: string, nama: string, nim: string, judul: string,) => {
 
@@ -229,18 +247,68 @@ const SuratKeluarCreate: React.FC = () => {
   <br>
   <p>Atas perhatian Saudara kami ucapkan terimakasih.</p>`;
   }
+  
+  const isiSuratRekomendasiBeasiswa = (nama: string, nim: string, tempat_lahir: string, tanggal_lahir: string, kontak: string, tahun_akademik: string, Jurusan: string, semester: string, IPK: string, IPS: string, nama_beasiswa: string) => {
+  const tahunAkademik = detailData.tahun_akademik;
+  let formattedTahunAkademik = 'N/A';
+  if (Array.isArray(tahunAkademik) && tahunAkademik.length === 2) {
+    const [startDate, endDate] = tahunAkademik;
+    const startYear = moment(startDate).year();
+    const endYear = moment(endDate).year();
+    formattedTahunAkademik = `${startYear}/${endYear}`;
+  }
+  
+  return `<p>Dekan Fakultas Sains dan Matematika Universitas Diponegoro dengan ini menerangkan: </p>
+  <p>
+      Nama&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${nama}<br/>
+      NIM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${nim}<br/>
+      Tempat/Tgl Lahir&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${tempat_lahir}, ${tanggal_lahir}<br/>
+      No HP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${kontak}<br/>
+  </p>
+  <p>Pada tahun akademik ${formattedTahunAkademik} terdaftar sebagai mahasiswa Fakultas Sains dan Matematika Universitas Diponegoro</p>
+  <p>
+      Jurusan&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${Jurusan}<br/>
+      Semester&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${semester}<br/>
+      IPK&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${IPK}<br/>
+      IPS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${IPS}<br/>
+  </p>
+  <p>
+  Surat rekomendasi ini dibuat untuk keperluan : Pengajuan Beasiswa ${nama_beasiswa}<br/>
+  Serta menerangkan bahwa mahasiswa yang bersangkutan:<br/>
+  </p>
+  <p>
+  - Tidak sedang mengajukan atau menerima beasiswa dari instansi lain<br/>
+  - Berstatus aktif kuliah<br/>
+  - Berkelakuan baik<br/>
+  </p>
+  <p>Demikian untuk diketahui dan dipergunakan sebagaimana mestinya.</p>`;
+}
 
   useEffect(() => {
     if (editor && detailData) {
-      const defaultContent = isiSuratDefault(
-        detailData.pengatar_untuk,
-        detailData.jenjang,
-        detailData.Prodi,
-        detailData.Departemen,
-        detailData.nama,
-        detailData.nim,
-        detailData.judul
-      );
+      const defaultContent = suratMasukDetail?.tipe_suratId === 'srb' 
+        ? isiSuratRekomendasiBeasiswa(
+            detailData.nama,
+            detailData.nim,
+            detailData.tempat_lahir,
+            detailData.tanggal_lahir,
+            detailData.kontak,
+            detailData.tahun_akademik,
+            detailData.Jurusan || detailData.jurusan || detailData.Departemen,
+            detailData.semester,
+            detailData.IPK,
+            detailData.IPS,
+            detailData.nama_beasiswa
+          )
+        : isiSuratDefault(
+            detailData.pengatar_untuk,
+            detailData.jenjang,
+            detailData.Prodi,
+            detailData.Departemen,
+            detailData.nama,
+            detailData.nim,
+            detailData.judul
+          );
       editor.commands.setContent(defaultContent);
       form.setFieldValue('isi_surat', defaultContent);
     }
