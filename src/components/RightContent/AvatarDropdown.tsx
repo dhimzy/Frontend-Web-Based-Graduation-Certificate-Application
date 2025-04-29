@@ -1,5 +1,5 @@
 import { outLogin } from '@/services/ant-design-pro/api';
-import { LogoutOutlined, ProfileOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { LogoutOutlined, ProfileOutlined, SettingOutlined, SwapOutlined, UserOutlined } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import { Spin } from 'antd';
 import { createStyles } from 'antd-style';
@@ -43,8 +43,9 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
    * 退出登录，并且将当前的 url 保存
    */
   const loginOut = async () => {
-    await outLogin();
+    // await outLogin();
     const { search, pathname } = window.location;
+    localStorage.removeItem('userRole');
     const urlParams = new URL(window.location.href).searchParams;
     /** 此方法会跳转到 redirect 参数所在的位置 */
     const redirect = urlParams.get('redirect');
@@ -62,6 +63,24 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
 
   const { initialState, setInitialState } = useModel('@@initialState');
 
+  const goToRoleSelector = async () => {
+    // Hapus peran yang disimpan sehingga pengguna harus memilih lagi
+    localStorage.removeItem('userRole');
+
+    // Update state
+    const newCurrentUser = {
+      ...initialState?.currentUser,
+      role: undefined,
+    };
+
+    setInitialState((s) => ({
+      ...s,
+      currentUser: newCurrentUser,
+    }));
+
+    window.location.href = '/persuratan-mahasiswa/pilih-akses';
+  };
+
   const onMenuClick = useCallback(
     async (event: any) => {
       const { key } = event;
@@ -76,6 +95,9 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
         return;
       } else if (key === 'profile') {
         history.push('/mahasiswa/profile');
+        return;
+      } else if (key === 'switchRole') {
+        goToRoleSelector();
         return;
       }
       history.push(`/account/${key}`);
@@ -127,6 +149,11 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({ menu, childre
       key: 'profile',
       icon: <ProfileOutlined />,
       label: 'Profil',
+    },
+    {
+      key: 'switchRole',
+      icon: <SwapOutlined />,
+      label: 'Pilih Peran',
     },
     {
       key: 'logout',

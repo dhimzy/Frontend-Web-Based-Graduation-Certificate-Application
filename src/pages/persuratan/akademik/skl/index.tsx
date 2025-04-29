@@ -92,6 +92,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   const [detailData, setDetailData] = useState<DetailData>(null);
   const [mahasiswa, setMahasiswa] = useState<Mahasiswa>();
   const [daftarKetuaDepartemen, setDaftarKetuaDepartemen] = useState<User[]>();
+  const [isRevisionNeeded, setIsRevisionNeeded] = useState<boolean>(false);
 
   const formRef = useRef<any>();
 
@@ -127,72 +128,96 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     try {
       const axios = new AxiosService();
       const getMahasiswa = await axios.get('/v1/role/mahasiswa');
-      if (getMahasiswa) {
+      if (getMahasiswa && getMahasiswa.data.data.nim !== '') {
         const response = await axios.get(`/v1/pengajuan/pemohon/${getMahasiswa.data.data.nim}`);
-        const result = response.data.data.find(
-          (app) =>
-            app.tipe_suratId === 'ak8' &&
-            [
-              'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
-              'MENUNGGU_VERIFIKASI_KADEP',
-              'MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN',
-              'MENUNGGU_VERIFIKASI_MANAJER_TU',
-              'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
-              'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
-            ].includes(app.status),
-        );
-        setExistingApplication(result);
-        if (result) {
-          const mappedFormData = mapExistingApplicationToForm(result);
-          if (mappedFormData) {
-            setDetailData(mappedFormData);
-            formRef.current?.setFieldsValue(mappedFormData);
+        if (response) {
+          // Check for applications that need revision
+          const revisionApp = response.data.data.find(
+            (app) => app.tipe_suratId === 'ak8' && app.status === 'REVISI',
+          );
+
+          // Check for applications that are in process
+          const pendingApp = response.data.data.find(
+            (app) =>
+              app.tipe_suratId === 'ak8' &&
+              [
+                'MENUNGGU_VERIFIKASI_SEKRETARIS_KADEP',
+                'MENUNGGU_VERIFIKASI_KADEP',
+                'MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN',
+                'MENUNGGU_VERIFIKASI_MANAJER_TU',
+                'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
+                'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
+                'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
+                'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU',
+                'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1',
+                'PENOMORAN'
+              ].includes(app.status),
+          );
+
+          // Prioritize revision application if it exists
+          const result = revisionApp || pendingApp;
+          setExistingApplication(result);
+
+          // Set revision flag if the application needs revision
+          if (revisionApp) {
+            setIsRevisionNeeded(true);
           }
-          if (result.listLampiran) {
-            const attachments = result.listLampiran.split(',');
-            setListLampiran(attachments);
-            attachments.forEach((attachment) => {
-              if (attachment.toLowerCase().includes('ktm')) {
-                setFileKTM([
-                  {
-                    uid: '-1',
-                    name: 'Existing KTM',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-              if (attachment.toLowerCase().includes('berita acara kelulusan')) {
-                setFileBeritaAcaraKelulusan([
-                  {
-                    uid: '-1',
-                    name: 'Existing Berita Acara Kelulusan',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-              if (attachment.toLowerCase().includes('berita acara ujian')) {
-                setFileBeritaAcaraUjian([
-                  {
-                    uid: '-1',
-                    name: 'Existing Berita Acara Ujian',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-              if (attachment.toLowerCase().includes('daftar prestasi')) {
-                setFileDaftarPrestasi([
-                  {
-                    uid: '-1',
-                    name: 'Existing Daftar Prestasi',
-                    status: 'done',
-                    url: attachment,
-                  },
-                ]);
-              }
-            });
+
+          if (result) {
+            const mappedFormData = mapExistingApplicationToForm(result);
+            if (mappedFormData) {
+              setDetailData(mappedFormData);
+              formRef.current?.setFieldsValue(mappedFormData);
+            }
+
+            if (result.listLampiran) {
+              const attachments = result.listLampiran.split(',');
+              setListLampiran(attachments);
+
+              // Map existing attachments to file lists
+              attachments.forEach((attachment) => {
+                if (attachment.toLowerCase().includes('ktm')) {
+                  setFileKTM([
+                    {
+                      uid: '-1',
+                      name: 'Existing KTM',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+                if (attachment.toLowerCase().includes('berita acara kelulusan')) {
+                  setFileBeritaAcaraKelulusan([
+                    {
+                      uid: '-1',
+                      name: 'Existing Berita Acara Kelulusan',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+                if (attachment.toLowerCase().includes('berita acara ujian')) {
+                  setFileBeritaAcaraUjian([
+                    {
+                      uid: '-1',
+                      name: 'Existing Berita Acara Ujian',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+                if (attachment.toLowerCase().includes('daftar prestasi')) {
+                  setFileDaftarPrestasi([
+                    {
+                      uid: '-1',
+                      name: 'Existing Daftar Prestasi',
+                      status: 'done',
+                      url: attachment,
+                    },
+                  ]);
+                }
+              });
+            }
           }
         }
       }
@@ -270,7 +295,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -305,7 +330,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileBeritaAcaraKelulusan,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -340,7 +366,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileBeritaAcaraUjian,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -375,7 +402,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileDaftarPrestasi,
-    action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -433,14 +461,27 @@ const FormSKL: React.FC<Record<string, any>> = () => {
       formData.append('information', JSON.stringify(values));
       formData.append('listLampiran', listLampiran.toString());
 
-
       const axios = new AxiosService();
-      const response = await axios.post('/v1/pengajuan', formData);
-      if (response.status === 201) {
-        message.success('Pengajuan SKL Berhasil diserahkan ke Departemen');
-        setIsModalVisible(true);
+
+      // If we're revising an existing application, use PUT to update it
+      if (isRevisionNeeded && existingApplication) {
+        const response = await axios.patch(`/v1/pengajuan/${existingApplication.id}`, formData);
+        message.success('Form resubmitted successfully');
+        if (response.status === 200) {
+          message.success('Revisi SKL Berhasil diserahkan ke Departemen');
+          window.location.href = `/persuratan-mahasiswa/surat/detail-pengajuan/${existingApplication?.id}`;
+        } else {
+          message.error('Revisi SKL Gagal diserahkan ke Departemen');
+        }
       } else {
-        message.error('Pengajuan SKL Gagal diserahkan ke Departemen');
+        // For new applications, use POST
+        const response = await axios.post('/v1/pengajuan', formData);
+        if (response.status === 201) {
+          message.success('Pengajuan SKL Berhasil diserahkan ke Departemen');
+          window.location.href = '/persuratan-mahasiswa';
+        } else {
+          message.error('Pengajuan SKL Gagal diserahkan ke Departemen');
+        }
       }
     } catch (error) {
       console.error(error);
@@ -455,7 +496,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
   };
 
   // Jika sudah terdapat pengajuan, tampilkan pesan informasi dan tombol untuk melihat progress
-  if (!loading && existingApplication) {
+  if (!loading && existingApplication && !isRevisionNeeded) {
     return (
       <PageContainer>
         <Card title="Pengajuan SKL Sudah Diajukan" bordered={false}>
@@ -525,6 +566,16 @@ const FormSKL: React.FC<Record<string, any>> = () => {
 
   return (
     <PageContainer>
+      {isRevisionNeeded && (
+        <Alert
+          message="Revisi Diperlukan"
+          description="Pengajuan SKL Anda memerlukan revisi. Silakan periksa kembali informasi yang Anda masukkan dan unggah file yang diperlukan."
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+        />
+      )}
+
       <ProForm
         formRef={formRef}
         layout="vertical"
@@ -536,7 +587,15 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           render: (props, dom) => (
             <FooterToolbar>
               {getErrorInfo(error)}
-              {dom}
+              {dom.map((btn, index) => {
+                if (index === 1) {
+                  // Modify the submit button text for revisions
+                  return React.cloneElement(btn as React.ReactElement, {
+                    children: isRevisionNeeded ? 'Kirim Revisi' : 'Submit',
+                  });
+                }
+                return btn;
+              })}
             </FooterToolbar>
           ),
         }}
@@ -559,6 +618,15 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           Demikian, semoga bermanfaat.
           <br />
         </p>
+
+        {isRevisionNeeded && (
+          <Card title="Catatan Revisi" className={styles.card} bordered={false}>
+            <p>
+              <strong>Alasan Revisi:</strong> {existingApplication?.catatan || 'Tidak ada catatan spesifik'}
+            </p>
+            <p>Harap perbaiki data yang diperlukan dan unggah kembali dokumen yang diperlukan.</p>
+          </Card>
+        )}
 
         <Card title="Data Mahasiswa" className={styles.card} bordered={false}>
           <Row gutter={16}>

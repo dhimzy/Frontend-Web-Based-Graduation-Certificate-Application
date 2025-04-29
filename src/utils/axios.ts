@@ -7,9 +7,9 @@ export class AxiosService {
   constructor() {
     this.axiosInstance = axios.create({
       // baseURL: 'https://backend-service-911067633228.asia-southeast2.run.app',
-      baseURL: 'http://localhost:3077',
-      // baseURL: 'https://apps-fsm.undip.ac.id/persuratan-api',
-      timeout: 1000,
+      // baseURL: 'http://localhost:3077',
+      baseURL: 'https://apps-fsm.undip.ac.id/persuratan-api',
+      timeout: 2000,
       headers: { 'Content-Type': 'application/json' },
       withCredentials: true
     });

@@ -149,6 +149,7 @@ const Login: React.FC = () => {
         }));
       });
     }
+    return userInfo;
   };
 
   const handleSubmit = async (values: API.LoginParams) => {
@@ -162,10 +163,25 @@ const Login: React.FC = () => {
           defaultMessage: '登录成功！',
         });
         message.success(defaultLoginSuccessMessage);
-        await fetchUserInfo();
+        const currentUser = await fetchUserInfo();
 
-        setUserLoginState(msg);
-        history.push('/');
+        if (currentUser) {
+          const savedRole = localStorage.getItem('userRole');
+
+          if (currentUser.access && currentUser.access.length > 1 && !savedRole) {
+            // Arahkan ke halaman pemilihan peran jika belum ada peran yang dipilih
+            window.location.href = '/persuratan-mahasiswa/pilih-akses';
+          } else if (savedRole) {
+            // Gunakan peran yang disimpan di local storage
+            currentUser.access = [savedRole];
+            history.push('/');
+          } else if (currentUser.access && currentUser.access.length === 1) {
+            // Jika hanya ada satu peran, gunakan itu
+            localStorage.setItem('userRole', currentUser.access[0]);
+            history.push('/');
+          }
+        }
+
         return;
       }
     } catch (error) {
