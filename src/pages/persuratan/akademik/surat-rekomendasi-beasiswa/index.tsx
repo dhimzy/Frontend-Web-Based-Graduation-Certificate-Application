@@ -157,7 +157,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
         alamat_instansi: parsedInfo.alamat_instansi || '',
 
         tempat_lahir: parsedInfo.tempat_lahir || '',
-        tanggal_lahir: parsedInfo.tanggal_lahir || '', 
+        tanggal_lahir: parsedInfo.tanggal_lahir || '',
         tahun_akademik: parsedInfo.tahun_akademik || '',
         IPS: parsedInfo.IPS || '',
         nama_beasiswa: parsedInfo.nama_beasiswa || '',
@@ -314,7 +314,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
 
     method: 'post',
     fileList: fileProposal,
@@ -356,7 +356,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
     maxCount: 1,
     fileList: fileKTM,
     // action: 'https://backend-service-911067633228.asia-southeast2.run.app/v1/pengajuan/lampiran/upload',
-    action: 'http://localhost:8080/v1/pengajuan/lampiran/upload',
+    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -595,7 +595,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
             Sehubungan dengan layanan permohonan surat rekomendasi beasiswa
             di Lingkungan Fakultas Sains dan Matematika Universitas Diponegoro, Bersama
             ini diinformasikan kepada mahasiswa sebagai berikut :<br />
-            1. Mahasiswa (Pemohon) mengisi lengkap formulir ini. 
+            1. Mahasiswa (Pemohon) mengisi lengkap formulir ini.
             <br />
             2. Setelah submit formulir ini, cek berkala halaman dasbor anda, apabila telah selesai dapat di-download
             <br />
@@ -676,7 +676,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
                 />
               </Col>
             </Row>
-          </Card>       
+          </Card>
           <Card title="Data Akademik" className={styles.card} bordered={false}>
             <Row gutter={16} align="bottom">
               <Col span={24} lg={6} md={12} sm={24}>
@@ -807,7 +807,7 @@ const FormRekomendasiBeasiswa: React.FC<Record<string, any>> = () => {
               icon={<EyeOutlined />}
               size="large"
               onClick={() => {
-                window.location.href = `/surat/detail-pengajuan/${existingApplication?.id}`;
+                window.location.href = `/persuratan-mahasiswa/surat/detail-pengajuan/${existingApplication?.id}`;
               }}
             >
               Lihat Detail
