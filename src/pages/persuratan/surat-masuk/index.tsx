@@ -124,7 +124,8 @@ const SuratMasukPage = () => {
           const informationObj = JSON.parse(record.information);
           const prodi = informationObj.Prodi || '';
           const departemen = informationObj.departemen || '';
-          return prodi || departemen || '';
+          const jurusan = informationObj.Jurusan || '';
+          return prodi || departemen || jurusan || '';
         } catch (error) {
           return '-';
         }
@@ -260,12 +261,13 @@ const SuratMasukPage = () => {
         record.mahasiswa.user.name.toLowerCase().includes(value.toLowerCase()),
     },
     {
-      title: 'Prodi',
+      title: 'Prodi/Departemen',
       key: 'prodi',
       render: (_, record) => {
         try {
           const informationObj = JSON.parse(record.information);
-          return informationObj.Prodi || '-';
+          const jurusan = informationObj.Jurusan || '';
+          return informationObj.Prodi || jurusan || '-';
         } catch (error) {
           return '-';
         }

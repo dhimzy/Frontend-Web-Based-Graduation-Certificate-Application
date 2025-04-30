@@ -104,7 +104,7 @@ export default [
         icon: 'CheckCircleOutlined',
         component: './persuratan/surat-keluar',
       },
-    ],
+    ]
   },
   {
     path: '/',

@@ -30,6 +30,7 @@ const { TextArea } = Input;
 const { Option } = Select;
 
 import styled from 'styled-components';
+import SRBDetailDescriptions from '@/pages/components/SRBDetailData';
 import AK8DetailDescriptions from '@/pages/components/AK8DetailData';
 import { getCurrentStep } from '@/constant/step';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
@@ -228,11 +229,14 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
         >
           {detailData && (
             <>
-              {data && data.tipe_suratId === 'ak15' && (
+              {data?.tipe_suratId === 'ak15' && (
                 <AK15DetailDescriptions detailData={detailData} />
               )}
-              {data && data.tipe_suratId === 'ak8' && (
+              {data?.tipe_suratId === 'ak8' && (
                 <AK8DetailDescriptions detailData={detailData} />
+              )}
+              {data?.tipe_suratId === 'srb' && (
+                <SRBDetailDescriptions detailData={detailData} />
               )}
             </>
           )}

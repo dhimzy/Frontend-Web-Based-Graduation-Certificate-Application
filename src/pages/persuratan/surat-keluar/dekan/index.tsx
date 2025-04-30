@@ -32,6 +32,7 @@ import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
+import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
 import { getCurrentStep } from '@/constant/step';
 
@@ -244,11 +245,15 @@ const DetailSuratKeluarDekan: React.FC = () => {
         ]}
       >
         {suratKeluar && (
-          <PDFViewer width="100%" height="1000px">
-            <SuratPengantarAK15 formData={suratKeluar} />
-          </PDFViewer>
-        )}
-      </Modal>
+            <PDFViewer width="100%" height="1000px">
+              {suratKeluar?.surat_masuk?.tipe_suratId === "srb" ? (
+                <SuratRekomendasiBeasiswa formData={suratKeluar} />
+              ) : (
+                <SuratPengantarAK15 formData={suratKeluar} />
+              )}
+            </PDFViewer>
+          )}
+        </Modal>
       {/* Komentar dan Progress */}
       {suratKeluar && <Row gutter={16} style={{marginTop: 5}}>
         <Col span={24} lg={12} md={24} sm={24}>

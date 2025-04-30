@@ -31,6 +31,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'umi';
 import SuratPengantarAK15 from '../../akademik/pkl/pdf/SuratPengantar';
 import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
+import SuratRekomendasiBeasiswa from '../../akademik/surat-rekomendasi-beasiswa/pdf/SuratRekomendasi';
 import { getCurrentStep } from '@/constant/step';
 import EnhancedSteps from '@/pages/components/EnhanceStep';
 
@@ -231,11 +232,15 @@ const DetailSuratKeluarUPA: React.FC = () => {
         ]}
       >
         {suratKeluar && (
-          <PDFViewer width="100%" height="1000px">
-            <SuratPengantarAK15 formData={suratKeluar} />
-          </PDFViewer>
-        )}
-      </Modal>
+            <PDFViewer width="100%" height="1000px">
+              {suratKeluar?.surat_masuk?.tipe_suratId === "srb" ? (
+                <SuratRekomendasiBeasiswa formData={suratKeluar} />
+              ) : (
+                <SuratPengantarAK15 formData={suratKeluar} />
+              )}
+            </PDFViewer>
+          )}
+        </Modal>
 
       <Modal
         title="Riwayat Surat"

@@ -84,14 +84,19 @@ const EnhancedSteps = ({ currentStep, progresses = [], tipe_suratId = 'ak15' }) 
     return progresses?.find(p =>
       p.roleId === step.roleId &&
       p.status === step.status &&
-      (p.status === 'DISETUJUI' || p.status === 'DITOLAK' || p.status === 'DISETUJUI_PEMOHON' || p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK')
+      (p.status === 'DISETUJUI' || 
+       p.status === 'DITOLAK' || 
+       p.status === 'DISETUJUI_PEMOHON' || 
+       p.status === 'DISETUJUI_SUPERVISOR_AKADEMIK')
     );
   };
 
-  const showProgressDetail = (progress) => {
+  const showProgressDetail = (progress: Progress) => {
     setSelectedProgress(progress);
     setIsModalVisible(true);
   };
+
+  //const steps = getSteps();
 
   return (
     <div>

@@ -211,7 +211,7 @@ const Login: React.FC = () => {
           style={{
             width: '20%',
             maxWidth: '200px',
-            marginBottom: '16px'
+            marginBottom: '16px',
           }}
         />
         <h1 style={
@@ -246,7 +246,8 @@ const Login: React.FC = () => {
           height: '100%',
           borderRadius: '8px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-          justifyContent: 'center',
+          marginBottom: '10px',
+          //padding: '8px 20px',
         }}
       >
         <LoginForm
@@ -255,14 +256,14 @@ const Login: React.FC = () => {
             padding: '24px 0',
           }}
           title={
-            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-              <p style={{ fontSize: '3vh', margin: 0 }}>
+            <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+              <p style={{ fontSize: '24px', margin: 0, fontWeight: 'bold' }}>
                 SIGN IN
               </p>
             </div>
           }
           subTitle={
-            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666', marginBottom: '24px' }}>
+            <div style={{ textAlign: 'center', fontSize: '14px', color: '#666', marginBottom: '12px' }}>
               Masukkan Email dan Password Anda
             </div>
           }
@@ -277,6 +278,10 @@ const Login: React.FC = () => {
             type="primary"
             className={styles.ssoButton}
             onClick={handleSSOLogin}
+            style={{
+              marginBottom: '12px',
+              height: '40px',
+            }}
           >
             <img
               src="/persuratan-mahasiswa/logo_undip.png"
@@ -286,7 +291,7 @@ const Login: React.FC = () => {
             Login dengan SSO UNDIP
           </Button>
 
-          <Divider style={{ margin: '24px 0' }}>
+          <Divider style={{ margin: '12px 0' }}>
             <span style={{ color: '#666', padding: '0 8px' }}>atau</span>
           </Divider>
 
@@ -316,6 +321,7 @@ const Login: React.FC = () => {
                   },
                 ]}
               />
+              <div style={{ height: '8px' }}></div>
               <ProFormText.Password
                 name="password"
                 fieldProps={{
