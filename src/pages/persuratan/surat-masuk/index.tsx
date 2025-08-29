@@ -266,8 +266,10 @@ const SuratMasukPage = () => {
       render: (_, record) => {
         try {
           const informationObj = JSON.parse(record.information);
+          const prodi = informationObj.Prodi || '';
+          const departemen = informationObj.departemen || '';
           const jurusan = informationObj.Jurusan || '';
-          return informationObj.Prodi || jurusan || '-';
+          return prodi || departemen || jurusan || '';
         } catch (error) {
           return '-';
         }

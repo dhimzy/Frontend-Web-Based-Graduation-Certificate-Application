@@ -354,7 +354,7 @@ const SuratKeluarCreate: React.FC = () => {
       </Card>
       <Card title="Preview Data" style={{marginTop: 5}}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-          Preview Data
+          Preview Detail Surat
         </Button>
 
         <Modal

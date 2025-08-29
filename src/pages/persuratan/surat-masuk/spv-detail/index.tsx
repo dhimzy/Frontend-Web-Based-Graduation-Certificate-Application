@@ -8,7 +8,7 @@ import { formatTanggal } from '@/pages/components/FormatTanggalUmumIndo';
 import { getStatusTag } from '@/pages/components/StatusTag';
 import { AxiosService } from '@/utils/axios';
 import { SuratMasuk } from '@/utils/data';
-import { CloseCircleOutlined, ExclamationCircleOutlined, EyeOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, ExclamationCircleOutlined, EyeOutlined, RollbackOutlined, SendOutlined, UserOutlined } from '@ant-design/icons';
 import { useAccess } from '@umijs/max';
 import {
   Button,
@@ -127,13 +127,13 @@ const SuratDetailSupervisor: React.FC = () => {
           console.log(result);
           
           if (result) {
-            message.success('Surat berhasil didisposisikan ke pegawai');
+            message.success('Surat berhasil diteruskan ke pegawai');
             form.resetFields();
             await fetchData(); // Refresh data after successful disposition
           }
         } catch (error) {
           console.error('Error:', error);
-          message.error('Gagal mendisposisikan surat');
+          message.error('Gagal meneruskan surat');
         } finally {
           setState(prev => ({ ...prev, isLoading: false }));
         }
@@ -257,7 +257,7 @@ const SuratDetailSupervisor: React.FC = () => {
         </Modal>
       </Card>
 
-      <Card title="Form Disposisi Pegawai" className="mb-6">
+      <Card title="Aksi Surat" className="mb-6">
         <Form form={form} layout="vertical" onFinish={handleDisposition}>
           <Form.Item
             name="employees"
@@ -266,7 +266,7 @@ const SuratDetailSupervisor: React.FC = () => {
           >
             <Select
               mode="multiple"
-              placeholder="Pilih pegawai untuk disposisi"
+              placeholder="Pilih pegawai untuk ditugaskan"
               tagRender={tagRender}
               style={{ width: '100%' }}
               options={state.employees.map((emp) => ({
@@ -281,13 +281,13 @@ const SuratDetailSupervisor: React.FC = () => {
             label="Catatan"
             rules={[{ required: true, message: 'Masukkan catatan' }]}
           >
-            <TextArea rows={4} placeholder="Masukkan catatan atau instruksi untuk disposisi/penolakan" />
+            <TextArea rows={4} placeholder="Masukkan catatan atau instruksi untuk print/penolakan" />
           </Form.Item>
 
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={state.isLoading}>
-                Disposisi ke Pegawai
+                Teruskan ke Pegawai
               </Button>
               <Button
                 danger
@@ -296,7 +296,12 @@ const SuratDetailSupervisor: React.FC = () => {
               >
                 Kembalikan ke Mahasiswa
               </Button>
-              <Button onClick={() => form.resetFields()}>Reset</Button>
+              <Button
+                icon={<RollbackOutlined />}
+                onClick={() => form.resetFields()}
+              >
+                Batal
+              </Button>
             </Space>
           </Form.Item>
         </Form>

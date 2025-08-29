@@ -261,12 +261,14 @@ const DaftarAntreanProdi = () => {
         record.mahasiswa.user.name.toLowerCase().includes(value.toLowerCase()),
     },
     {
-      title: 'Prodi',
+      title: 'Prodi/Departemen',
       key: 'prodi',
       render: (_, record) => {
         try {
           const informationObj = JSON.parse(record.information);
-          return informationObj.Prodi || '-';
+          const prodi = informationObj.Prodi || '';
+          const departemen = informationObj.departemen || '';
+          return prodi || departemen || '';
         } catch (error) {
           return '-';
         }

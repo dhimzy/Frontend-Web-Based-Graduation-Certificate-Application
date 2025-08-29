@@ -84,6 +84,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
           status: 'DISETUJUI',
           role: role,
           roleTujuan: parseInt(values.tujuan),
+          keterangan: values.catatan,
         });
 
         if (result) {
@@ -169,11 +170,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
 
 
   const recipientOptions = [
-    { id: '5', title: 'Dekan' },
-    { id: '6', title: 'Wakil Dekan Akademik' },
-    { id: '8', title: 'Manajer Tata Usaha' },
     { id: '2', title: 'Supervisor Akademik' },
-    { id: '1', title: 'Mahasiswa' }
   ];
 
   return (
@@ -217,7 +214,7 @@ const SuratMasukDetail: React.FC<SuratMasukDetailProps> = () => {
 
       <Card title="preview surat">
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-          Preview Data
+          Preview Detail Surat
         </Button>
 
         <Modal

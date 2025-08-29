@@ -176,6 +176,11 @@ export default [
     access: 'isPemohon',
   },
   {
+    path: '/petugas/profile',
+    component: './profile/petugas',
+    access: 'isPetugas',
+  },
+  {
     path: '/pilih-akses',
     layout: false,
     component: './profile/choose-role',

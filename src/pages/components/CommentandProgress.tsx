@@ -48,7 +48,7 @@ export const CommentsSection = ({ comments = [], id, komentator, type }) => {
 };
 
 // Progress Component
-export const ProgressSection = ({ progresses = [] }) => {
+export const ProgressSection: React.FC<ProgressSectionProps> = ({ progresses = [] }) => {
   const [showAllProgress, setShowAllProgress] = useState(false);
 
   const toggleShowAllProgress = () => {
@@ -86,7 +86,8 @@ export const ProgressSection = ({ progresses = [] }) => {
               Status:{' '}
               {getStatusTag(progress.status)}
             </p>
-            <p>Catatan: {progress.keterangan}</p>
+            {progress.keterangan && (
+              <p>Catatan: {progress.keterangan}</p>)}
           </Timeline.Item>
         ))}
       </Timeline>

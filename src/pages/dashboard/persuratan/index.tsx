@@ -54,20 +54,24 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
       key: 'no_surat',
     },
     {
+      // sorting tipe surat berdasarkan abjad A-Z (pertama klik), abjad Z-A (kedua klik)
       title: 'Perihal',
       dataIndex: ['tipe_surat', 'nama_surat'],
       key: 'perihal',
+      sorter: (a, b) => a.tipe_surat.nama_surat.localeCompare(b.tipe_surat.nama_surat),
     },
     {
+      // sorting tanggal berdasarkan waktu terbaru (pertama klik), waktu terlama (kedua klik)
       title: 'Tanggal Kirim',
       dataIndex: 'createdAt',
-      render: (tanggal: string) => formatTanggal(tanggal)
+      render: (tanggal: string) => formatTanggal(tanggal),
+      sorter: (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      render: (status: string) => getStatusTag(status)
+      render: (status: string) => getStatusTag(status),
     },
     {
       title: 'Aksi',
@@ -194,7 +198,8 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
 
   return (
     <>
-      {access.isPemohon ? (
+      {/* menampilkan data ke dalam tabel untuk mahasiswa */}
+      {access.isPemohon ? ( 
         <GridContent>
           <Card title="Daftar Pengajuan Surat">
             <Table
@@ -214,6 +219,7 @@ const DashboardPersuratan: FC<DashboardPersuratanProps> = ({
           </Card>
         </GridContent>
       ) : (
+        // menampilkan data ke dalam tabel untuk petugas
         <GridContent style={{ gap: 24 }}>
           <Card title="Daftar Antrean Surat Masuk" style={{marginBottom: 5}}>
             <Table

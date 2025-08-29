@@ -155,7 +155,7 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           column={{ xl: 3, lg: 3, md: 2, sm: 1, xs: 1 }}
           title={
             window.innerWidth > 768 ? (
-              <Space>Detail Surat Masuk</Space>
+              <Space>Detail Pengajuan Surat</Space>
             ) : (
               <div>
                 <div>Detail Surat Masuk</div>
@@ -174,15 +174,19 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
               suratMasuk?.tipe_suratId === 'ak15' 
                 ? "Program Studi" 
                 : suratMasuk?.tipe_suratId === 'srb' 
-                  ? "Jurusan" 
-                  : "Departemen"
+                  ? "Jurusan"
+                  : suratMasuk?.tipe_suratId === 'ak8'
+                    ? 'Departemen' 
+                    : ''
             }
           >
             {suratMasuk?.tipe_suratId === 'ak15' 
               ? detailData?.Prodi 
               : suratMasuk?.tipe_suratId === 'srb'
                 ? detailData?.Jurusan
-                : detailData?.Departemen
+                : suratMasuk?.tipe_suratId === 'ak8'
+                  ? detailData?.departemen
+                  :''
             }
           </Descriptions.Item>
 
@@ -228,9 +232,8 @@ const DetailSuratMasukMahasiswa: React.FC = () => {
           <AK8DetailDescriptions detailData={detailData} />
         ) : suratMasuk?.tipe_suratId === 'srb' ? (
           <SRBDetailDescriptions detailData={detailData} />
-        ) : (
-          <AK15DetailDescriptions detailData={detailData} />
-        )}
+        ) : null
+        }
         </Modal>
       </Card>
 

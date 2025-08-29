@@ -147,10 +147,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
                 'MENUNGGU_VERIFIKASI_MANAJER_TU',
                 'MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
                 'MENUNGGU_VERIFIKASI_PETUGAS_AKADEMIK',
-                'SURAT_KELUAR_MENUNGGU_VERIFIKASI_SUPERVISOR_AKADEMIK',
-                'SURAT_KELUAR_MENUNGGU_VERIFIKASI_MANAJER_TU',
-                'SURAT_KELUAR_MENUNGGU_VERIFIKASI_WAKIL_DEKAN_1',
-                'PENOMORAN'
+                'TERBIT'
               ].includes(app.status),
           );
 
@@ -295,7 +292,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileKTM,
-    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    // action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:4000/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isValidType = ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type);
@@ -330,8 +328,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileBeritaAcaraKelulusan,
-    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
-    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:4000/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -366,8 +364,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileBeritaAcaraUjian,
-    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
-    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:4000/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -402,8 +400,8 @@ const FormSKL: React.FC<Record<string, any>> = () => {
     name: 'file',
     maxCount: 1,
     fileList: fileDaftarPrestasi,
-    action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
-    // action: 'http://localhost:3077/v1/pengajuan/lampiran/upload',
+    // action: 'https://apps-fsm.undip.ac.id/persuratan-api/v1/pengajuan/lampiran/upload',
+    action: 'http://localhost:4000/v1/pengajuan/lampiran/upload',
     method: 'post',
     beforeUpload: (file) => {
       const isPDF = file.type === 'application/pdf';
@@ -481,6 +479,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
           window.location.href = '/persuratan-mahasiswa';
         } else {
           message.error('Pengajuan SKL Gagal diserahkan ke Departemen');
+          console.log(response);
         }
       }
     } catch (error) {
@@ -622,7 +621,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
         {isRevisionNeeded && (
           <Card title="Catatan Revisi" className={styles.card} bordered={false}>
             <p>
-              <strong>Alasan Revisi:</strong> {existingApplication?.catatan || 'Tidak ada catatan spesifik'}
+              <strong>Alasan Revisi:</strong> {existingApplication?.keterangan_surat || existingApplication?.keterangan || 'Tidak ada catatan spesifik'}
             </p>
             <p>Harap perbaiki data yang diperlukan dan unggah kembali dokumen yang diperlukan.</p>
           </Card>
@@ -841,7 +840,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               <p>
                 <strong>File Berita Acara Kelulusan</strong>
                 <br />
-                (Scan / foto / PDF berita acara kelulusan)
+                (PDF berita acara kelulusan)
               </p>
               <Form.Item label="Upload Berita Acara Kelulusan" required tooltip="PDF (maks 100MB)">
                 <Upload {...BeritaAcaraKelulusanUploadProps}>
@@ -855,7 +854,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               <p>
                 <strong>File Berita Acara Ujian Sarjana</strong>
                 <br />
-                (Scan / foto / PDF berita acara ujian sarjana)
+                (PDF berita acara ujian sarjana)
               </p>
               <Form.Item label="Upload Berita Acara Ujian Sarjana" required tooltip="PDF (maks 100MB)">
                 <Upload {...BeritaAcaraUjianUploadProps}>
@@ -867,7 +866,7 @@ const FormSKL: React.FC<Record<string, any>> = () => {
               <p>
                 <strong>File Daftar Prestasi Akademik</strong>
                 <br />
-                (Scan / foto / PDF daftar prestasi akademik yang ditandatangani dekan)
+                (PDF daftar prestasi akademik yang ditandatangani dekan)
               </p>
               <Form.Item label="Upload Daftar Prestasi Akademik" required tooltip="PDF (maks 100MB)">
                 <Upload {...DaftarPrestasiUploadProps}>

@@ -162,7 +162,7 @@ const DetailSuratProdi: React.FC = () => {
                 : access.isProdi
                   ? 'Prodi'
                   : access.isKadep
-                    ? 'Kepala Departemen'
+                    ? 'Ketua Departemen'
                     : ''}
       </Title>
       <Divider />
@@ -235,12 +235,12 @@ const DetailSuratProdi: React.FC = () => {
 
 
                         if (result) {
-                          message.success('Surat pengantar berhasil disetujui');
+                          message.success('Pengajuan berhasil disetujui');
                           fetchData();
                         }
                       } catch (error) {
                         console.error('Error:', error);
-                        message.error('Gagal menyetujui surat pengantar');
+                        message.error('Gagal menyetujui pengajuan');
                       } finally {
                         setIsLoading(false);
                       }

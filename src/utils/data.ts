@@ -159,6 +159,7 @@ export interface SuratMasuk {
   tipe_suratId: string;
   status: string;
   keterangan_surat: string;
+  keterangan: string;
   information: string;
   surat_generateId: string | null;
   createdAt: string;

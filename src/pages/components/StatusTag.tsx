@@ -248,6 +248,24 @@ const statusConfig: Record<string, StatusConfig> = {
     text: 'Ditolak Sekretaris Kadep'
   },
 
+  //Sekretaris Kadep
+  MENUNGGU_VERIFIKASI_ADMIN_DEPARTEMEN: {
+    color: 'orange',
+    text: 'Verifikasi Admin Departemen'
+  },
+  PERLU_DIREVISI_ADMIN_DEPARTEMEN: {
+    color: 'orange',
+    text: 'Revisi Admin Departemen'
+  },
+  DISETUJUI_ADMIN_DEPARTEMEN: {
+    color: 'green',
+    text: 'Disetujui Admin Departemen'
+  },
+  DITOLAK_ADMIN_DEPARTEMEN: {
+    color: 'red',
+    text: 'Ditolak Admin Departemen'
+  },
+
   //Ketua Departemen (Kadep)
   MENUNGGU_VERIFIKASI_KADEP: {
     color: 'orange',

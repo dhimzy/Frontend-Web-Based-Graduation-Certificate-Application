@@ -196,8 +196,9 @@ const SuratKeluarCreate: React.FC = () => {
           roleTujuan: 1,
           keterangan: values.keterangan
         });
-        console.log(result);
-        message.success('Surat Berhasil Diubah Status Menjadi Dicetak');
+        console.log("Response dari backend:", result);
+        // console.log(result);
+        message.success('Surat Berhasil Diubah Status Menjadi Dapat diambil');
       }
       // Kondisi untuk SRB (Surat Rekomendasi Beasiswa)
       else if (suratMasukDetail?.tipe_suratId === 'srb') {
@@ -400,7 +401,7 @@ const SuratKeluarCreate: React.FC = () => {
       </Card>
       <Card title="Preview Data" style={{ marginTop: 5 }}>
         <Button type="primary" icon={<EyeOutlined />} onClick={showModal}>
-          Preview Data
+          Preview Detail Surat
         </Button>
 
         <Modal
@@ -648,9 +649,16 @@ const SuratKeluarCreate: React.FC = () => {
                 <Button
                   type="primary"
                   icon={<FileOutlined />}
-                  onClick={handleSubmit}
+                  onClick={async () => {
+                    try {
+                      const values = await form.validateFields();
+                      await handleSubmit(values); 
+                    } catch (error) {
+                      message.error("Gagal mengubah status");
+                    }
+                  }}
                 >
-                  Cetak Surat
+                  SKL Selesai
                 </Button>
 
                 <Button
